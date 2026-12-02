@@ -1,0 +1,8236 @@
+# Every piece of text found, file by file
+
+For translators. Kind shows where the text sits: text = shown on screen, title/label/sub/placeholder/hint/action = component props, prop:* = data fields, message = error or toast, data = content data. Tick off each file as it is done. Generated from the code, so re-run the scan after changes.
+
+
+# A. Customer app (phone)
+
+
+## `src/apps/account.jsx` (160)
+
+- [ ] `text` FINISHED.includes(o.status)); const list = tab === 'active' ? act : past; if (s.session.guest) return
+- [ ] `text` ; return (
+- [ ] `text` x.id === nav.params.order); if (!o) return
+- [ ] `text` Payment code
+- [ ] `text` Total
+- [ ] `text` Delivered to
+- [ ] `text` Paid with
+- [ ] `text` Allergy note sent
+- [ ] `text` Restaurant
+- [ ] `text` Restaurant reply
+- [ ] `text` Courier
+- [ ] `text` FoodVerse
+- [ ] `text` Rate this order
+- [ ] `text` Order again
+- [ ] `text` Receipt
+- [ ] `text` Get help
+- [ ] `text` ); return (
+- [ ] `text` Submit ratings
+- [ ] `text` Optional: rate parts of this order
+- [ ] `text` Skip
+- [ ] `text` !x[2]), pct = Math.round(done / checks.length * 100); return (
+- [ ] `text` Profile strength
+- [ ] `text` Your profile is complete. Picks and warnings are as accurate as they can be.
+- [ ] `text` Possible improvements
+- [ ] `text` Back to start
+- [ ] `text` My food profile
+- [ ] `text` Edit
+- [ ] `text` Allergies
+- [ ] `text` None listed
+- [ ] `text` Goals
+- [ ] `text` None set
+- [ ] `text` Food and contact preferences
+- [ ] `text` Optional. Used only to suggest food and to respect how you want to be contacted. Allergies are set in your profile, not here.
+- [ ] `text` What your orders show
+- [ ] `text` Save
+- [ ] `text` Edit profile
+- [ ] `text` Save preferences
+- [ ] `text` Learn from my orders
+- [ ] `text` Improves your match scores over time.
+- [ ] `text` Default
+- [ ] `text` Make default
+- [ ] `text` Delete
+- [ ] `text` Remove saved location
+- [ ] `text` Use as default
+- [ ] `text` Save address
+- [ ] `text` Remove
+- [ ] `text` Card details are never stored in full. This prototype keeps only the last four digits.
+- [ ] `text` Add a card
+- [ ] `text` Add card
+- [ ] `text` Live server:
+- [ ] `text` Disconnect
+- [ ] `text` Phone push needs this account on the live server. Skip this if you are only trying the preview.
+- [ ] `text` Sign in
+- [ ] `text` Create account there
+- [ ] `text` Alert me when an order is declined or cancelled
+- [ ] `text` A sound and a pop-up on your screen, so you are not left waiting for food that is not coming.
+- [ ] `text` Hear the alert
+- [ ] `text` Allow system pop-ups
+- [ ] `text` Turn on phone push
+- [ ] `text` Turn off
+- [ ] `text` The sound and pop-up work while FoodVerse is open in your browser or phone, even in the background.
+- [ ] `text` Phone push
+- [ ] `text` reaches you when the app is closed. It needs the hosted app with the live server and an account signed in there, so in this preview the button will tell you what is missing. Order updates always wait in your notifications.
+- [ ] `text` You are always charged in naira. Other currencies are an estimate at the rate FoodVerse sets, not a bank rate.
+- [ ] `text` FoodVerse working prototype
+- [ ] `text` Change password
+- [ ] `text` Update password
+- [ ] `title` Orders
+- [ ] `title` Your orders live in your account
+- [ ] `text` Create a free account when you are ready to order. Your cart is kept.
+- [ ] `action` Create account
+- [ ] `text` Your food orders show up here.
+- [ ] `action` Browse food
+- [ ] `title` Order
+- [ ] `title` Order not found
+- [ ] `title` Rate
+- [ ] `title` Nothing to rate
+- [ ] `title` Rate your order
+- [ ] `sub` The food and the kitchen
+- [ ] `sub` Your courier
+- [ ] `sub` The app, price, fees and support
+- [ ] `title` Profile
+- [ ] `title` You are browsing as a guest
+- [ ] `text` Create a free account to order, save allergies and addresses, and track deliveries.
+- [ ] `aria-label` Notifications
+- [ ] `title` Favourites
+- [ ] `title` Addresses
+- [ ] `title` Payment methods
+- [ ] `title` Chef-hire rulebook
+- [ ] `sub` Rules applied to every booking
+- [ ] `title` Settings
+- [ ] `title` Help and support
+- [ ] `title` Sign out
+- [ ] `label` Preferences
+- [ ] `label` Full name
+- [ ] `label` Phone
+- [ ] `title` Sign out?
+- [ ] `text` You can sign back in any time.
+- [ ] `title` Food preferences
+- [ ] `hint` Flagged in red everywhere, and sent to restaurants and chefs.
+- [ ] `label` Spice level
+- [ ] `label` Budget per meal
+- [ ] `label` Household
+- [ ] `placeholder` 2 adults, 1 child
+- [ ] `label` Likes
+- [ ] `label` Dislikes
+- [ ] `aria-label` Add address
+- [ ] `title` No addresses
+- [ ] `text` Add where we should deliver.
+- [ ] `label` Address
+- [ ] `label` Label
+- [ ] `placeholder` Home
+- [ ] `label` Street address
+- [ ] `placeholder` 12 Adeola Odeku Street, Victoria Island, Lagos
+- [ ] `label` Delivery notes
+- [ ] `placeholder` Gate code, landmarks
+- [ ] `text` Chef bookings that use it keep working.
+- [ ] `title` No payment methods
+- [ ] `label` Card number
+- [ ] `label` Expiry
+- [ ] `label` Bank
+- [ ] `label` Choose your bank
+- [ ] `placeholder` Search banks
+- [ ] `label` Name on card
+- [ ] `title` No favourites yet
+- [ ] `text` Tap the heart on any dish to save it.
+- [ ] `title` Start a new cart?
+- [ ] `aria-label` Server address
+- [ ] `aria-label` Server email
+- [ ] `placeholder` Your password on the server
+- [ ] `aria-label` Server password
+- [ ] `label` Declined and cancelled order alerts
+- [ ] `label` Show prices in
+- [ ] `aria-label` Display currency
+- [ ] `title` Delete account
+- [ ] `label` Current password
+- [ ] `label` New password
+- [ ] `hint` At least 8 characters
+- [ ] `title` Delete your account?
+- [ ] `text` Your profile, saved addresses and rulebook are removed. This cannot be undone.
+- [ ] `prop:label` Food
+- [ ] `prop:label` Chefs
+- [ ] `prop:label` Catering
+- [ ] `prop:label` Severe
+- [ ] `prop:label` Sensitivity
+- [ ] `message` Added to your cart
+- [ ] `message` Thanks for your ratings
+- [ ] `message` Profile updated
+- [ ] `message` Preferences saved
+- [ ] `message` Default address changed
+- [ ] `message` Address deleted
+- [ ] `message` Card added
+- [ ] `message` Default payment changed
+- [ ] `message` Card removed
+- [ ] `message` Signed in as
+- [ ] `message` Password changed
+- [ ] `message` Your browser blocked sound. Tap again.
+- [ ] `message` This browser cannot show system notifications
+- [ ] `message` Could not ask for permission
+- [ ] `message` Account deleted
+
+## `src/apps/auth.jsx` (111)
+
+- [ ] `text` FoodVerse
+- [ ] `text` Eat what fits you.
+- [ ] `text` Next
+- [ ] `text` Already have an account?
+- [ ] `text` Log in
+- [ ] `text` Browse first
+- [ ] `text` Skip
+- [ ] `text` Tell us what you're craving
+- [ ] `text` Search the way you talk. FoodVerse reads between the lines and finds food that fits your goals, and keeps your allergies safe.
+- [ ] `text` Continue
+- [ ] `text` Optional. You can change these any time in Profile.
+- [ ] `text` What matters most to you?
+- [ ] `text` Pick as many as you like.
+- [ ] `text` Allergens and sensitivities
+- [ ] `text` We flag these before you order, never after.
+- [ ] `text` Already registered?
+- [ ] `text` Browse food first
+- [ ] `text` Look around without an account. You only sign up when you order.
+- [ ] `text` (step ? setStep(step - 1) : story.back()); const titles = ['Create account', 'Verify your phone', 'Tell us about you']; return (
+- [ ] `text` I agree to the Terms and Privacy Policy. Allergy details are only used to keep me safe.
+- [ ] `text` or continue with
+- [ ] `text` Google
+- [ ] `text` Apple
+- [ ] `text` Verify and continue
+- [ ] `text` Didn't get it?
+- [ ] `text` Resend code
+- [ ] `text` Change number
+- [ ] `text` Demo build: no SMS is sent. Use code
+- [ ] `text` . A real SMS provider is a launch task.
+- [ ] `text` Spice level
+- [ ] `text` Who are you feeding?
+- [ ] `text` Budget per meal
+- [ ] `text` Save and start exploring
+- [ ] `text` Skip for now
+- [ ] `text` = 18 && age
+- [ ] `text` Verified
+- [ ] `text` Verify
+- [ ] `text` ; return (
+- [ ] `text` We sent codes to
+- [ ] `text` Demo build: no email or SMS is sent. Use
+- [ ] `text` for both.
+- [ ] `text` PDF, JPG or PNG, up to 5 MB each. Files stay in this browser demo; a real launch needs secure storage.
+- [ ] `text` Used only to confirm your identity. Never shown to customers.
+- [ ] `text` Verify account
+- [ ] `text` Account name:
+- [ ] `text` Demo: numbers ending 0000 simulate a name mismatch. Real matching needs a bank-lookup provider.
+- [ ] `text` Face verification
+- [ ] `text` = LIVE.length ?
+- [ ] `text` Liveness check passed (demo, no camera used).
+- [ ] `text` Start selfie check
+- [ ] `text` Guarantor
+- [ ] `text` Reviews take 1 to 2 business days. We email you the outcome.
+- [ ] `text` copyText(ap?.ref || '', 'Reference copied'); return (
+- [ ] `text` In review
+- [ ] `text` Application submitted
+- [ ] `text` We'll review it within 1 to 2 business days and email
+- [ ] `text` with a temporary password. Nothing else to do for now.
+- [ ] `text` Application reference
+- [ ] `text` Applying as
+- [ ] `text` Done
+- [ ] `text` Resend confirmation email
+- [ ] `text` Welcome back
+- [ ] `text` Log in to your FoodVerse account.
+- [ ] `text` Forgot password?
+- [ ] `text` We detect whether you're a customer, restaurant, courier or chef and take you to the right place.
+- [ ] `text` Demo accounts (password: foodverse)
+- [ ] `text` New here?
+- [ ] `text` Sign up
+- [ ] `text` Enter the email you signed up with and we'll send a link to choose a new password.
+- [ ] `text` Send reset link
+- [ ] `text` Check your email
+- [ ] `text` If an account exists for
+- [ ] `text` , a reset link is on its way. It works for 30 minutes.
+- [ ] `text` Open the reset link
+- [ ] `text` Use a different email
+- [ ] `text` Choose a new password for
+- [ ] `text` Update password
+- [ ] `text` start ? to(i - 1) : nav.back()); const Cur = STORY[i]; return (
+- [ ] `text` craving, what matters, role, account
+- [ ] `text` . It starts here and ends when your account opens the main page.', 'The slide only moves when you go to the next story or back. Picking goals, allergens or typing never triggers a transition.'], onb2: ['
+- [ ] `text` Goals are cards
+- [ ] `text` with a visible check. Allergens turn orange only when chosen. Your picks carry into signup.'], role: ['Four roles with equal weight and one concrete benefit each, including the new Chef role.'], signup: ['Live password checklist and field-level errors. Creates a real account and signs you in.'], partner: ['One application form for restaurants, couriers and chefs. Each type explains what we verify.'], submitted: ['Clock, not a tick, because it is pending. Reference starts with
+- [ ] `text` FVP-
+- [ ] `aria-label` Back
+- [ ] `title` How will you use FoodVerse?
+- [ ] `sub` Choose your main role. You can add another later.
+- [ ] `label` Full name
+- [ ] `placeholder` e.g. Amara Okafor
+- [ ] `label` Email
+- [ ] `label` Phone number
+- [ ] `label` Password
+- [ ] `placeholder` Create a password
+- [ ] `label` Confirm password
+- [ ] `placeholder` Type it again
+- [ ] `label` 6-digit code
+- [ ] `label` Delivery address (optional)
+- [ ] `placeholder` e.g. 12 Allen Avenue, Ikeja
+- [ ] `aria-label` Partner type
+- [ ] `placeholder` 8+ characters, a number, an uppercase letter
+- [ ] `title` Application status
+- [ ] `aria-label` Copy reference
+- [ ] `label` Email address
+- [ ] `placeholder` Enter your password
+- [ ] `label` 6-digit code from your authenticator app
+- [ ] `title` Reset password
+- [ ] `title` New password
+- [ ] `message` New code sent (demo)
+- [ ] `message` Enter a valid email address.
+- [ ] `message` Enter your password.
+- [ ] `message` Choose a password that meets all three rules.
+- [ ] `message` Password updated. Log in with your new password.
+
+## `src/apps/cater.jsx` (185)
+
+- [ ] `text` = sz.min && c.minGuests
+- [ ] `text` (a.fit.level === 'great' ? 0 : 1) - (b.fit.level === 'great' ? 0 : 1) || b.c.rating - a.c.rating); return (
+- [ ] `text` Caterers ranked for your allergies:
+- [ ] `text` . You can set rules for individual guests when you book.
+- [ ] `text` Set allergies and dietary needs for your guests when you book. Each becomes a binding clause.
+- [ ] `text` How many guests?
+- [ ] `text` Any size
+- [ ] `text` New
+- [ ] `text` Restaurant kitchen
+- [ ] `text` per guest
+- [ ] `text` This is an in-app agreement with escrow and a tamper-evident log. It is not legal advice, and FoodVerse cannot guarantee any food is free of an allergen. In an emergency call 112.
+- [ ] `text` Fit with your allergies
+- [ ] `text` Your profile lists no allergies. You can still set rules for your guests when you book.
+- [ ] `text` Kitchen declarations are checked by FoodVerse. Your contract enforces the rest.
+- [ ] `text` Kitchen
+- [ ] `text` Free from
+- [ ] `text` No allergen-free claims
+- [ ] `text` Also cooks with
+- [ ] `text` al.includes(a))); return (
+- [ ] `text` Service and extras
+- [ ] `text` . Group discounts: 5% from 50 guests, 8% from 100, 12% from 200.
+- [ ] `text` ; return (
+- [ ] `text` 0).length + 4; const footer = (
+- [ ] `text` Continue
+- [ ] `text` Sign and send request
+- [ ] `text` Profile
+- [ ] `text` Another venue
+- [ ] `text` l.id === a.id), fixed = a.id === 'staff'; return
+- [ ] `text` Every dish is checked against your guest rules. The caterer sends the final menu with allergens at least 72 hours before.
+- [ ] `text` Every allergy you list becomes a
+- [ ] `text` MUST FOLLOW
+- [ ] `text` clause. The caterer must sign each one before accepting.
+- [ ] `text` Guests with allergies
+- [ ] `text` Pick an allergen, then say how many guests are affected.
+- [ ] `text` None listed. Nothing extra is enforced.
+- [ ] `text` Dietary portions
+- [ ] `text` Any other rules
+- [ ] `text` Religious, cultural, medical or venue rules not covered above. Must-follow rules go into the contract and the caterer signs them.
+- [ ] `text` Privacy
+- [ ] `text` Your event
+- [ ] `text` Event
+- [ ] `text` When
+- [ ] `text` Venue
+- [ ] `text` Service
+- [ ] `text` Package
+- [ ] `text` Serving staff
+- [ ] `text` Price held in escrow
+- [ ] `text` I confirm the allergy and dietary information is accurate and complete. I understand FoodVerse enforces these rules but cannot guarantee any food is allergen-free.
+- [ ] `text` left to respond. Your money is held, not paid out.
+- [ ] `text` They already signed all your safety rules. Accepting updates the contract and its fingerprint.
+- [ ] `text` Decline
+- [ ] `text` Next they send the final menu with every allergen declared, due by
+- [ ] `text` Approve the final menu
+- [ ] `text` Nothing is cooked until you approve. Check each dish against your guest rules.
+- [ ] `text` I have read every dish and its allergens above.
+- [ ] `text` Approve menu
+- [ ] `text` Ask for changes
+- [ ] `text` Demo: jump to event day
+- [ ] `text` Lets the caterer start service now so you can see the rest of the flow.
+- [ ] `text` Service in progress
+- [ ] `text` The caterer has finished
+- [ ] `text` Everything matched
+- [ ] `text` Report issue
+- [ ] `text` Demo: resolve in my favour
+- [ ] `text` Your review
+- [ ] `text` How did it go?
+- [ ] `text` Help other hosts choose.
+- [ ] `text` Review
+- [ ] `text` Escrow
+- [ ] `text` Frozen
+- [ ] `text` Price
+- [ ] `text` 0 || ['served', 'disputed'].includes(st) ?
+- [ ] `text` You get back
+- [ ] `text` Send request
+- [ ] `text` Report an issue
+- [ ] `text` This freezes the escrow and pauses the caterer. If anyone feels unwell, stop eating and call 112 first.
+- [ ] `text` Freeze funds and report
+- [ ] `text` !K.CACTIVE.includes(b.status)); const list = tab === 'active' ? act : past; return (
+- [ ] `text` copyText(b.hash, 'Fingerprint copied'); return (
+- [ ] `text` Fingerprint
+- [ ] `text` Matches terms
+- [ ] `text` Terms changed
+- [ ] `text` Copy
+- [ ] `text` Download
+- [ ] `text` A SHA-256 hash of every agreed term. Change one word and the fingerprint changes.
+- [ ] `text` Customer
+- [ ] `text` Signed
+- [ ] `text` Caterer
+- [ ] `text` Submit review
+- [ ] `text` Enforced, not just displayed.
+- [ ] `text` allergies. Filter by guest count to see who can handle your event.', 'Sizes run from small gatherings of 10 to grand events of 200+, and each caterer has its own minimum and maximum.'], caterer: ['Packages show every dish with its allergens. Dishes that clash with your profile are flagged orange.', 'Kitchen declarations (free-from, also cooks with) drive the fit card.'], cater: ['Four steps: event,
+- [ ] `text` menu and service
+- [ ] `text` guest needs
+- [ ] `text` , then review and sign.', 'Guest size drives everything: staff count, group discounts (5% from 50, 8% from 100, 12% from 200) and the minimum and maximum each caterer accepts.', 'Allergies are per guest group: "3 of 120 guests, severe, shellfish" becomes a binding clause with a separate serving line.', 'The full price is held in escrow. 30% is released to the caterer on confirmation.'], cbooking: ['The screen follows the contract state. The big action is always the next thing
+- [ ] `title` Hire a caterer
+- [ ] `sub` Events from 10 to 400+ guests
+- [ ] `placeholder` Search caterers, cuisines, packages
+- [ ] `aria-label` Search caterers
+- [ ] `title` No caterers match
+- [ ] `text` Try a different guest size or search.
+- [ ] `action` Clear filters
+- [ ] `title` How catering contracts work
+- [ ] `sub` Guest rules, deposit and escrow, proof
+- [ ] `title` How catering works
+- [ ] `title` Packages
+- [ ] `title` Verified
+- [ ] `aria-label` Number of guests
+- [ ] `title` Pick a caterer first
+- [ ] `text` Choose a caterer to plan your event.
+- [ ] `action` Browse caterers
+- [ ] `title` Plan your event
+- [ ] `label` What are you celebrating?
+- [ ] `label` Tell the caterer what it is
+- [ ] `hint` For example: a naming ceremony, a retirement party, a product launch. This helps with menu, style and set-up.
+- [ ] `placeholder` e.g. Retirement party with a Yoruba theme
+- [ ] `aria-label` What you are celebrating
+- [ ] `label` Date
+- [ ] `label` Event date
+- [ ] `label` Serving time
+- [ ] `label` Where is the event?
+- [ ] `hint` The caterer sees only the area until they accept. The full address is shared on the day.
+- [ ] `placeholder` Hall name and area, e.g. Landmark Event Centre, Oniru
+- [ ] `aria-label` Venue name
+- [ ] `label` Service style
+- [ ] `label` Add-ons
+- [ ] `label` Notes for the caterer
+- [ ] `hint` Colour theme, cultural dishes, anything not covered by guest rules.
+- [ ] `placeholder` Elderly guests, please keep the pepper low
+- [ ] `label` Notes
+- [ ] `label` Flavours your guests enjoy
+- [ ] `placeholder` Smoky jollof, plantain
+- [ ] `aria-label` Likes
+- [ ] `label` Avoid where possible
+- [ ] `placeholder` Very oily food
+- [ ] `aria-label` Dislikes
+- [ ] `title` Use my alias
+- [ ] `sub` The caterer sees your first name and initial only until the event day.
+- [ ] `title` No photos or videos
+- [ ] `sub` Staff may not photograph guests, the venue or the family.
+- [ ] `title` Confidentiality (NDA)
+- [ ] `sub` Staff keep everything seen or heard at the event private.
+- [ ] `title` Contract
+- [ ] `label` Promo code (optional)
+- [ ] `placeholder` Enter a code
+- [ ] `aria-label` Promo code
+- [ ] `label` Pay with
+- [ ] `aria-label` Payment method
+- [ ] `title` Catering
+- [ ] `title` No events yet
+- [ ] `text` Hire a caterer and your event appears here.
+- [ ] `aria-label` Chat with caterer
+- [ ] `label` Total price
+- [ ] `title` Activity
+- [ ] `hint` Photos from your caterer and from you. Add yours if something is wrong.
+- [ ] `title` Contract and ledger
+- [ ] `title` Cancel event
+- [ ] `title` Cancel this event?
+- [ ] `placeholder` Please replace the egusi with a nut-free soup
+- [ ] `label` Requested changes
+- [ ] `placeholder` What happened?
+- [ ] `label` Details
+- [ ] `title` My events
+- [ ] `text` Hire a caterer for a wedding, birthday or office lunch under a contract that protects your guests.
+- [ ] `title` No contract
+- [ ] `text` Book a caterer to see one.
+- [ ] `title` Nothing to review
+- [ ] `title` Rate your caterer
+- [ ] `placeholder` Anything other hosts should know?
+- [ ] `prop:label` Private chefs
+- [ ] `prop:label` Caterers
+- [ ] `prop:label` Severe
+- [ ] `prop:label` Sensitive
+- [ ] `prop:label` Food
+- [ ] `prop:label` Chefs
+- [ ] `prop:label` Terms
+- [ ] `prop:label` Ledger
+- [ ] `message` Request signed and sent
+- [ ] `message` New price accepted
+- [ ] `message` Menu approved
+- [ ] `message` Jumped to event day
+- [ ] `message` Confirmed. Payment released.
+- [ ] `message` Demo: dispute upheld, refunded
+- [ ] `message` Sent to the caterer
+- [ ] `message` Reported. Funds are frozen.
+- [ ] `message` Thanks for your review
+
+## `src/apps/caterkit.jsx` (13)
+
+- [ ] `text` 0); return (
+- [ ] `text` Alias only
+- [ ] `text` No photos
+- [ ] `text` NDA
+- [ ] `text` No special rules
+- [ ] `text` Setup and delivery
+- [ ] `text` Caterer's discount
+- [ ] `text` FoodVerse fee
+- [ ] `text` FoodVerse offer
+- [ ] `text` Promo code
+- [ ] `text` Total
+- [ ] `text` Deposit to caterer on confirmation (30%)
+- [ ] `text` Balance, released after the event
+
+## `src/apps/customer.jsx` (128)
+
+- [ ] `text` (a.m && a.m.conflicts.length ? 1 : 0) - (b.m && b.m.conflicts.length ? 1 : 0) || (b.m ? b.m.score : 0) - (a.m ? a.m.score : 0)); return (
+- [ ] `text` Deliver to
+- [ ] `text` Try "high protein lunch, no shellfish"
+- [ ] `text` Allergen guard on:
+- [ ] `text` . Dishes containing them are flagged in red.
+- [ ] `text` Order again
+- [ ] `text` Hire a chef or caterer
+- [ ] `text` Private chefs and event catering, built around your allergies
+- [ ] `text` These meals match your health goals best and may come from different kitchens. Ordering across kitchens can make delivery take longer than ordering from one restaurant. Want it fast? Switch to Restaurants above.
+- [ ] `text` = 70) : list).length &&
+- [ ] `text` o.target === r.id) &&
+- [ ] `text` Closed
+- [ ] `text` Try
+- [ ] `text` No exact match, so these are the closest dishes that meet your filters.
+- [ ] `text` hay(d).includes(w))); return (
+- [ ] `text` (cf.length && !warn ? setWarn(true) : add()); return (
+- [ ] `text` Contains
+- [ ] `text` , which you listed as an allergy. For serious allergies,
+- [ ] `text` hire a chef under contract
+- [ ] `text` Fit with your goals
+- [ ] `text` This restaurant has not added nutrition info yet, so we cannot score it.
+- [ ] `text` Allergens
+- [ ] `text` None declared
+- [ ] `text` Quantity
+- [ ] `text` Join a group order
+- [ ] `text` , joinSheet = join &&
+- [ ] `text` ; if (!c.lines.length) return
+- [ ] `text` Open group order
+- [ ] `text` ; return (
+- [ ] `text` This restaurant is closed right now.
+- [ ] `text` 0 || l.note) &&
+- [ ] `text` Remove
+- [ ] `text` Apply
+- [ ] `text` Try WELCOME10 or FVHEALTH
+- [ ] `text` Subtotal
+- [ ] `text` Delivery
+- [ ] `text` Packaging
+- [ ] `text` Peak-hour delivery
+- [ ] `text` Promo code
+- [ ] `text` Total
+- [ ] `text` Clear cart
+- [ ] `text` Create account to order
+- [ ] `text` No saved addresses.
+- [ ] `text` Add one
+- [ ] `text` I understand and want to order these items anyway.
+- [ ] `text` Tip
+- [ ] `text` x.id === (nav.params.order || s.ui.order)); return (
+- [ ] `text` Track order
+- [ ] `text` Back to home
+- [ ] `text` Order placed
+- [ ] `text` Arrives in about
+- [ ] `text` Paid
+- [ ] `text` Allergy note sent
+- [ ] `text` x.id === (nav.params.order || s.ui.order)) || activeOrder(s) || myOrders(s)[0]; const [chat, setChat] = useState(false), [cancel, setCancel] = useState(false); if (!o) return
+- [ ] `text` ; const st = stageOf(o), fin = ['declined', 'cancelled', 'rejected'].includes(o.status), eta = etaOf(o); const [x, y] = routePoint(o.status === 'pickedup' ? .7 : o.status === 'delivered' ? 1 : o.status === 'ready' ? .2 : .05); const cur = o.status === 'delivered' ? 4 : o.status === 'pickedup' ? 3 : o.courier && o.status === 'ready' ? 2 : st === 1 ? 1 : 0; return (
+- [ ] `text` Waiting for your payment to clear.
+- [ ] `text` The kitchen sees your order once it does.
+- [ ] `text` Open the payment page
+- [ ] `text` Payment code
+- [ ] `text` (quote this to support)
+- [ ] `text` Location is out of date. The courier may be in a poor signal area.
+- [ ] `text` Open on a map
+- [ ] `text` Enjoy your meal
+- [ ] `text` Delivery photo from your courier
+- [ ] `text` Delivery code
+- [ ] `text` Tell the courier when they arrive.
+- [ ] `text` Your courier
+- [ ] `text` Message
+- [ ] `text` Allergy note shared with the kitchen:
+- [ ] `text` 0 && o.status === 'prep' &&
+- [ ] `text` Order
+- [ ] `text` Rate this order
+- [ ] `text` Cancel order
+- [ ] `text` ranked by your goals
+- [ ] `text` . Anything with your allergens drops to the bottom and is flagged red.', 'An active order pins to the top. Hiring a chef or caterer is one slim row away.'], search: ['Plain-language search: goals, price caps and exclusions like "no shellfish" become visible filter chips.', 'Dishes without nutrition info stay out of health searches, with a note.'], restaurant: ['Closed restaurants can be browsed but not ordered from.'], detail: ['Match score is broken into protein, carbs and
+- [ ] `text` your allergens
+- [ ] `aria-label` Change delivery address
+- [ ] `aria-label` Search dishes
+- [ ] `aria-label` Hire a private chef or a caterer
+- [ ] `title` No strong matches here
+- [ ] `text` Try another category, or switch to Restaurants.
+- [ ] `title` Restaurants
+- [ ] `action` Browse all
+- [ ] `title` Search
+- [ ] `sub` Describe what you want in plain words
+- [ ] `placeholder` High protein lunch, no shellfish
+- [ ] `aria-label` Clear search
+- [ ] `title` No dishes match
+- [ ] `text` Loosen a filter, like the price or an exclusion.
+- [ ] `aria-label` Clear menu search
+- [ ] `title` Dish
+- [ ] `title` Dish not found
+- [ ] `label` Size
+- [ ] `label` Extras
+- [ ] `label` Spice level
+- [ ] `label` Note for the kitchen
+- [ ] `placeholder` No onions please
+- [ ] `title` Contains your allergen
+- [ ] `title` Start a new cart?
+- [ ] `title` Cart
+- [ ] `title` Your cart is empty
+- [ ] `text` Add dishes you love and they show up here.
+- [ ] `action` Browse food
+- [ ] `title` Checkout
+- [ ] `title` Nothing to check out
+- [ ] `action` Manage
+- [ ] `label` When
+- [ ] `title` Pay with
+- [ ] `label` Tip your courier
+- [ ] `title` Tracking
+- [ ] `title` No orders to track
+- [ ] `title` Cancel this order?
+- [ ] `text` The restaurant has not accepted yet, so you get a full refund.
+- [ ] `prop:label` Add address
+- [ ] `prop:label` Health match
+- [ ] `prop:label` As soon as possible
+- [ ] `prop:label` In about an hour
+- [ ] `prop:name` Courier
+- [ ] `prop:label` Discover
+- [ ] `prop:label` Hire
+- [ ] `prop:label` Orders
+- [ ] `prop:label` Profile
+- [ ] `message` Added to your cart
+- [ ] `message` Cart cleared
+- [ ] `message` Add a delivery address first
+- [ ] `message` Add a payment method first
+- [ ] `message` Please confirm the allergy warning
+- [ ] `message` Order cancelled
+
+## `src/apps/customer2.jsx` (62)
+
+- [ ] `text` Ask AI
+- [ ] `text` Clear
+- [ ] `text` Try
+- [ ] `text` Thinking…
+- [ ] `text` listed(s, r) && !isSuspended(s, 'rest:' + r.id) && (r.name + r.cuisine + r.area).toLowerCase().includes(q.trim().toLowerCase()) && (f === 'All' || (f === 'Open now' && restOpen(s, r.id)) || (f === 'Offers' && hasOffer(r)) || (f === 'Under 30 min' && r.time
+- [ ] `text` d.on && (cat === 'All' || d.cat === cat) && (d.name + d.desc).toLowerCase().includes(q.trim().toLowerCase())); return (
+- [ ] `text` Offer
+- [ ] `text` r && r.error && toast(r.error, 'error'); if (!p) return
+- [ ] `text` No amount asked yet.
+- [ ] `text` or ask for another amount below
+- [ ] `text` Ask
+- [ ] `text` Friends reply on their own phones in a real order.
+- [ ] `text` Send
+- [ ] `text` Invite code
+- [ ] `text` Share invite
+- [ ] `text` Simulate a friend joining
+- [ ] `text` Demo build: friends join on this phone. Real invites need accounts on their own devices.
+- [ ] `text` Remove
+- [ ] `text` Friends join from their own phones.
+- [ ] `text` Send them the code above. In the app they tap Cart, then Join a group order. They pick dishes and you see them here.
+- [ ] `text` Your dishes
+- [ ] `text` Add a friend's pick
+- [ ] `text` Add to group
+- [ ] `text` Split:
+- [ ] `text` , chosen by the host.
+- [ ] `text` Who pays what
+- [ ] `text` Friends have agreed or offered
+- [ ] `text` You cover the rest
+- [ ] `text` Food
+- [ ] `text` Delivery
+- [ ] `text` Group total
+- [ ] `sub` Runs on your phone. No data leaves it.
+- [ ] `aria-label` Message
+- [ ] `aria-label` Chat mode
+- [ ] `title` Browse
+- [ ] `sub` All restaurants and dishes
+- [ ] `aria-label` Browse by
+- [ ] `aria-label` Search
+- [ ] `title` No restaurants match
+- [ ] `text` Try another filter.
+- [ ] `title` No dishes match
+- [ ] `text` Try another search.
+- [ ] `placeholder` Ask for another amount (₦)
+- [ ] `placeholder` Pay a different amount (₦)
+- [ ] `title` Group order
+- [ ] `title` No group order
+- [ ] `text` Start one from your cart, or ask the assistant.
+- [ ] `action` Back to cart
+- [ ] `label` Friend name
+- [ ] `placeholder` e.g. Chioma
+- [ ] `label` Dish
+- [ ] `label` What can they pay? (optional)
+- [ ] `hint` If they already know how much they can put in, enter it. You will be asked to accept it.
+- [ ] `label` Who pays?
+- [ ] `title` Join a group order
+- [ ] `label` Code from your friend
+- [ ] `label` How much can you put in? (optional)
+- [ ] `hint` Say it now, or wait to be asked. Your host accepts it or asks for a different amount.
+- [ ] `prop:title` FoodVerse group order
+- [ ] `message` Added to your cart
+- [ ] `message` Everyone has joined
+- [ ] `message` You joined the group order
+
+## `src/apps/evidence.jsx` (9)
+
+- [ ] `text` x.id === view); return (
+- [ ] `text` Evidence photos
+- [ ] `text` Add photo
+- [ ] `text` (b.evidence || []).length ?
+- [ ] `aria-label` Stage
+- [ ] `placeholder` Short note (optional)
+- [ ] `aria-label` Evidence note
+- [ ] `label` Evidence photo
+- [ ] `message` Photo saved to the contract log
+
+## `src/apps/foodkit.jsx` (7)
+
+- [ ] `text` No nutrition info
+- [ ] `text` ; if (m.conflicts.length) return
+- [ ] `text` ; return
+- [ ] `text` Sold out
+- [ ] `text` Restaurant kitchens often cook with factory-made seasoning cubes, spice mixes, oils and sauces. Their full ingredient lists are not always known to the cook, so a dish can contain traces of an allergen that no one has listed. Flags here only cover what the restaurant has declared.
+- [ ] `text` If your allergy is severe, or a reaction would be urgent, we suggest hiring a private chef. They submit every ingredient and label for your approval before cooking, under a contract.
+- [ ] `text` Hire a private chef
+
+## `src/apps/hire.jsx` (180)
+
+- [ ] `text` CHEF_ORDER[a.fit.level] - CHEF_ORDER[b.fit.level] || b.c.rating - a.c.rating); const al = s.user.allergens || []; return (
+- [ ] `text` Matching chefs to your allergies:
+- [ ] `text` . Chefs with a dedicated free-from kitchen come first.
+- [ ] `text` Add allergies in your profile and we will rank chefs by how safely they can cook for you.
+- [ ] `text` Restaurants cook many dishes in one kitchen, so traces can travel between them, and sauces, oils and stock cubes often hide allergens. A label or a "no nuts" note cannot promise a dish is safe.
+- [ ] `text` If your reaction is severe
+- [ ] `text` (for example anaphylaxis) or you cook for someone who has one, a private chef is the safer route. You set the rules, the chef signs them, you see the full ingredient list before cooking, and our scanner checks it against your allergens. The contract and photos are kept as a record.
+- [ ] `text` This is general guidance, not medical advice. Follow your doctor's plan, and keep your emergency medicine to hand either way.
+- [ ] `text` Online chef.
+- [ ] `text` Cooks in their own kitchen, seals the meal with labels, and a courier brings it to you. You get the food only. Good for weekly meal prep, dinners and when you do not want anyone in your home. Check the chef's kitchen details on their profile.
+- [ ] `text` On-site chef.
+- [ ] `text` Comes to your home or venue and cooks there, in your kitchen, with food bought for the job. You can watch the process and check labels yourself. Good for dinners at home, small events and when you want full control of the kitchen.
+- [ ] `text` Either way the price, rules and times are agreed in the contract first, and payment is held until the job is done.
+- [ ] `text` New
+- [ ] `text` This is an in-app agreement with escrow and a tamper-evident log. It is not legal advice, and FoodVerse cannot guarantee a food is free of an allergen. In an emergency call 112.
+- [ ] `text` Fit with your allergies
+- [ ] `text` Your profile lists no allergies. You can still set rules when you hire.
+- [ ] `text` Kitchen declarations are checked by FoodVerse, and your contract enforces the rest.
+- [ ] `text` Kitchen
+- [ ] `text` Free from
+- [ ] `text` No allergen-free claims
+- [ ] `text` Also cooks with
+- [ ] `text` Specialties
+- [ ] `text` Availability
+- [ ] `text` per portion online,
+- [ ] `text` per hour on-site.
+- [ ] `text` holdFrom && toMin(x.time) - (x.mode === 'online' ? 0 : 30)
+- [ ] `text` p.id === h.pay) || s.user.payments[0]; const hardCount = h.rules.allergens.length + 1; const footer = (
+- [ ] `text` Estimated total
+- [ ] `text` Continue
+- [ ] `text` Sign and send request
+- [ ] `text` Profile
+- [ ] `text` · not offered
+- [ ] `text` How many meals
+- [ ] `text` People eating
+- [ ] `text` Chef in your kitchen
+- [ ] `text` How long this contract lasts
+- [ ] `text` Chef held from
+- [ ] `text` Pick dishes now or agree them in chat. Every ingredient is still checked against your allergens before cooking.
+- [ ] `text` x.name === a)); return
+- [ ] `text` x.name === a))) &&
+- [ ] `text` Add
+- [ ] `text` Every allergen you list becomes a
+- [ ] `text` MUST FOLLOW
+- [ ] `text` clause. The chef must sign each one before accepting.
+- [ ] `text` Save as my rulebook
+- [ ] `text` Reuse these rules for every future booking.
+- [ ] `text` Your booking
+- [ ] `text` When
+- [ ] `text` Menu
+- [ ] `text` Price held in escrow
+- [ ] `text` Chef fee
+- [ ] `text` Chef's discount
+- [ ] `text` Groceries (estimate)
+- [ ] `text` FoodVerse fee
+- [ ] `text` FoodVerse offer
+- [ ] `text` Promo code
+- [ ] `text` Total
+- [ ] `text` I confirm the allergy information is accurate and complete. I understand FoodVerse enforces these rules but cannot guarantee any food is allergen-free.
+- [ ] `text` !['CHECK', 'CHEF_ACK', 'MESSAGE'].includes(e.type)).slice(-6).reverse(); return (
+- [ ] `text` left to respond. Your money is held, not charged.
+- [ ] `text` They already signed all your safety rules. Accepting updates the contract and its fingerprint.
+- [ ] `text` Decline
+- [ ] `text` Approve the ingredient list
+- [ ] `text` Nothing is cooked until you approve. Check each item against your allergens.
+- [ ] `text` Packaged
+- [ ] `text` I have read every ingredient and brand above.
+- [ ] `text` Approve
+- [ ] `text` Ask for changes
+- [ ] `text` Safety checklist, live
+- [ ] `text` Label photos uploaded:
+- [ ] `text` Sealed and on the way
+- [ ] `text` Give the courier this code
+- [ ] `text` Everything matched
+- [ ] `text` Report issue
+- [ ] `text` Your review
+- [ ] `text` How did it go?
+- [ ] `text` Help other allergy households choose.
+- [ ] `text` Review
+- [ ] `text` Escrow
+- [ ] `text` Frozen
+- [ ] `text` 0 || ['delivering', 'delivered', 'disputed'].includes(st) ?
+- [ ] `text` You get back
+- [ ] `text` Send request
+- [ ] `text` Report an issue
+- [ ] `text` This freezes the escrow and pauses the chef. If anyone feels unwell, stop eating and call 112 first.
+- [ ] `text` Freeze funds and report
+- [ ] `text` Arrival check
+- [ ] `text` !C.ACTIVE.includes(b.status)); const list = tab === 'active' ? act : past; return (
+- [ ] `text` Fingerprint
+- [ ] `text` Matches terms
+- [ ] `text` Terms changed
+- [ ] `text` Copy
+- [ ] `text` Download
+- [ ] `text` A SHA-256 hash of every agreed term. Change one word and the fingerprint changes.
+- [ ] `text` Customer
+- [ ] `text` Signed
+- [ ] `text` Chef
+- [ ] `text` Save rulebook
+- [ ] `text` These are your defaults. You can still change them for any single booking before you sign.
+- [ ] `text` Submit review
+- [ ] `text` Enforced, not just displayed.
+- [ ] `text` allergies, not by popularity.', 'Online chefs cook at their own place and the food is delivered at the agreed time. On-site chefs cook in your home.', 'Fit labels come from the chef's declared free-from kitchen versus what they also handle.'], chef: ['The fit card changes with online vs on-site, because an on-site chef cooks from
+- [ ] `text` pantry.', 'Credentials and kitchen inspections are shown as verified badges.'], hire: ['Four steps: service, menu,
+- [ ] `text` , then review and sign.', 'Your allergens, diet goals, likes, dislikes and privacy choices become numbered clauses in the contract.', 'Step 4 shows the full contract text and the escrow price before anything is sent.', 'Nothing is charged until the chef accepts.'], booking: ['The screen changes with the contract state. The big action is always the next thing
+- [ ] `title` Hire a chef
+- [ ] `sub` A signed contract protects every rule you set
+- [ ] `aria-label` My rulebook
+- [ ] `title` Allergies and when to hire a chef
+- [ ] `title` Online chef or on-site chef?
+- [ ] `placeholder` Search chefs, cuisines, dishes
+- [ ] `aria-label` Search chefs
+- [ ] `title` No chefs match
+- [ ] `text` Try a different search or filter.
+- [ ] `action` Clear filters
+- [ ] `title` How the contract works
+- [ ] `sub` Rules, escrow and proof at every step
+- [ ] `title` How hiring works
+- [ ] `title` Verified
+- [ ] `title` Pick a chef first
+- [ ] `text` Choose a chef to start a booking.
+- [ ] `action` Browse chefs
+- [ ] `label` How should it work?
+- [ ] `label` Date
+- [ ] `label` Time
+- [ ] `label` Portions
+- [ ] `label` Guests
+- [ ] `label` Hours
+- [ ] `aria-label` Address
+- [ ] `label` Add your own dish
+- [ ] `placeholder` Ofada rice and ayamase
+- [ ] `aria-label` Custom dish
+- [ ] `label` Notes for the chef
+- [ ] `hint` Occasion, who is eating, anything not covered by your rules.
+- [ ] `placeholder` Lunch for my daughter's birthday
+- [ ] `aria-label` Notes
+- [ ] `title` Contract
+- [ ] `label` Promo code (optional)
+- [ ] `placeholder` Enter a code
+- [ ] `label` Pay with
+- [ ] `aria-label` Payment method
+- [ ] `title` Booking
+- [ ] `title` No booking yet
+- [ ] `text` Hire a chef and your booking appears here.
+- [ ] `aria-label` Chat with chef
+- [ ] `title` Activity
+- [ ] `hint` Photos from your chef and from you. Add yours if something is wrong.
+- [ ] `title` Contract and ledger
+- [ ] `title` Cancel booking
+- [ ] `title` Cancel this booking?
+- [ ] `placeholder` Use a different cooking oil, please
+- [ ] `aria-label` Requested changes
+- [ ] `placeholder` What happened?
+- [ ] `aria-label` Details
+- [ ] `title` My bookings
+- [ ] `text` Hire a chef under a contract that enforces your allergy rules.
+- [ ] `title` No contract
+- [ ] `text` Book a chef to see one.
+- [ ] `sub` Applied to every chef booking
+- [ ] `title` Nothing to review
+- [ ] `title` Rate your chef
+- [ ] `placeholder` Anything other households should know?
+- [ ] `prop:label` Private chefs
+- [ ] `prop:label` Caterers
+- [ ] `prop:label` All
+- [ ] `prop:label` Online
+- [ ] `prop:label` On-site
+- [ ] `prop:label` Food
+- [ ] `prop:label` Chefs
+- [ ] `prop:label` Catering
+- [ ] `prop:label` Terms
+- [ ] `prop:label` Ledger
+- [ ] `message` Request signed and sent
+- [ ] `message` Reported. Funds are frozen.
+- [ ] `message` New fee accepted
+- [ ] `message` Ingredients approved
+- [ ] `message` Confirmed. Payment released.
+- [ ] `message` Sent to the chef
+- [ ] `message` Rulebook saved
+- [ ] `message` Thanks for your review
+
+## `src/apps/hirekit.jsx` (64)
+
+- [ ] `text` Add
+- [ ] `text` No extra rules yet.
+- [ ] `text` Add rule
+- [ ] `text` x !== g) : [...rules.goals, g]); const on = mode === 'online'; return (
+- [ ] `text` No allergens selected. The chef is not asked to avoid anything specific.
+- [ ] `text` Cross-contact controls
+- [ ] `text` Your own hygiene requirements
+- [ ] `text` Alias only
+- [ ] `text` No photos
+- [ ] `text` ID check
+- [ ] `text` NDA
+- [ ] `text` No special rules
+- [ ] `text` i.kind === 'hard').length, isOpen = !!open[sec.n]; return (
+- [ ] `text` MUST FOLLOW
+- [ ] `placeholder` No pork anywhere in the house
+- [ ] `aria-label` Add a rule
+- [ ] `title` Allergens to exclude
+- [ ] `sub` Each one becomes a MUST FOLLOW clause the chef signs before accepting.
+- [ ] `title` Separate, freshly washed utensils
+- [ ] `title` Sanitised surfaces and cookware
+- [ ] `title` Fresh oil, no shared fryer
+- [ ] `title` Ingredient checks
+- [ ] `sub` The chef lists every ingredient and you approve it before any cooking starts.
+- [ ] `label` Submit the list at least
+- [ ] `title` Photo proof of every packaged label
+- [ ] `sub` Seasoning cubes, oils and spice mixes are where allergens hide.
+- [ ] `label` Who buys the groceries
+- [ ] `title` Diet goals and taste
+- [ ] `sub` Soft preferences. The chef aims for them, but they are not blocking.
+- [ ] `aria-label` Calories per portion
+- [ ] `label` Spice level
+- [ ] `label` Likes
+- [ ] `placeholder` Smoky flavours, plantain
+- [ ] `label` Dislikes
+- [ ] `placeholder` Mushrooms, coriander
+- [ ] `title` Privacy
+- [ ] `title` Use an alias with the chef
+- [ ] `sub` They never see your full name, phone or email.
+- [ ] `title` Check ID and arrival code at the door
+- [ ] `sub` You see the chef's verified ID and a one-time code first.
+- [ ] `title` Chef arrives alone
+- [ ] `sub` No assistants or visitors.
+- [ ] `title` Confidentiality agreement (NDA)
+- [ ] `sub` Everything seen or heard stays private.
+- [ ] `title` Hygiene
+- [ ] `sub` Standard clauses. Switch off what you do not need.
+- [ ] `title` Hand-wash before cooking
+- [ ] `title` Gloves for ready-to-eat food
+- [ ] `title` Chef brings their own equipment
+- [ ] `title` Kitchen cleaned before leaving
+- [ ] `placeholder` Remove shoes and wear a hair net
+- [ ] `label` hygiene requirement
+- [ ] `empty` None added. Anything you add here is a must-follow rule the chef signs.
+- [ ] `title` Any other rules
+- [ ] `sub` Anything the lists above do not cover: religious, cultural, medical, household or kitchen rules.
+- [ ] `prop:label` Must follow
+- [ ] `prop:label` Preference
+- [ ] `prop:label` Severe
+- [ ] `prop:label` Sensitivity
+- [ ] `prop:label` 12 hours
+- [ ] `prop:label` 24 hours
+- [ ] `prop:label` 48 hours
+- [ ] `prop:label` Chef buys (estimate added)
+- [ ] `prop:label` I supply them
+
+## `src/apps/offers.jsx` (26)
+
+- [ ] `text` You fund these offers. The customer pays less and you earn less; FoodVerse's fee follows the new price. Contracts already signed keep the price they were signed at.
+- [ ] `text` Edit
+- [ ] `text` Remove
+- [ ] `text` FoodVerse campaigns
+- [ ] `text` By FoodVerse
+- [ ] `text` New customers only
+- [ ] `text` End on a date
+- [ ] `sub` Customers see the lower price straight away
+- [ ] `title` No offers yet
+- [ ] `text` Create one to attract more customers. You can pause or remove it at any time.
+- [ ] `label` Offer
+- [ ] `label` Name customers will see
+- [ ] `aria-label` Offer name
+- [ ] `placeholder` Lunch special
+- [ ] `label` Discount (%)
+- [ ] `aria-label` Discount percent
+- [ ] `label` Minimum spend in naira (optional)
+- [ ] `aria-label` Minimum spend
+- [ ] `label` Maximum discount in naira (optional)
+- [ ] `aria-label` Maximum discount
+- [ ] `label` Has an end date
+- [ ] `label` Last day
+- [ ] `text` It stops applying immediately. Signed contracts are not changed.
+- [ ] `title` Discounts
+- [ ] `prop:label` chef booking
+- [ ] `message` Offer removed
+
+# F. Shared phone screens and helpers
+
+
+## `src/apps/attention.jsx` (13)
+
+- [ ] `text` it.cat && p.sound && p[it.cat] && (it.sound || (it.n != null && it.n
+- [ ] `text` i.sev === 'danger').length; return (
+- [ ] `text` nav.go(it.go === 'docs' ? R.docs : it.go, it.params); return (
+- [ ] `text` Nothing needs attention. Documents are valid and there are no open complaints or sanctions.
+- [ ] `text` Sound alerts
+- [ ] `text` A short tone when something new needs you.
+- [ ] `text` Start the document tone this many days before expiry
+- [ ] `text` Choose your alert sound. Pick one that does not match other apps on your phone.
+- [ ] `text` Test the urgent version (plays twice)
+- [ ] `text` Colours still show with sound off: gold means attention soon, red means expired, missing or urgent. Expired items sound even if a deadline tone is off, unless sound is off here.
+- [ ] `title` Attention centre
+- [ ] `sub` Deadlines, complaints and sanctions
+- [ ] `message` Your browser blocked sound. Tap again.
+
+## `src/apps/index.js` (1)
+
+- [ ] `message` unknown app
+
+## `src/apps/mywork.jsx` (49)
+
+- [ ] `text` a.key === key && a.policy === x.id && a.v === x.v)); const days = req ? HR.workDays(req.from, req.to, hr) : 0, why = req && req.from && req.to ? HR.leaveProblem(s, key, req) : null; return (
+- [ ] `text` Your record is closed. You can still see your payslips and papers.
+- [ ] `text` Clock out
+- [ ] `text` Ask for time off
+- [ ] `text` Cancel
+- [ ] `text` Send request
+- [ ] `text` today()) &&
+- [ ] `text` Tap a coming request to cancel it.
+- [ ] `text` You work for yourself, so there is no leave to book. Use Availability to say when you can take jobs.
+- [ ] `text` !t.done) && p.status !== 'offboarded' &&
+- [ ] `text` Tap a goal to add 25% progress, or a new review to say you have seen it.
+- [ ] `text` a.key === key && a.policy === x.id && a.v === x.v); return
+- [ ] `text` Accepted
+- [ ] `text` To accept
+- [ ] `text` a.key === key && a.policy === x.id && a.v === x.v); return x ?
+- [ ] `text` I have read and accept this
+- [ ] `text` You cannot decide your own request. Ask FoodVerse HR.
+- [ ] `text` Back
+- [ ] `text` Decline
+- [ ] `text` Approve
+- [ ] `text` Nobody clocked in or away yet.
+- [ ] `text` Staff are added and paid through FoodVerse HR. Your decisions here are recorded.
+- [ ] `text` a.key === key && a.policy === x.id && a.v === x.v)).length : 0; return
+- [ ] `title` My work
+- [ ] `title` No work record yet
+- [ ] `text` HR has not linked a record to your account. Ask HR to add you, using the email you signed in with.
+- [ ] `title` Clock in and out
+- [ ] `title` Time off
+- [ ] `label` Type
+- [ ] `aria-label` Leave type
+- [ ] `label` First day
+- [ ] `label` Last day
+- [ ] `label` Note (optional)
+- [ ] `aria-label` Note
+- [ ] `title` Getting started
+- [ ] `title` Payslips
+- [ ] `title` Training
+- [ ] `title` My papers
+- [ ] `title` Goals and reviews
+- [ ] `title` Policies
+- [ ] `title` Leave and attendance
+- [ ] `title` Waiting for you
+- [ ] `placeholder` Reason they will see
+- [ ] `aria-label` Reason
+- [ ] `title` Nothing waiting
+- [ ] `text` Time-off requests from your team appear here.
+- [ ] `title` Today
+- [ ] `sub` On approved leave
+- [ ] `prop:error` This browser cannot share a location, so it cannot sign you in at work.
+
+## `src/core/art.jsx` (1)
+
+- [ ] `text` ); const [em, hue] = TILE[k] || ['🍽️', 160], size = Math.max(18, Math.min(72, (typeof h === 'number' ? h : 80) * 0.52)); return (
+
+## `src/core/attention.js` (17)
+
+- [ ] `text` n.title === 'A notice from FoodVerse' && now - (n.ts || 0)
+- [ ] `text` o.rest === 'royal' && o.mine && stars(o) != null && stars(o)
+- [ ] `text` a + d)) + .25, peak = (tone.g || .22) * (sev === 'danger' ? 1.25 : 1); for (let r = 0; r
+- [ ] `prop:sub` Upload it to stay verified.
+- [ ] `prop:sub` Renew before it lapses.
+- [ ] `prop:title` Your account is restricted
+- [ ] `prop:title` Warning from FoodVerse
+- [ ] `prop:name` Chime
+- [ ] `prop:name` Bell
+- [ ] `prop:name` Marimba
+- [ ] `prop:name` Pulse
+- [ ] `prop:name` Rising
+- [ ] `prop:name` Falling
+- [ ] `prop:name` Ping pong
+- [ ] `prop:name` Digital
+- [ ] `prop:name` Harp
+- [ ] `prop:name` Soft siren
+
+## `src/core/i18n.js` (5)
+
+- [ ] `prop:name` English
+- [ ] `prop:name` Nigerian Pidgin
+- [ ] `prop:name` Hausa
+- [ ] `prop:name` Yoruba
+- [ ] `prop:name` Igbo
+
+## `src/core/ids.js` (1)
+
+- [ ] `text` = 5 && out.length
+
+## `src/core/img.js` (4)
+
+- [ ] `message` Choose an image file (JPG or PNG).
+- [ ] `message` That image is larger than 12 MB.
+- [ ] `message` Could not read that file.
+- [ ] `message` That file is not a readable image.
+
+## `src/core/push.js` (1)
+
+- [ ] `prop:message` unknown error
+
+## `src/core/qr.js` (5)
+
+- [ ] `text` 10) throw new Error('Text is too long for this code.'); const [, ecn, b1, d1, b2, d2] = M[v], dataLen = b1 * d1 + b2 * d2, cc = v
+- [ ] `text` put(b, 8)); put(0, Math.min(4, dataLen * 8 - bits.length)); while (bits.length % 8) bits.push(0); const cw = []; for (let i = 0; i
+- [ ] `text` rs(b, ecn)), out = []; for (let i = 0; i
+- [ ] `text` i) & 1) === 1; for (let i = 0; i
+- [ ] `message` Text is too long for this code.
+
+## `src/core/sha256.js` (1)
+
+- [ ] `text` 0); const h = H0.slice(), w = new Uint32Array(64); for (let o = 0; o
+
+## `src/core/themes.jsx` (22)
+
+- [ ] `text` Choose a look
+- [ ] `text` Applies to every screen in this app. Saved on this device.
+- [ ] `text` · dark
+- [ ] `text` Language
+- [ ] `text` Changes the main labels and buttons. Saved on this device. Anything not translated yet stays in English.
+- [ ] `text` First draft. Please have a native speaker check it.
+- [ ] `label` Choose a theme
+- [ ] `aria-label` Theme
+- [ ] `label` Choose a language
+- [ ] `title` Appearance
+- [ ] `prop:name` Garden
+- [ ] `prop:blurb` Fresh and friendly. The default.
+- [ ] `prop:name` Night
+- [ ] `prop:blurb` Calm and easy on the eyes after dark.
+- [ ] `prop:name` Contrast Night
+- [ ] `prop:blurb` Maximum legibility: pure black, bright yellow, thick outlines.
+- [ ] `prop:name` Sunrise
+- [ ] `prop:blurb` Warm and appetising, like a kitchen at lunchtime.
+- [ ] `prop:name` Ocean
+- [ ] `prop:blurb` Clean, calm and trustworthy. Good for money screens.
+- [ ] `prop:name` Berry
+- [ ] `prop:blurb` Playful and bold, with plenty of personality.
+
+## `src/core/toast.jsx` (1)
+
+- [ ] `text` cur); if (!t) return null; return
+
+## `src/core/ui.jsx` (100)
+
+- [ ] `text` = 60 ? 'var(--gold)' : 'var(--danger)'); return (
+- [ ] `text` · yours
+- [ ] `text` Add
+- [ ] `text` : hint ?
+- [ ] `text` No messages yet. Say hello.
+- [ ] `text` !x.read).length; return (
+- [ ] `text` x.id === id), [h, setH] = useState(0); if (!t) return null; if (t.csat) return
+- [ ] `text` ; return (
+- [ ] `text` How did we do?
+- [ ] `text` !n.read).length, [rp, setRp] = useState(null), [rt, setRt] = useState(''); return (
+- [ ] `text` Mark all read
+- [ ] `text` Join the meeting
+- [ ] `text` Send reply
+- [ ] `text` Your requests
+- [ ] `text` m.thread === 'T:' + t.id); return (
+- [ ] `text` Send
+- [ ] `text` Allergic reaction or emergency?
+- [ ] `text` Call
+- [ ] `text` or go to the nearest hospital first. Report to us afterwards.
+- [ ] `text` Request sent
+- [ ] `text` Reference
+- [ ] `text` . We'll reply within 24 hours.
+- [ ] `text` Send another
+- [ ] `text` Contact support
+- [ ] `text` Send to support
+- [ ] `text` 24/7 helpline
+- [ ] `text` Payout account
+- [ ] `text` Save account
+- [ ] `text` Withdraw
+- [ ] `text` Available
+- [ ] `text` All
+- [ ] `text` Fee
+- [ ] `text` You receive
+- [ ] `text` Available balance
+- [ ] `text` Change
+- [ ] `text` No payouts yet.
+- [ ] `text` done(null)); else if (fobj.size
+- [ ] `text` stOf(d) === 'expired') &&
+- [ ] `text` A document has expired. Renew it now: requests and listings can be paused.
+- [ ] `text` stOf(d) === 'expiring') &&
+- [ ] `text` A document is close to expiring. Renew it before it lapses.
+- [ ] `text` Tap a status to see the file we have. Documents are stored encrypted and only used for verification.
+- [ ] `text` A clear photo or PDF, all four corners visible.
+- [ ] `text` JPG, PNG or PDF · up to 8 MB
+- [ ] `text` Submit for review
+- [ ] `text` Day
+- [ ] `text` Month
+- [ ] `text` Year
+- [ ] `text` 1 && !exact &&
+- [ ] `text` from : null; return (
+- [ ] `text` CHANGED
+- [ ] `aria-label` Rating
+- [ ] `aria-label` Add another allergen
+- [ ] `aria-label` Fewer
+- [ ] `aria-label` More
+- [ ] `aria-label` Go back
+- [ ] `aria-label` Primary
+- [ ] `aria-label` Close chat
+- [ ] `placeholder` Write a message (Shift+Enter for a new line)
+- [ ] `aria-label` Message
+- [ ] `aria-label` Rate our support
+- [ ] `title` Notifications
+- [ ] `title` Nothing yet
+- [ ] `text` Order updates, safety alerts and offers will show up here.
+- [ ] `placeholder` Write your reply
+- [ ] `aria-label` Your reply
+- [ ] `aria-label` Add to this request
+- [ ] `title` Help and support
+- [ ] `placeholder` Tell us what happened
+- [ ] `aria-label` Describe the problem
+- [ ] `label` Change payout account
+- [ ] `label` Bank
+- [ ] `label` Account number
+- [ ] `label` Account name
+- [ ] `placeholder` As shown on your bank account
+- [ ] `label` Amount
+- [ ] `title` Payouts
+- [ ] `title` History
+- [ ] `title` Documents
+- [ ] `sub` Keep these valid to keep working
+- [ ] `aria-label` Choose file
+- [ ] `label` New expiry date
+- [ ] `label` Expiry date
+- [ ] `prop:note` Paid automatically every Monday for the previous week.
+- [ ] `prop:note` Paid automatically every Monday. Withdraw early any time.
+- [ ] `prop:note` Released from escrow as each job completes. Withdraw any time.
+- [ ] `message` Saving is not available here
+- [ ] `message` Copy is not available here
+- [ ] `message` Thank you
+- [ ] `message` All caught up
+- [ ] `message` Reply sent
+- [ ] `message` Sent. We have reopened it.
+- [ ] `message` Pick a topic first
+- [ ] `message` Add a few more details so we can help
+- [ ] `message` Account numbers have 10 digits.
+- [ ] `message` Enter the account name exactly as the bank shows it.
+- [ ] `message` Payout account updated
+- [ ] `message` Choose a file first
+- [ ] `message` Enter an expiry date in the future
+- [ ] `message` Uploaded. Review takes up to 2 business days.
+
+## `src/data/books.js` (29)
+
+- [ ] `prop:name` VAT
+- [ ] `data` Parboiled rice
+- [ ] `data` , 40, 15, 1800), chicken: I(
+- [ ] `data` , 25, 10, 4200), tomato: I(
+- [ ] `data` , 20, 8, 1500), oil: I(
+- [ ] `data` , 18, 6, 2600), egusi: I(
+- [ ] `data` , 9, 4, 5200), yam: I(
+- [ ] `data` , 18, 8, 1700), beef: I(
+- [ ] `data` , 14, 6, 6500), fish: I(
+- [ ] `data` , 16, 6, 5200), plantain: I(
+- [ ] `data` , 20, 8, 1100), egg: I(
+- [ ] `data` , 120, 40, 120), beans: I(
+- [ ] `data` , 15, 6, 2200), veg: I(
+- [ ] `data` , 8, 4, 1400), drink: I(
+- [ ] `data` , rate: null, eff:
+- [ ] `data` VAT or sales tax return
+- [ ] `data` Withholding / PAYE remittance
+- [ ] `data` Pension and statutory contributions
+- [ ] `data` Annual tax return and accounts
+- [ ] `data` Business permit or licence renewal
+- [ ] `data` Food safety certificate or inspection
+- [ ] `data` + (i + 1), n, due:
+- [ ] `data` , ref:
+- [ ] `data` Order
+- [ ] `data` Stock on hand, at cost
+- [ ] `data` , Math.round(esc),
+- [ ] `data` Owed to providers and customers (escrow)
+- [ ] `data` , Math.round(owed),
+- [ ] `data` Labour
+
+## `src/data/cases.js` (38)
+
+- [ ] `prop:label` Customer support
+- [ ] `prop:label` Dispatch
+- [ ] `prop:label` Operations
+- [ ] `prop:label` Finance
+- [ ] `prop:label` Trust and safety
+- [ ] `prop:label` Food safety
+- [ ] `data` Receives and records the complaint
+- [ ] `data` Checks the courier’s location and handover
+- [ ] `data` Finds out why the delivery or order failed
+- [ ] `data` Handles any eligible refund
+- [ ] `data` Looks at suspected fraud or misconduct
+- [ ] `data` Investigates a food safety concern
+- [ ] `data` Order did not arrive
+- [ ] `data` Missing or wrong items
+- [ ] `data` Food quality
+- [ ] `data` Food safety or allergy
+- [ ] `data` Courier conduct
+- [ ] `data` Payment or refund
+- [ ] `data` Suspected fraud
+- [ ] `data` Other
+- [ ] `data` ], safety: [
+- [ ] `data` ], courier: [
+- [ ] `data` Late delivery
+- [ ] `data` Missing items
+- [ ] `data` Wrong items
+- [ ] `data` Food arrived cold
+- [ ] `data` Food safety concern
+- [ ] `data` Allergy problem
+- [ ] `data` Damaged packaging
+- [ ] `data` Courier behaviour
+- [ ] `data` Restaurant behaviour
+- [ ] `data` Payment problem
+- [ ] `data` Refund request
+- [ ] `data` App problem
+- [ ] `data` Something else
+- [ ] `data` , normal:
+- [ ] `data` , high:
+- [ ] `data` , urgent:
+
+## `src/data/comp.js` (8)
+
+- [ ] `text` o.by === email && now - o.at
+- [ ] `prop:note` Apology only
+- [ ] `prop:label` Apology credit
+- [ ] `prop:label` Late order credit
+- [ ] `prop:label` Free delivery next order
+- [ ] `prop:label` Apology message
+- [ ] `data` FoodVerse credit (naira)
+- [ ] `data` Free delivery on next order
+
+## `src/data/fleet.js` (11)
+
+- [ ] `data` Accident or injury
+- [ ] `data` Harassment or threat
+- [ ] `data` Vehicle breakdown
+- [ ] `data` Unsafe area or road
+- [ ] `data` Pay or fee problem
+- [ ] `data` Other
+- [ ] `data` , medium:
+- [ ] `data` , high:
+- [ ] `data` Open
+- [ ] `data` Following up
+- [ ] `data` Closed
+
+## `src/data/geo.js` (5)
+
+- [ ] `text` = from && n
+- [ ] `text` = from || n
+- [ ] `text` isFinite(la) && isFinite(lo) && Math.abs(la)
+- [ ] `data` + String(d.getMinutes()).padStart(2,
+- [ ] `data` + p.lng :
+
+## `src/data/insight.js` (9)
+
+- [ ] `text` now - b && o.t0
+- [ ] `data` , timeZone: tz ||
+- [ ] `data` Morning
+- [ ] `data` Afternoon
+- [ ] `data` Evening
+- [ ] `data` Night
+- [ ] `data` Items
+- [ ] `data` Delivery fee
+- [ ] `data` , o.tip || 0], [
+
+## `src/data/ledger.js` (17)
+
+- [ ] `prop:name` Customer payments
+- [ ] `prop:name` Restaurant earnings
+- [ ] `prop:name` Rider earnings
+- [ ] `prop:name` Platform revenue
+- [ ] `prop:name` Promotional expenses
+- [ ] `prop:name` Refunds and reversals
+- [ ] `prop:name` Payment gateway charges
+- [ ] `prop:name` Taxes and statutory liabilities
+- [ ] `prop:name` Gateway fees owed
+- [ ] `data` Payment gateway charges (owed)
+- [ ] `data` + o.id, at: o.tDone || o.createdAt || 0, ref: o.id, kind:
+- [ ] `data` , memo:
+- [ ] `data` + r.id, at: r.executedAt || r.approvedAt || r.requestedAt || 0, ref: r.id, kind:
+- [ ] `data` + r.order, lines: [{ a:
+- [ ] `data` , dr: r2(r.amount) }, { a:
+- [ ] `data` ' + String(v == null ? '' : v).replace(/
+- [ ] `data` ; return [
+
+## `src/data/menumod.js` (18)
+
+- [ ] `text` m * f || d.price
+- [ ] `data` Allergen information missing or wrong
+- [ ] `data` Misleading description or photo
+- [ ] `data` Item should not be sold
+- [ ] `data` Price looks wrong
+- [ ] `data` Repeated quality complaints
+- [ ] `data` Other
+- [ ] `data` Open
+- [ ] `data` Taken off sale
+- [ ] `data` Back on sale
+- [ ] `data` Dismissed
+- [ ] `data` , restored:
+- [ ] `data` , dismissed:
+- [ ] `data` ).trim().length < 20) out.push({ id: d.id +
+- [ ] `data` , dish: d, reason:
+- [ ] `data` , why:
+- [ ] `data` The price (
+- [ ] `data` ) is far from this restaurant’s usual (
+
+## `src/data/moderation.js` (17)
+
+- [ ] `text` (i.status === 'hidden' || i.status === 'upheld') && i.rating
+- [ ] `data` Abusive or threatening language
+- [ ] `data` Shares private details
+- [ ] `data` Not about this order
+- [ ] `data` Spam or paid review
+- [ ] `data` Looks fake or planted
+- [ ] `data` Other
+- [ ] `data` Reported
+- [ ] `data` Kept visible
+- [ ] `data` Hidden
+- [ ] `data` Appealed
+- [ ] `data` Restored after appeal
+- [ ] `data` Hiding upheld
+- [ ] `data` , hidden:
+- [ ] `data` , appealed:
+- [ ] `data` , restored:
+- [ ] `data` , upheld:
+
+## `src/data/playbooks.js` (17)
+
+- [ ] `data` foreign object
+- [ ] `data` Take ownership of the incident and write the first note
+- [ ] `data` Contact the customer or affected person and record what they said
+- [ ] `data` Ask the restaurant or kitchen for its account and record it
+- [ ] `data` Decide whether to pause the dish or the kitchen while this is checked
+- [ ] `data` Record the decision, and who made it
+- [ ] `data` Tell the customer what happens next
+- [ ] `data` Check the person is safe and tell them to seek medical help if they need it
+- [ ] `data` Record the allergen involved and what the order listing said
+- [ ] `data` Check the kitchen’s allergen information is correct and complete
+- [ ] `data` Record the food, order and time eaten
+- [ ] `data` Check whether other recent orders from the same kitchen have similar reports
+- [ ] `data` Record exactly what was seen, with any photos supplied
+- [ ] `data` Ask for the kitchen’s fix and a date it will be done by
+- [ ] `data` Plan a follow-up check
+- [ ] `data` Record what the object was and keep any photos supplied
+- [ ] `data` Ask the kitchen how it will prevent a repeat
+
+## `src/data/pricing.js` (8)
+
+- [ ] `text` p.result === 'scheduled' && p.effective && p.effective
+- [ ] `text` Date.now() - (o.tDone || o.t0 || 0)
+- [ ] `prop:label` Restaurant commission (%)
+- [ ] `prop:label` Standard delivery fee
+- [ ] `prop:label` Chef booking fee (%)
+- [ ] `prop:label` Catering fee (%)
+- [ ] `prop:label` Deposit (%)
+- [ ] `prop:label` VAT rate on FoodVerse fees (%) - confirm with your accountant
+
+## `src/data/profiles.js` (13)
+
+- [ ] `data` not enough data
+- [ ] `data` Accept time is from order placed to accepted. Prep overrun is actual preparation time minus the time the kitchen promised. Decline and cancel rates are of all orders received. Rating is the average of customer ratings on delivered orders.
+- [ ] `data` Delivery time is pickup to delivered. Failure rate counts reported failed deliveries and releases against all jobs the courier accepted. Rating is the average of customer ratings on delivered orders.
+- [ ] `data` Worked out from this customer’s own orders only: how often they order, what they spend, where and when. Cancellations count orders the customer cancelled.
+- [ ] `data` Spice level
+- [ ] `data` Usual portion size
+- [ ] `data` Usual ordering time
+- [ ] `data` How you want to be contacted
+- [ ] `data` in-app only
+- [ ] `data` in-app and call for problems
+- [ ] `data` Offers and promotions
+- [ ] `data` Access needs for delivery (for example: please call, do not ring bell)
+- [ ] `data` Support preference (for example: written replies only)
+
+## `src/data/refunds.js` (30)
+
+- [ ] `prop:text` Order
+- [ ] `prop:text` Payment reference
+- [ ] `data` Order did not arrive
+- [ ] `data` Wrong or missing items
+- [ ] `data` Food quality
+- [ ] `data` Food safety or allergy
+- [ ] `data` Very late
+- [ ] `data` Charged twice
+- [ ] `data` Other
+- [ ] `data` FoodVerse pays
+- [ ] `data` Restaurant pays
+- [ ] `data` Courier pays
+- [ ] `data` Shared
+- [ ] `data` Back to the original payment
+- [ ] `data` As FoodVerse credit
+- [ ] `data` Waiting for approval
+- [ ] `data` Approved, waiting to be paid
+- [ ] `data` Paid out
+- [ ] `data` Declined
+- [ ] `data` Reversed
+- [ ] `data` , declined:
+- [ ] `data` , reversed:
+- [ ] `data` , text: od.length +
+- [ ] `data` + (od.length > 1 ?
+- [ ] `data` + R.cfg.slaHours +
+- [ ] `data` , text:
+- [ ] `data` + sum +
+- [ ] `data` + o.total +
+- [ ] `data` + dup[k] +
+- [ ] `data` paid refund
+
+## `src/data/roster.js` (12)
+
+- [ ] `prop:sub` Over
+- [ ] `prop:sub` The restaurant is set to open that day
+- [ ] `data` }, full: { l:
+- [ ] `data` , full:
+- [ ] `data` has no day off
+- [ ] `data` days scheduled
+- [ ] `data` + m.id, t: m.name +
+- [ ] `data` + hrs +
+- [ ] `data` , sub:
+- [ ] `data` + MAX_HOURS +
+- [ ] `data` )) flags.push({ k:
+- [ ] `data` + d, sub:
+
+## `src/data/totp.js` (11)
+
+- [ ] `text` (i * 8)) & 255); let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0; for (let o = 0; o
+- [ ] `text` 64 ? sha1(key) : key.slice(); while (k.length
+- [ ] `text` (i * 8)) & 255); const h = hmacSha1(key, msg), o = h[19] & 15, n = ((h[o] & 127)
+- [ ] `data` ABCDEFGHIJKLMNOPQRSTUVWXYZ234567
+- [ ] `data` , out =
+- [ ] `data` ; for (const b of bytes) bits += b.toString(2).padStart(8,
+- [ ] `data` ); for (let i = 0; i < bits.length; i += 5) out += A32[parseInt(bits.slice(i, i + 5).padEnd(5,
+- [ ] `data` ; for (const c of String(s).replace(/[\s=]/g,
+- [ ] `data` ).toUpperCase()) { const i = A32.indexOf(c); if (i < 0) return null; bits += i.toString(2).padStart(5,
+- [ ] `data` ; const msg = []; for (let i = 7; i >= 0; i--) msg.push(i >= 4 ? 0 : (counter >>> (i * 8)) & 255); const h = hmacSha1(key, msg), o = h[19] & 15, n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]; return String(n % 10 ** digits).padStart(digits,
+- [ ] `data` FoodVerse:
+
+## `src/data/trust.js` (25)
+
+- [ ] `prop:name` + c; if (!seen(key)) out.push({ key, name: c, kind:
+- [ ] `data` Many refunds
+- [ ] `data` Chargebacks
+- [ ] `data` Promotion abuse
+- [ ] `data` Several accounts, one person
+- [ ] `data` Fake or paid reviews
+- [ ] `data` Courier fraud
+- [ ] `data` Safety concern
+- [ ] `data` Other
+- [ ] `data` , medium:
+- [ ] `data` , high:
+- [ ] `data` Open
+- [ ] `data` Restriction recommended
+- [ ] `data` Restricted
+- [ ] `data` Cleared
+- [ ] `data` Restriction declined
+- [ ] `data` , cleared:
+- [ ] `data` , declined:
+- [ ] `data` High risk score from disputes, document problems or a suspension.
+- [ ] `data` paid refunds (your threshold is
+- [ ] `data` && x.name === c), key = p ? p.key :
+- [ ] `data` , sev:
+- [ ] `data` , why:
+- [ ] `data` + code +
+- [ ] `data` + byP[k] +
+
+## `src/data/zones.js` (11)
+
+- [ ] `data` Active
+- [ ] `data` Paused
+- [ ] `data` Boundary description (streets or landmarks)
+- [ ] `data` Postcodes, separated by commas
+- [ ] `data` Furthest delivery distance (km)
+- [ ] `data` Minimum food order in this zone (₦)
+- [ ] `data` Peak surcharge starts (time)
+- [ ] `data` Peak surcharge ends (time)
+- [ ] `data` Peak surcharge (₦)
+- [ ] `data` Places we will not deliver to, separated by commas
+- [ ] `data` ).toLowerCase(); return String((z.rules && z.rules.restricted) ||
+
+## `src/main.jsx` (27)
+
+- [ ] `text` Something went wrong
+- [ ] `text` This screen hit a problem. Your data is safe.
+- [ ] `text` Back to start
+- [ ] `text` The admin console did not draw properly.
+- [ ] `text` Reload
+- [ ] `text` Reset saved demo data
+- [ ] `text` This part could not be downloaded. Check your connection.
+- [ ] `text` Try again
+- [ ] `text` ; return
+- [ ] `text` FoodVerse
+- [ ] `text` working prototype
+- [ ] `text` Demo controls
+- [ ] `text` Auto-play other roles
+- [ ] `text` Whichever role you are not playing answers for itself, so one person can watch a whole order, booking or event. Switch it off to do every step yourself.
+- [ ] `text` Sign out
+- [ ] `text` Reset data
+- [ ] `text` Demo password for every account:
+- [ ] `text` Pending partner applications
+- [ ] `text` Approve
+- [ ] `text` Jump to a screen
+- [ ] `text` What's designed here
+- [ ] `text` Use the app as a real user. Everything is wired to the same data.
+- [ ] `aria-label` Open as
+- [ ] `aria-label` Toggle dark mode
+- [ ] `prop:error` + bad.err :
+- [ ] `message` Browser storage is full, so recent changes may not survive a reload. Remove some photos or reset the demo.
+- [ ] `message` Demo data reset
+
+# G. App logic messages (store)
+
+
+## `src/store/index.js` (706)
+
+- [ ] `text` !!o.on && (!o.startsAt || o.startsAt
+- [ ] `text` !o.on ? 'paused' : o.endsAt && o.endsAt
+- [ ] `text` x.code === c); if (!p || !p.on) return 'That code is not valid.'; if (p.min && cartTotals(s).sub
+- [ ] `text` = 30 && g.radius
+- [ ] `text` = 1 && pct
+- [ ] `text` x.role === 'super').length
+- [ ] `text` x.email === S.session.email); if (me && (me.revoked || (me.expires && me.expires
+- [ ] `text` a.role === 'admin' && !a.revoked && !(a.expires && a.expires
+- [ ] `text` 0 && hours
+- [ ] `text` 0 && mins
+- [ ] `text` m.dir === 'out' && m.role === role && m.kind === 'direct' && Date.now() - m.ts
+- [ ] `text` = 0 && rate
+- [ ] `text` = 1 && Math.round(Number(patch.fy))
+- [ ] `text` !b.ing[l.k] || !(l.q
+- [ ] `text` = 0 && x.pct
+- [ ] `text` = 1 && rating
+- [ ] `text` 0 && t.sub
+- [ ] `text` x.email === em0 && Date.now() - x.at
+- [ ] `text` x.event === 'login'), fails = (lastOk
+- [ ] `prop:name` Samuel Davids
+- [ ] `prop:name` Shellfish
+- [ ] `prop:text` Silent, quick and so careful with the shellfish rule.
+- [ ] `prop:name` Chicken
+- [ ] `prop:name` Rice
+- [ ] `prop:name` Plantain
+- [ ] `prop:name` Nuts
+- [ ] `prop:name` Sesame
+- [ ] `prop:name` Dairy
+- [ ] `prop:text` Exactly what we agreed. Labels attached, on time.
+- [ ] `prop:name` Ada Okafor
+- [ ] `prop:name` Ofada rice
+- [ ] `prop:name` Palm oil
+- [ ] `prop:name` Seasoning cubes
+- [ ] `prop:name` Peppers and onions
+- [ ] `prop:reason` Allergic reaction
+- [ ] `prop:text` My son had a mild reaction. The seasoning cube on the label lists crayfish, which was not on the ingredient list.
+- [ ] `prop:name` David Musa
+- [ ] `prop:text` Hot and on time.
+- [ ] `prop:name` Jollof rice
+- [ ] `prop:name` Grilled chicken
+- [ ] `prop:name` Garden salad
+- [ ] `prop:text` Every tray was labelled and the shellfish rule was followed to the letter.
+- [ ] `prop:name` Lagos Fresh Farms
+- [ ] `prop:name` Mama Put Spices Ltd
+- [ ] `prop:name` Tola Cooks
+- [ ] `prop:name` Royal Taste Group
+- [ ] `prop:name` Welcome: half off the FoodVerse fee
+- [ ] `prop:name` Weekend food treat: 5% off
+- [ ] `prop:name` Lunch special: 10% off
+- [ ] `prop:desc` 10% off your first order, up to ₦2,000
+- [ ] `prop:desc` ₦500 off orders of ₦5,000 or more
+- [ ] `prop:title` My order is late
+- [ ] `prop:body` Delivery times shown are estimates. If your order is more than 20 minutes past the estimate, open the order and tap Track. Mixing dishes from different kitchens can add time. If the courier has not collected it after 15 minutes, reply here and we will chase the restaurant.
+- [ ] `prop:title` I was charged twice
+- [ ] `prop:body` A pending second charge is usually a bank authorisation hold that drops off within 3 to 5 working days. If it is a real duplicate charge, send us the order number and a screenshot and we will refund it in full.
+- [ ] `prop:title` I think my food made me unwell
+- [ ] `prop:body` Please stop eating it, keep the packaging, and contact a doctor or call 112 if you feel unwell. Tell us the order number and what happened. A senior team member opens a food-safety case and contacts you.
+- [ ] `prop:title` Cancelling a chef or caterer booking
+- [ ] `prop:body` Cancelling early returns your payment in full. Closer to the date, part of the deposit is kept to pay the provider for the time they held. Your contract shows the exact terms for your booking.
+- [ ] `prop:name` FoodVerse Admin
+- [ ] `prop:name` Ifeoma Support
+- [ ] `prop:name` Tunde Finance
+- [ ] `prop:detail` Default settings applied
+- [ ] `prop:name` Ngozi Eze
+- [ ] `prop:name` Tunji Bello
+- [ ] `prop:name` CAC registration
+- [ ] `prop:name` Food safety certificate
+- [ ] `prop:name` Tax ID (TIN)
+- [ ] `prop:name` Kitchen hygiene inspection
+- [ ] `prop:name` Nkechi Okoro
+- [ ] `prop:name` Bank account name match
+- [ ] `prop:name` Ibrahim Sule
+- [ ] `prop:name` Driver's licence
+- [ ] `prop:name` Vehicle papers
+- [ ] `prop:name` National ID (NIN slip)
+- [ ] `prop:name` Royal Taste Restaurant
+- [ ] `prop:name` Chuks Adams
+- [ ] `prop:name` Chef Amaka Obi
+- [ ] `prop:label` Home
+- [ ] `prop:label` Work
+- [ ] `prop:label` Mastercard ending 2086
+- [ ] `prop:sub` Personal wallet
+- [ ] `prop:label` Bank transfer
+- [ ] `prop:sub` Pay from any Nigerian bank
+- [ ] `prop:label` USSD
+- [ ] `prop:sub` No data needed
+- [ ] `prop:text` Two guests have a severe nut allergy. Please read the rule before you accept.
+- [ ] `prop:text` Hi Chef. Please read the nut rule carefully. My daughter reacts to even a trace.
+- [ ] `prop:desc` Authentic African and tropical dishes, cooked fresh to order.
+- [ ] `prop:name` ROYAL TASTE LTD
+- [ ] `prop:name` CHUKS ADAMS
+- [ ] `prop:name` Insurance certificate
+- [ ] `prop:name` AMAKA OBI
+- [ ] `prop:name` National ID
+- [ ] `prop:name` Food handler certificate
+- [ ] `prop:name` Allergen safety certificate
+- [ ] `prop:name` Kitchen inspection
+- [ ] `prop:note` Price changed from
+- [ ] `prop:title` Support request
+- [ ] `prop:name` Guest
+- [ ] `prop:error` An account with this email already exists. Log in instead.
+- [ ] `prop:error` Incorrect email or password.
+- [ ] `prop:error` This restaurant is suspended. Contact FoodVerse support.
+- [ ] `prop:error` This account is suspended
+- [ ] `prop:error` Your admin access was ended. Contact the Super Admin.
+- [ ] `prop:error` Your time-limited access has ended. Ask the Super Admin to renew it.
+- [ ] `prop:error` Current password is incorrect.
+- [ ] `prop:error` This reset link has expired.
+- [ ] `prop:error` That location does not look right.
+- [ ] `prop:error` This dish is sold out right now.
+- [ ] `prop:error` Create a free account to order.
+- [ ] `prop:error` Your cart is empty.
+- [ ] `prop:label` Paid online
+- [ ] `prop:title` Order placed
+- [ ] `prop:title` Order cancelled
+- [ ] `prop:title` Order accepted
+- [ ] `prop:title` New delivery request
+- [ ] `prop:title` Order declined
+- [ ] `prop:title` Your order is ready
+- [ ] `prop:title` Order ready for pickup
+- [ ] `prop:title` Restaurant is asking about pickup
+- [ ] `prop:error` Only the owner can manage the team.
+- [ ] `prop:error` A sign-in needs an email address.
+- [ ] `prop:error` Use a password of at least 8 characters.
+- [ ] `prop:error` That email already has an account.
+- [ ] `prop:error` Only the owner can plan shifts.
+- [ ] `prop:error` Unknown shift.
+- [ ] `prop:error` That person is not on the team.
+- [ ] `prop:error` Only the owner can change the sign-in location check.
+- [ ] `prop:error` Set the restaurant spot first: stand at the restaurant and tap "Use where I am now".
+- [ ] `prop:error` Choose a distance between 30 m and 1 km.
+- [ ] `prop:error` Only the owner can change this.
+- [ ] `prop:error` Payouts are on hold while we review your account. Contact support.
+- [ ] `prop:error` Enter an amount between ₦1,000 and your balance.
+- [ ] `prop:tagline` Restaurant kitchen cooking for your table under contract
+- [ ] `prop:title` Courier assigned
+- [ ] `prop:error` Order not found.
+- [ ] `prop:error` The kitchen has not marked this order ready yet.
+- [ ] `prop:error` Ask the restaurant for the 4-digit collection code first.
+- [ ] `prop:title` On the way
+- [ ] `prop:error` That code is not right. Ask the customer to check their app.
+- [ ] `prop:title` Food delivered
+- [ ] `prop:title` Issue reported
+- [ ] `prop:error` Please confirm your allergy information is accurate.
+- [ ] `prop:title` New booking request
+- [ ] `prop:title` Request sent
+- [ ] `prop:error` This request is no longer open.
+- [ ] `prop:title` Chef accepted
+- [ ] `prop:title` Chef declined
+- [ ] `prop:title` Chef proposed a new fee
+- [ ] `prop:title` Customer accepted your fee
+- [ ] `prop:title` Booking cancelled
+- [ ] `prop:title` Approve the ingredient list
+- [ ] `prop:title` Ingredients approved
+- [ ] `prop:title` Customer asked for changes
+- [ ] `prop:error` The customer must approve the ingredient list first.
+- [ ] `prop:title` Cooking has started
+- [ ] `prop:error` Complete the compliance checklist first.
+- [ ] `prop:error` Upload a label photo for each packaged ingredient first.
+- [ ] `prop:title` Chef delivery request
+- [ ] `prop:title` Your meal is on the way
+- [ ] `prop:title` Service finished
+- [ ] `prop:body` Please confirm everything matched your rules.
+- [ ] `prop:title` Payment released
+- [ ] `prop:title` An issue was reported
+- [ ] `prop:title` We are reviewing your report
+- [ ] `prop:body` Funds are frozen. Our team replies within 24 hours.
+- [ ] `prop:title` New catering enquiry
+- [ ] `prop:title` Catering request sent
+- [ ] `prop:title` Customer accepted your price
+- [ ] `prop:title` Catering cancelled
+- [ ] `prop:title` Menu approved
+- [ ] `prop:title` Customer asked for menu changes
+- [ ] `prop:title` Catering payment released
+- [ ] `prop:error` This enquiry is no longer open.
+- [ ] `prop:title` Caterer accepted
+- [ ] `prop:title` Caterer declined
+- [ ] `prop:title` Caterer proposed a new price
+- [ ] `prop:title` Approve the final menu
+- [ ] `prop:error` The customer must approve the menu first.
+- [ ] `prop:error` Service can start within 3 hours of the event time.
+- [ ] `prop:title` Service has started
+- [ ] `prop:error` Service has not started.
+- [ ] `prop:title` Order expired
+- [ ] `prop:reason` No response in 24 hours
+- [ ] `prop:title` No response from caterer
+- [ ] `prop:name` Chicken thighs
+- [ ] `prop:name` Long-grain rice
+- [ ] `prop:name` Tomatoes and peppers
+- [ ] `prop:name` Onions and garlic
+- [ ] `prop:name` Thyme and salt
+- [ ] `prop:name` Palm oil (labelled, peanut-free)
+- [ ] `prop:error` You cannot change this offer.
+- [ ] `prop:error` Give the offer a name of at least 3 characters.
+- [ ] `prop:error` That offer type does not match.
+- [ ] `prop:error` The end date must be in the future.
+- [ ] `prop:error` The end date must be after the start date.
+- [ ] `prop:error` You cannot remove this offer.
+- [ ] `prop:title` A notice from FoodVerse
+- [ ] `prop:error` Already approved.
+- [ ] `prop:text` Decision:
+- [ ] `prop:title` Your report was decided
+- [ ] `prop:error` Write the note first.
+- [ ] `prop:title` Update on
+- [ ] `prop:text` Message to
+- [ ] `prop:error` Your admin role is not allowed to do this.
+- [ ] `prop:error` No other admin can approve this, and money movements cannot use emergency access. Add a second admin first.
+- [ ] `prop:error` No independent admin can approve this, so it is blocked. Add a second admin, or open emergency access (super admin only).
+- [ ] `prop:error` Say why you are changing this (a short reason is kept with the change).
+- [ ] `prop:error` Type RESET to confirm.
+- [ ] `prop:error` A backup could not be saved, so nothing was reset.
+- [ ] `prop:error` There is no backup to restore.
+- [ ] `prop:error` The backup could not be read.
+- [ ] `prop:error` Not found.
+- [ ] `prop:error` Explain the emergency in a sentence (at least 12 characters).
+- [ ] `prop:error` Emergency access is only for when no other admin can approve. Ask another admin instead.
+- [ ] `prop:error` Already reviewed.
+- [ ] `prop:error` Write your finding.
+- [ ] `prop:error` You took this action. A different admin must review it.
+- [ ] `prop:error` This request is no longer pending.
+- [ ] `prop:error` You made this request. A different admin must decide it.
+- [ ] `prop:note` Changed after it was requested
+- [ ] `prop:error` This request changed after it was made, so the approval is void. Ask for it again.
+- [ ] `prop:error` Only the requester can withdraw this.
+- [ ] `prop:error` To let go of a case, add a hand-over note.
+- [ ] `prop:error` Only a super admin or support lead can assign cases to someone else.
+- [ ] `prop:error` Write a hand-over note (at least a sentence): what you did, what is left, what to avoid repeating.
+- [ ] `prop:text` Hand-over:
+- [ ] `prop:error` Write what the party says.
+- [ ] `prop:error` Already decided.
+- [ ] `prop:error` A decision needs a written reason.
+- [ ] `prop:error` You made the original decision. A different admin must review the appeal.
+- [ ] `prop:error` Describe what happened.
+- [ ] `prop:error` Closing needs a finding.
+- [ ] `prop:error` This chargeback is already closed.
+- [ ] `prop:error` Record the reason the bank gave.
+- [ ] `prop:error` A chargeback is already open on this.
+- [ ] `prop:error` Nothing to charge back.
+- [ ] `prop:error` A decision needs an outcome and a note.
+- [ ] `prop:error` Your role at this restaurant cannot do this.
+- [ ] `prop:title` Reply to
+- [ ] `prop:error` This contract lives on the server. Reconnect under Admin > Live server to continue.
+- [ ] `prop:error` Your role is not linked to the server.
+- [ ] `prop:error` Reconnect to the server first.
+- [ ] `prop:error` Chargebacks on server contracts are not built yet.
+- [ ] `prop:error` Choose a partner type.
+- [ ] `prop:error` Enter the partner's name.
+- [ ] `prop:error` Enter a valid email.
+- [ ] `prop:error` A partner with that email already exists.
+- [ ] `prop:error` Referral code: 4 to 14 letters or numbers.
+- [ ] `prop:error` That code is already in use.
+- [ ] `prop:error` Pick at least one outlet.
+- [ ] `prop:error` Say why it is rejected.
+- [ ] `prop:error` A reason is required.
+- [ ] `prop:error` Verify every document first.
+- [ ] `prop:error` Only an active partner can be suspended.
+- [ ] `prop:error` This partner is not suspended.
+- [ ] `prop:error` That value is out of range.
+- [ ] `prop:error` Only creators and franchises are paid this way.
+- [ ] `prop:error` The partner is not active.
+- [ ] `prop:error` Enter an amount.
+- [ ] `prop:error` Enter the bank or provider reference you sent it under.
+- [ ] `prop:error` Enter the reference from the bank or provider confirmation.
+- [ ] `prop:error` Say why it failed.
+- [ ] `prop:error` You submitted this. A different admin must confirm it settled.
+- [ ] `prop:error` The amount is no longer due. Record a new payout instead.
+- [ ] `prop:error` Pick an active supplier.
+- [ ] `prop:error` Pick who is buying.
+- [ ] `prop:error` List what is being ordered.
+- [ ] `prop:error` Enter the order value (₦1,000 or more).
+- [ ] `prop:error` Not available.
+- [ ] `prop:error` Your account is not active.
+- [ ] `prop:error` You already have an open request.
+- [ ] `prop:error` Say why you are declining.
+- [ ] `prop:error` To let go of a task, add a hand-over note.
+- [ ] `prop:error` Only a super admin or support lead can assign work to someone else.
+- [ ] `prop:error` Write a hand-over note (at least a sentence): what you did, what is left, and what the next person should avoid repeating.
+- [ ] `prop:error` Say why you are snoozing it.
+- [ ] `prop:error` Snooze for up to 7 days.
+- [ ] `prop:error` Write a note.
+- [ ] `prop:title` Prep time updated
+- [ ] `prop:error` This order can no longer be changed.
+- [ ] `prop:title` An item is out of stock
+- [ ] `prop:title` Group order
+- [ ] `prop:error` Enter your friend's name.
+- [ ] `prop:error` Pick an available dish.
+- [ ] `prop:error` Everyone orders from the same restaurant.
+- [ ] `prop:error` Enter an amount of at least ₦100.
+- [ ] `prop:error` Pick a friend.
+- [ ] `prop:error` That is more than the whole bill.
+- [ ] `prop:error` Nothing was asked of
+- [ ] `prop:error` Nothing to decide.
+- [ ] `prop:error` No group order.
+- [ ] `prop:error` Add at least one dish.
+- [ ] `prop:error` Waiting on
+- [ ] `prop:error` Friends have pledged
+- [ ] `prop:error` Connect to the live server to join a group order from your own phone.
+- [ ] `prop:error` That code does not look right. It starts with FV.
+- [ ] `prop:error` Not a shared group order.
+- [ ] `prop:error` Job not found.
+- [ ] `prop:error` This job is closed. Evidence can no longer be added.
+- [ ] `prop:error` Choose a photo first.
+- [ ] `prop:error` The limit is 14 photos per job in this demo.
+- [ ] `prop:title` Customer added a photo
+- [ ] `prop:error` Pick why you are writing.
+- [ ] `prop:error` Write at least a sentence.
+- [ ] `prop:error` This person has already had 3 direct messages today. Wait, or use a case note.
+- [ ] `prop:title` Message from FoodVerse support
+- [ ] `prop:error` This was a notice-only message. Send a new message that allows replies.
+- [ ] `prop:error` Write a reply.
+- [ ] `prop:title` Reply from FoodVerse support
+- [ ] `prop:error` This message was sent as a notice, so it does not take replies.
+- [ ] `prop:name` Everyone
+- [ ] `prop:sub` All admins
+- [ ] `prop:sub` Direct message
+- [ ] `prop:error` Team chat has not been turned on for you. Ask a super admin.
+- [ ] `prop:error` Write a message.
+- [ ] `prop:error` Team chat has not been turned on for you.
+- [ ] `prop:error` Name the group and pick at least one other admin.
+- [ ] `prop:error` Team calls have not been turned on for you.
+- [ ] `prop:error` Entry not found.
+- [ ] `prop:error` You cannot rate your own decision.
+- [ ] `prop:error` Pick a verdict.
+- [ ] `prop:error` Say why, so the admin can learn from it.
+- [ ] `prop:error` Ticket not found.
+- [ ] `prop:error` Write a reply of at least a sentence.
+- [ ] `prop:error` Write a short note on how it was resolved.
+- [ ] `prop:body` We marked your request as solved. How did we do? If it is not solved, open Help and tell us.
+- [ ] `prop:name` FoodVerse room
+- [ ] `prop:note` Built in. Mute and camera presets are enforced. Never recorded.
+- [ ] `prop:name` Google Meet
+- [ ] `prop:note` Create a meeting in Google Meet, then paste its link.
+- [ ] `prop:name` Microsoft Teams
+- [ ] `prop:note` Create a meeting in Teams, then paste its link.
+- [ ] `prop:name` Zoom
+- [ ] `prop:note` Schedule a meeting in Zoom, then paste its join link.
+- [ ] `prop:name` FoodVerse (automatic)
+- [ ] `prop:title` Meeting:
+- [ ] `prop:error` Unknown provider.
+- [ ] `prop:error` Keep at least one meeting option on.
+- [ ] `prop:error` This option has no fixed link.
+- [ ] `prop:error` Enter a full https:// link.
+- [ ] `prop:error` Only a super admin can appoint meeting managers.
+- [ ] `prop:error` Meetings have not been turned on for you. Ask a super admin.
+- [ ] `prop:error` Give the meeting a title.
+- [ ] `prop:error` That meeting tool is switched off.
+- [ ] `prop:error` Choose who is invited.
+- [ ] `prop:error` Only a meeting manager can invite restaurants, partners, couriers, chefs or customers.
+- [ ] `prop:error` Only a meeting manager can invite people outside the admin team.
+- [ ] `prop:error` Pick a start time in the future.
+- [ ] `prop:error` Meeting not found.
+- [ ] `prop:error` Only the organiser or a meeting manager can start it.
+- [ ] `prop:error` Only the organiser or a meeting manager can end it.
+- [ ] `prop:error` Only the organiser or a meeting manager can write the minutes.
+- [ ] `prop:error` Write what was decided and who does what.
+- [ ] `prop:error` Only the organiser or a meeting manager can add actions.
+- [ ] `prop:error` Write the action and who owns it.
+- [ ] `prop:error` Only the organiser or a meeting manager can tick actions.
+- [ ] `prop:error` Action not found.
+- [ ] `prop:error` Only the organiser or a meeting manager can cancel it.
+- [ ] `prop:error` Say why it is cancelled. Invitees are told.
+- [ ] `prop:error` Unknown tag.
+- [ ] `prop:error` Pick 1 to 5 stars.
+- [ ] `prop:error` You already rated this.
+- [ ] `prop:error` Only a super admin or support lead can change service levels.
+- [ ] `prop:error` Targets must be between 5 minutes and 3 days.
+- [ ] `prop:error` Give the article a title and at least a couple of sentences.
+- [ ] `prop:error` This order is not held on the server.
+- [ ] `prop:error` Enter the server address, starting with https://
+- [ ] `prop:error` Use the Live server page in the admin console for an admin account.
+- [ ] `prop:error` Unknown register.
+- [ ] `prop:error` Record not found.
+- [ ] `prop:error` Enter a reason of at least 10 characters.
+- [ ] `prop:error` Your role cannot add to
+- [ ] `prop:error` Fill in
+- [ ] `prop:error` Unknown ingredient.
+- [ ] `prop:error` Enter the counted amount.
+- [ ] `prop:error` Say why (a stock count, waste, a delivery).
+- [ ] `prop:error` Cost and reorder level must be numbers.
+- [ ] `prop:error` Enter the amount.
+- [ ] `prop:error` Pick the date.
+- [ ] `prop:error` Name the line.
+- [ ] `prop:error` Choose asset or liability.
+- [ ] `prop:error` Amounts cannot be negative.
+- [ ] `prop:error` Enter the cash you counted.
+- [ ] `prop:error` Rate must be between 0 and 100.
+- [ ] `prop:error` Financial year month must be 1 to 12.
+- [ ] `prop:error` Choose a timezone from the list.
+- [ ] `prop:error` Enter a quantity for at least one ingredient.
+- [ ] `prop:error` One of the quantities is not valid.
+- [ ] `prop:error` That order has no ingredient lines to receive.
+- [ ] `prop:error` This order was already received into stock.
+- [ ] `prop:error` Enter the quantity that arrived (0 if none).
+- [ ] `prop:error` Nothing arrived. Cancel or dispute the order instead.
+- [ ] `prop:note` Received into stock
+- [ ] `prop:error` Unknown obligation.
+- [ ] `prop:error` Enter the filing or payment reference before marking Filed.
+- [ ] `prop:error` Enter the name.
+- [ ] `prop:error` Pick the type of worker.
+- [ ] `prop:error` That email does not look right.
+- [ ] `prop:error` Someone with that email is already on file.
+- [ ] `prop:error` Person not found.
+- [ ] `prop:error` Unknown contract type.
+- [ ] `prop:error` Unknown pay basis.
+- [ ] `prop:error` Pay rate must be a number.
+- [ ] `prop:error` Unknown status.
+- [ ] `prop:error` You cannot end or pause your own access.
+- [ ] `prop:error` Say why they are leaving.
+- [ ] `prop:error` Name the document.
+- [ ] `prop:error` Use a date.
+- [ ] `prop:error` You can only ask for your own leave.
+- [ ] `prop:title` Leave request
+- [ ] `prop:error` That request is already decided.
+- [ ] `prop:error` You cannot decide this request.
+- [ ] `prop:error` Say why it is declined.
+- [ ] `prop:error` Nothing to cancel.
+- [ ] `prop:error` You cannot cancel this.
+- [ ] `prop:error` Leave that has started cannot be cancelled. Ask HR to change it.
+- [ ] `prop:error` Enter a date and a name.
+- [ ] `prop:error` That date is already a holiday.
+- [ ] `prop:error` No work record is linked to your account yet. Ask HR.
+- [ ] `prop:error` Clocking in is for employees.
+- [ ] `prop:error` You are already clocked in.
+- [ ] `prop:error` You are on approved leave today.
+- [ ] `prop:error` Share your location to sign in. Your restaurant checks that you are at work.
+- [ ] `prop:error` Your location is not accurate enough (about
+- [ ] `prop:error` You are about
+- [ ] `prop:error` No work record is linked to your account yet.
+- [ ] `prop:error` You are not clocked in.
+- [ ] `prop:error` Clock-out is before clock-in.
+- [ ] `prop:error` Say why you are changing this record.
+- [ ] `prop:error` Check the date and times.
+- [ ] `prop:error` Say why you are adding this record.
+- [ ] `prop:error` Pension rates must be between 0 and 100.
+- [ ] `prop:error` Enter the pension rate before saying you have checked it.
+- [ ] `prop:error` Each band needs a rate from 0 to 100 and a positive limit.
+- [ ] `prop:error` Band limits must go up, with the open-ended band last.
+- [ ] `prop:error` Leave days must be a number.
+- [ ] `prop:error` Pick the month.
+- [ ] `prop:error` A payroll run for that month already exists.
+- [ ] `prop:error` Nobody is on a monthly or hourly contract for that employer.
+- [ ] `prop:error` Only a draft can be recalculated.
+- [ ] `prop:error` Only a draft can be approved.
+- [ ] `prop:error` You prepared this run. A different admin must approve it.
+- [ ] `prop:error` Pension rates or tax bands are missing, so these payslips leave them out.
+- [ ] `prop:error` Approve the run first.
+- [ ] `prop:error` Enter the bank transfer reference, so the payment can be traced.
+- [ ] `prop:error` Pick the date you paid.
+- [ ] `prop:error` That date is in the future.
+- [ ] `prop:error` A paid run cannot be cancelled.
+- [ ] `prop:error` Describe the goal.
+- [ ] `prop:error` Goal not found.
+- [ ] `prop:error` Rate from 1 to 5.
+- [ ] `prop:error` Name the review period.
+- [ ] `prop:error` You cannot review yourself.
+- [ ] `prop:error` Name the role.
+- [ ] `prop:error` Role not found.
+- [ ] `prop:error` This person has already applied for the role.
+- [ ] `prop:error` Candidate not found.
+- [ ] `prop:error` Unknown stage.
+- [ ] `prop:error` Already hired.
+- [ ] `prop:error` Unknown course.
+- [ ] `prop:error` Pick the date completed.
+- [ ] `prop:error` Give the course a name and say who takes it.
+- [ ] `prop:error` Add a title and the policy text.
+- [ ] `prop:error` The policy text cannot be empty.
+- [ ] `prop:error` Person or business not found.
+- [ ] `prop:error` That requirement does not apply to this one.
+- [ ] `prop:error` Choose verify, reject or ask for more information.
+- [ ] `prop:error` Nothing is waiting for review here. Record the submission first.
+- [ ] `prop:error` That change is not allowed from "
+- [ ] `prop:error` Say how you checked it (method).
+- [ ] `prop:error` You recorded this one. A different person must verify it.
+- [ ] `prop:error` This document has already expired. Ask for a current one.
+- [ ] `prop:error` Give the reason. The applicant will see it.
+- [ ] `prop:error` A waiver needs a clear reason (at least 8 characters).
+- [ ] `prop:error` Grace period must be 0 to 365 days.
+- [ ] `prop:error` Give at least one reminder day.
+- [ ] `prop:error` Unknown type.
+- [ ] `prop:error` Name the requirement.
+- [ ] `prop:error` Pick core, conditional, optional or risk-based.
+- [ ] `prop:error` Only couriers have a vehicle.
+- [ ] `prop:error` Give the version (for example 1.0).
+- [ ] `prop:error` Unknown agreement.
+- [ ] `prop:error` That version is already in force.
+- [ ] `prop:error` No version of this agreement has been published yet.
+- [ ] `prop:error` This agreement is not for that kind of account.
+- [ ] `prop:error` Already accepted this version.
+- [ ] `prop:error` Name the policy.
+- [ ] `prop:error` Describe the obligation.
+- [ ] `prop:error` Pick a type.
+- [ ] `prop:error` Record who decided this (for example your legal adviser) and when.
+- [ ] `prop:error` Days must be 1 to 365, or empty.
+- [ ] `prop:error` Say who and what for.
+- [ ] `prop:error` Pick the request type.
+- [ ] `prop:error` Who is asking?
+- [ ] `prop:error` Write the outcome before closing.
+- [ ] `prop:error` Request not found.
+- [ ] `prop:error` Only a deletion request can be anonymised.
+- [ ] `prop:error` Already anonymised on
+- [ ] `prop:error` Confirm you checked for legal holds, open disputes and records that must be kept.
+- [ ] `prop:error` Write what you checked (at least 8 characters).
+- [ ] `prop:error` Days must be above 0, or empty.
+- [ ] `prop:error` Say what happened.
+- [ ] `prop:text` Logged.
+- [ ] `prop:error` Write the decision about notifying people and the regulator.
+- [ ] `prop:error` Record the notification decision before closing.
+- [ ] `prop:error` Name the vendor.
+- [ ] `prop:error` Describe the purpose.
+- [ ] `prop:error` Admin not found.
+- [ ] `prop:error` Give a reason (at least 8 characters).
+- [ ] `prop:error` You cannot end your own access.
+- [ ] `prop:error` Access already ended.
+- [ ] `prop:error` This is the last Super Admin. Add another before ending this one.
+- [ ] `prop:error` That admin\u2019s access is not ended.
+- [ ] `prop:error` Enter a real date.
+- [ ] `prop:error` That date has passed.
+- [ ] `prop:error` Write what you reviewed.
+- [ ] `prop:error` Say what happened (at least 5 characters).
+- [ ] `prop:error` Pick the kind of case.
+- [ ] `prop:error` Case not open.
+- [ ] `prop:error` Unknown department.
+- [ ] `prop:error` That department already has an open step.
+- [ ] `prop:error` Pick a priority.
+- [ ] `prop:error` Case not found.
+- [ ] `prop:error` Record satisfaction after the case is closed.
+- [ ] `prop:error` Score is 1 to 5.
+- [ ] `prop:error` Step not found.
+- [ ] `prop:error` Write the outcome of this step.
+- [ ] `prop:error` Give the reference.
+- [ ] `prop:error` Write how it was resolved (at least 8 characters).
+- [ ] `prop:error` Case is not closed.
+- [ ] `prop:error` Say why it is being reopened.
+- [ ] `prop:error` Pick a food order.
+- [ ] `prop:error` Only delivered orders are refunded here. Cancelled or declined orders were already refunded.
+- [ ] `prop:error` Enter the amount to refund.
+- [ ] `prop:error` At most
+- [ ] `prop:error` Pick a reason.
+- [ ] `prop:error` Say who bears the cost.
+- [ ] `prop:error` Write what happened (at least 8 characters).
+- [ ] `prop:error` Refund not found.
+- [ ] `prop:error` This refund is not waiting for approval.
+- [ ] `prop:error` Refunds of this size need a Super admin to approve.
+- [ ] `prop:error` You asked for this refund, so someone else must approve it.
+- [ ] `prop:error` Already paid out. Nothing was done twice.
+- [ ] `prop:error` Only an approved refund can be paid out.
+- [ ] `prop:error` This would refund more than the order cost.
+- [ ] `prop:error` That payment reference was already used on another refund.
+- [ ] `prop:error` Someone who neither asked for nor approved this refund must pay it out.
+- [ ] `prop:title` Refund on
+- [ ] `prop:body` A refund of
+- [ ] `prop:error` Only a paid refund can be reversed.
+- [ ] `prop:error` Say why it is reversed.
+- [ ] `prop:error` Nothing to recover on this refund.
+- [ ] `prop:error` Enter hours (0 turns the target off).
+- [ ] `prop:error` Today is already closed.
+- [ ] `prop:error` Fix the red checks first:
+- [ ] `prop:error` No close for that day.
+- [ ] `prop:error` Already countersigned.
+- [ ] `prop:error` A different admin must countersign the close.
+- [ ] `prop:error` Pick the person or business.
+- [ ] `prop:error` Pick the kind of concern.
+- [ ] `prop:error` Pick how serious it is.
+- [ ] `prop:error` Describe what you saw (at least 10 characters).
+- [ ] `prop:error` Flag not found.
+- [ ] `prop:error` Only an open flag can have a restriction recommended.
+- [ ] `prop:error` Say why a restriction is needed (at least 10 characters).
+- [ ] `prop:error` Days must be a number, or blank for no end date.
+- [ ] `prop:error` No restriction is waiting for a decision.
+- [ ] `prop:error` Write the reason for your decision.
+- [ ] `prop:error` You recommended this, so a different admin must decide.
+- [ ] `prop:name` )) return { error:
+- [ ] `prop:error` Nothing to clear.
+- [ ] `prop:error` Say why it is cleared.
+- [ ] `prop:error` Enter a number (0 turns it off).
+- [ ] `prop:error` Incident not found.
+- [ ] `prop:error` Already done.
+- [ ] `prop:error` Write what was done.
+- [ ] `prop:error` That step is not marked done.
+- [ ] `prop:error` Unknown incident type.
+- [ ] `prop:error` Keep at least one step.
+- [ ] `prop:error` Rating must be 1 to 5.
+- [ ] `prop:error` Copy in the review text.
+- [ ] `prop:error` Say why this review is reported (at least 8 characters).
+- [ ] `prop:error` This review is not waiting for a decision.
+- [ ] `prop:error` Write the reason for your decision (at least 8 characters).
+- [ ] `prop:error` You reported this, so someone else must decide.
+- [ ] `prop:error` A low rating alone is not a reason to hide a review. Pick a specific reason.
+- [ ] `prop:error` Only a hidden review can be appealed.
+- [ ] `prop:error` Write the business\u2019s reason (at least 8 characters).
+- [ ] `prop:error` No appeal is waiting.
+- [ ] `prop:error` Someone who did not report or hide this review must decide the appeal.
+- [ ] `prop:error` Pick an offer from the catalogue.
+- [ ] `prop:error` Link the offer to a case or an order.
+- [ ] `prop:error` This offer is limited to
+- [ ] `prop:error` This would pass your daily limit of
+- [ ] `prop:error` This offer was already given for that order or case.
+- [ ] `prop:error` Say why (at least 8 characters).
+- [ ] `prop:error` Item not found.
+- [ ] `prop:error` Limit must be a number, 0 or more.
+- [ ] `prop:error` Name the offer.
+- [ ] `prop:error` Limit must be 0 or more.
+- [ ] `prop:error` Enter a number.
+- [ ] `prop:error` Unknown case kind.
+- [ ] `prop:error` Enter hours (0 turns it off).
+- [ ] `prop:error` Name the zone.
+- [ ] `prop:error` List at least one area, separated by commas.
+- [ ] `prop:error` A zone with that name exists.
+- [ ] `prop:error` Already in another zone:
+- [ ] `prop:error` Fee must be a number, or blank for the standard fee.
+- [ ] `prop:error` Zone not found.
+- [ ] `prop:error` Say why the fee changes (at least 8 characters).
+- [ ] `prop:error` That is already the fee.
+- [ ] `prop:error` Check:
+- [ ] `prop:error` A peak surcharge needs a start and an end time.
+- [ ] `prop:error` Nothing to change.
+- [ ] `prop:error` Zone is not active.
+- [ ] `prop:error` Zone is not paused.
+- [ ] `prop:error` Say why it resumes.
+- [ ] `prop:error` Field not found.
+- [ ] `prop:error` That
+- [ ] `prop:error` Restaurant not found.
+- [ ] `prop:error` Unknown section.
+- [ ] `prop:error` A branch needs a name and an address.
+- [ ] `prop:error` Dish not found.
+- [ ] `prop:error` A dish in your cart has been withdrawn and was removed.
+- [ ] `prop:error` We are not delivering to
+- [ ] `prop:error` We cannot deliver to
+- [ ] `prop:error` This address is
+- [ ] `prop:error` The minimum order for
+- [ ] `prop:error` This kitchen is at capacity right now. Please try again in a few minutes.
+- [ ] `prop:error` This restaurant is not taking more orders today.
+- [ ] `prop:error` The minimum order is
+- [ ] `prop:error` The maximum order is
+- [ ] `prop:error` This dish is recalled. Clear the recall in the restaurant profile first.
+- [ ] `prop:error` Too many wrong passwords. This account is locked for 15 minutes. Try again later or ask the Super Admin.
+- [ ] `prop:error` Enter the 6-digit code from your authenticator app.
+- [ ] `prop:error` That code is not right or was already used. Wait for the next code and try again.
+- [ ] `prop:error` No delivery in progress.
+- [ ] `prop:error` This delivery is already complete.
+- [ ] `prop:error` Use a photo (JPEG).
+- [ ] `prop:error` That photo is too large. Take it again.
+- [ ] `prop:error` Two-step sign-in is for admin and restaurant accounts.
+- [ ] `prop:error` Two-step sign-in is already on.
+- [ ] `prop:error` Start the setup first.
+- [ ] `prop:error` That code is not right. Check the time on your phone and try the next code.
+- [ ] `prop:error` Two-step sign-in is not on.
+- [ ] `prop:error` Password is not right.
+- [ ] `prop:error` That code is not right or was already used.
+- [ ] `prop:error` That account has no two-step sign-in.
+- [ ] `prop:error` Use Turn off for your own account.
+- [ ] `prop:error` Unknown book.
+- [ ] `prop:error` Row not found.
+- [ ] `prop:error` A voided row cannot be changed.
+- [ ] `prop:error` Already voided.
+- [ ] `prop:error` Pick the courier.
+- [ ] `prop:error` Pick what happened.
+- [ ] `prop:error` Describe what happened (at least 10 characters).
+- [ ] `prop:error` Report not open.
+- [ ] `prop:error` Write how the courier is and what was said (at least 8 characters).
+- [ ] `prop:error` Report not found.
+- [ ] `prop:error` Write the outcome (at least 8 characters).
+- [ ] `prop:error` Check in with the courier and record it before closing this report.
+- [ ] `prop:error` Enter whole numbers (0 turns a rule off).
+- [ ] `prop:error` Pick a dish.
+- [ ] `prop:error` Say what is wrong (at least 8 characters).
+- [ ] `prop:error` This dish already has an open flag.
+- [ ] `prop:error` Only an open flag can lead to a takedown.
+- [ ] `prop:error` Write why it comes off sale (at least 8 characters).
+- [ ] `prop:error` This dish is not taken off sale.
+- [ ] `prop:error` Write why it goes back on sale (at least 8 characters).
+- [ ] `prop:error` You took this off sale, so someone else must put it back.
+- [ ] `prop:error` Flag is not open.
+- [ ] `prop:error` Say why it is dismissed (at least 8 characters).
+- [ ] `prop:error` Say what is wrong with the picture (at least 8 characters).
+- [ ] `prop:note` Picture check:
+- [ ] `prop:error` That setting is not part of pricing.
+- [ ] `prop:error` Nothing is different from today.
+- [ ] `prop:error` Say why prices change (at least 8 characters).
+- [ ] `prop:error` Start date must look like 2026-12-01.
+- [ ] `prop:error` A start date must be after today. Leave it blank to apply on approval.
+- [ ] `prop:error` This moves
+- [ ] `prop:error` Only a waiting or scheduled change can be cancelled.
+- [ ] `prop:error` Enter a number (0 turns the guardrail off).
+- [ ] `prop:error` No delivery to release.
+- [ ] `prop:error` This delivery is not yours.
+- [ ] `prop:error` You have already collected this order. Report a failed delivery instead.
+- [ ] `prop:error` Say why you are releasing it (at least 8 characters).
+- [ ] `prop:error` No failed delivery on this order.
+- [ ] `prop:error` Say how it was resolved (at least 8 characters).
+- [ ] `prop:error` A failure is already reported for this order.
+- [ ] `prop:error` Choose a reason.
+- [ ] `prop:error` Describe what happened (at least 8 characters).
+- [ ] `prop:title` Delivery could not be completed
+- [ ] `prop:error` Too many wrong codes. Ask support to help.
+- [ ] `prop:error` That code is not right. Ask the restaurant staff.
+- [ ] `prop:error` That order is not yours.
+- [ ] `prop:error` There is no review to answer.
+- [ ] `prop:error` You have already replied to this review.
+- [ ] `prop:error` Write a reply of at least 5 characters.
+- [ ] `prop:error` Keep the reply under 400 characters.
+- [ ] `prop:title` The restaurant replied to your review
+- [ ] `prop:error` Choose one of the options for
+- [ ] `prop:error` Connect the live server first.
+- [ ] `message` Cannot reach the server.
+- [ ] `message` This role is not linked to the server.
+
+# H. Menus, catalogue and AI replies
+
+
+## `src/data/catering.js` (205)
+
+- [ ] `prop:label` Small
+- [ ] `prop:label` Medium
+- [ ] `prop:label` Large
+- [ ] `prop:label` Grand
+- [ ] `prop:label` Buffet
+- [ ] `prop:note` Guests serve themselves from heated stations.
+- [ ] `prop:label` Plated service
+- [ ] `prop:note` Waiters serve each guest at their table.
+- [ ] `prop:label` Cocktail and small chops
+- [ ] `prop:note` Finger food and canapes passed around.
+- [ ] `prop:label` Boxed meals
+- [ ] `prop:note` Individually sealed boxes, ideal for offices and strict allergen control.
+- [ ] `prop:label` Serving staff
+- [ ] `prop:note` Waiters and a supervisor. Quantity is set by guests and service style.
+- [ ] `prop:label` Chafing dishes, cutlery and crockery
+- [ ] `prop:note` Everything needed to serve and eat.
+- [ ] `prop:label` Tables and chairs
+- [ ] `prop:note` Round tables, linen and chairs.
+- [ ] `prop:label` Drinks package
+- [ ] `prop:note` Soft drinks, water and zobo or chapman.
+- [ ] `prop:label` Live grill station
+- [ ] `prop:note` Suya or grilled fish cooked in front of guests.
+- [ ] `prop:label` Food table decor
+- [ ] `prop:note` Styled buffet table and signage.
+- [ ] `prop:name` Royal Taste Catering
+- [ ] `prop:tagline` Celebration food from a trusted Victoria Island kitchen
+- [ ] `prop:note` Dedicated allergy-safe prep station for events that list allergens
+- [ ] `prop:name` Bellfield Events Catering
+- [ ] `prop:tagline` Weddings and large gatherings, done properly
+- [ ] `prop:note` Peanut-free central kitchen
+- [ ] `prop:name` Zest and Co Corporate Catering
+- [ ] `prop:tagline` Office lunches, launches and conferences
+- [ ] `prop:note` Shellfish, nut and sesame-free production kitchen
+- [ ] `prop:name` Oriki Traditional Kitchen
+- [ ] `prop:tagline` Owambe and traditional ceremonies
+- [ ] `prop:note` Cooks from fresh ingredients on request
+- [ ] `prop:name` Green Fork Plant-Based Catering
+- [ ] `prop:tagline` Vegan and vegetarian events
+- [ ] `prop:note` No animal products in the building
+- [ ] `prop:tagline` Event food from
+- [ ] `prop:note` A general restaurant kitchen: any allergen may be in use. Allergy controls are set in your contract.
+- [ ] `data` Wedding
+- [ ] `data` Birthday
+- [ ] `data` Corporate
+- [ ] `data` Naming ceremony
+- [ ] `data` Memorial
+- [ ] `data` House party
+- [ ] `data` Other
+- [ ] `data` Customers book at least the caterer lead time ahead.
+- [ ] `data` , hue: 28, tagline:
+- [ ] `data` , cuisines: [
+- [ ] `data` Continental
+- [ ] `data` Victoria Island, Ikoyi, Lekki
+- [ ] `data` Restaurant kitchen · Victoria Island
+- [ ] `data` Shellfish
+- [ ] `data` Nuts
+- [ ] `data` Dairy
+- [ ] `data` Fish
+- [ ] `data` Gluten
+- [ ] `data` Eggs
+- [ ] `data` Sesame
+- [ ] `data` The Royal Taste kitchen, scaled for weddings, birthdays and corporate lunches. Every event gets a written allergen plan and a labelled serving line.
+- [ ] `data` Business registered
+- [ ] `data` CAC verified
+- [ ] `data` Food safety certificate
+- [ ] `data` Valid to Jun 2027
+- [ ] `data` Kitchen inspected
+- [ ] `data` Passed Sep 2026
+- [ ] `data` Classic Jollof Feast
+- [ ] `data` Party jollof, grilled chicken, fried plantain and coleslaw.
+- [ ] `data` Party jollof rice
+- [ ] `data` Grilled chicken
+- [ ] `data` Fried plantain
+- [ ] `data` Coleslaw
+- [ ] `data` Royal Spread
+- [ ] `data` Four mains with swallow, soups and a dessert.
+- [ ] `data` Ofada rice and ayamase
+- [ ] `data` Egusi soup
+- [ ] `data` Pounded yam
+- [ ] `data` Grilled fish
+- [ ] `data` Chin chin
+- [ ] `data` Grand Banquet
+- [ ] `data` Premium proteins, two soups, small chops and dessert table.
+- [ ] `data` Jollof and fried rice
+- [ ] `data` Peppered beef
+- [ ] `data` Grilled turkey
+- [ ] `data` Efo riro
+- [ ] `data` Small chops platter
+- [ ] `data` Fruit platter
+- [ ] `data` Tola B.
+- [ ] `data` Fed 120 guests on time. The allergy cards on every tray were a lifesaver.
+- [ ] `data` Emeka N.
+- [ ] `data` Hot food, polite staff, no stress.
+- [ ] `data` Hadiza U.
+- [ ] `data` Great taste. Setup ran a little late.
+- [ ] `data` , hue: 205, tagline:
+- [ ] `data` Small chops
+- [ ] `data` ~2 hrs
+- [ ] `data` Lekki, Ajah, Victoria Island
+- [ ] `data` Commissary kitchen · Lekki
+- [ ] `data` Three hundred events a year, from 40-guest dinners to 800-guest weddings. A dedicated event manager is with you from booking to cleanup.
+- [ ] `data` Valid to Mar 2027
+- [ ] `data` Allergen safety trained
+- [ ] `data` Completed Aug 2026
+- [ ] `data` Silver
+- [ ] `data` Two rice dishes, two proteins and a salad.
+- [ ] `data` Jollof rice
+- [ ] `data` Fried rice
+- [ ] `data` Beef stew
+- [ ] `data` Garden salad
+- [ ] `data` Gold
+- [ ] `data` Rice, swallow, two soups, proteins and dessert.
+- [ ] `data` Ogbono soup
+- [ ] `data` Peppered goat
+- [ ] `data` Moi moi
+- [ ] `data` Platinum
+- [ ] `data` Full wedding menu with small chops, continental station and cake table.
+- [ ] `data` Seafood fried rice
+- [ ] `data` Roast turkey
+- [ ] `data` Peppered snail
+- [ ] `data` Pasta station
+- [ ] `data` Ngozi A.
+- [ ] `data` Our wedding of 300 ran like clockwork.
+- [ ] `data` Ayo S.
+- [ ] `data` Food was great. Pricey but worth it.
+- [ ] `data` , hue: 150, tagline:
+- [ ] `data` Healthy
+- [ ] `data` Nigerian
+- [ ] `data` ~45 min
+- [ ] `data` Ikeja, Yaba, Victoria Island
+- [ ] `data` Production kitchen · Ikeja
+- [ ] `data` ], note:
+- [ ] `data` Built for workplaces. Individually labelled boxed meals, fast invoicing and allergen-safe production.
+- [ ] `data` Valid to Dec 2026
+- [ ] `data` Passed Aug 2026
+- [ ] `data` Executive Lunch Box
+- [ ] `data` Rice or pasta, grilled protein, salad and a drink.
+- [ ] `data` Fruit cup
+- [ ] `data` Wellness Menu
+- [ ] `data` Lean protein, grains and vegetables with macros listed.
+- [ ] `data` Quinoa bowl
+- [ ] `data` Roasted vegetables
+- [ ] `data` Chia pudding
+- [ ] `data` Conference Day
+- [ ] `data` Breakfast, lunch and tea breaks for a full day.
+- [ ] `data` Continental breakfast
+- [ ] `data` Pasta salad
+- [ ] `data` Pastries
+- [ ] `data` Funke O.
+- [ ] `data` Every box had a name and allergen label. HR loved it.
+- [ ] `data` Segun A.
+- [ ] `data` On time for a 9 AM meeting.
+- [ ] `data` , hue: 330, tagline:
+- [ ] `data` Igbo
+- [ ] `data` Traditional
+- [ ] `data` Surulere, Yaba, Ikeja, Lekki
+- [ ] `data` Event kitchen · Surulere
+- [ ] `data` Traditional ceremonies done the right way: amala, pounded yam, asun and the full owambe spread.
+- [ ] `data` Valid to Feb 2027
+- [ ] `data` Owambe Classic
+- [ ] `data` Jollof, amala and soups, asun and small chops.
+- [ ] `data` Amala
+- [ ] `data` Ewedu and gbegiri
+- [ ] `data` Asun
+- [ ] `data` Heritage Spread
+- [ ] `data` Full traditional table with igbo and yoruba soups.
+- [ ] `data` Bola K.
+- [ ] `data` The amala and gbegiri were perfect.
+- [ ] `data` Chidi O.
+- [ ] `data` Our elders were delighted.
+- [ ] `data` , hue: 95, tagline:
+- [ ] `data` Yaba, Surulere, Ikeja
+- [ ] `data` Plant-based kitchen · Yaba
+- [ ] `data` A fully plant-based kitchen for guests who are vegan, vegetarian, or allergic to dairy, eggs, fish and shellfish.
+- [ ] `data` Valid to Nov 2026
+- [ ] `data` Passed Jul 2026
+- [ ] `data` Garden Feast
+- [ ] `data` Bean and plantain bowls, jollof, grilled vegetables and fruit.
+- [ ] `data` Vegan jollof rice
+- [ ] `data` Beans and plantain
+- [ ] `data` Grilled vegetables
+- [ ] `data` Tofu suya
+- [ ] `data` Celebration Table
+- [ ] `data` Mains, sides and plant-based desserts for a party.
+- [ ] `data` Mushroom pepper soup
+- [ ] `data` Yam and veggie sauce
+- [ ] `data` Quinoa salad
+- [ ] `data` Coconut cake
+- [ ] `data` Sade B.
+- [ ] `data` Everyone ate, vegan or not.
+- [ ] `data` Kunle D.
+- [ ] `data` Portions were generous.
+- [ ] `data` Tasting spread
+- [ ] `data` Your most popular dishes, in event portions.
+- [ ] `data` Full spread
+- [ ] `data` A wider selection for a bigger table.
+- [ ] `data` Grand spread
+- [ ] `data` Everything we cook for events.
+- [ ] `data` + rid, rid, rest: true, name: name +
+- [ ] `data` + name, cuisines: [cuisine ||
+- [ ] `data` ], rating: 0, events: 0, response:
+- [ ] `data` , area: area ||
+- [ ] `data` Restaurant kitchen ·
+- [ ] `data` Lagos
+- [ ] `data` cooks for events from its own restaurant kitchen. Every event gets a written contract with your allergy rules.
+
+## `src/data/seed.js` (251)
+
+- [ ] `prop:name` Royal Taste Restaurant
+- [ ] `prop:name` Domino Pizza
+- [ ] `prop:name` Mama Put Express
+- [ ] `prop:name` Terra Kulture Bistro
+- [ ] `prop:name` Mama Cass Kitchen
+- [ ] `prop:name` Royal Taste Kitchen
+- [ ] `prop:tagline` Restaurant kitchen cooking for your table under contract
+- [ ] `prop:name` Chef Amaka Obi
+- [ ] `prop:tagline` Allergy-safe Nigerian home cooking
+- [ ] `prop:name` Chef Tunde Bakare
+- [ ] `prop:tagline` Grills, suya and smoky classics
+- [ ] `prop:name` Chef Zainab Musa
+- [ ] `prop:tagline` Northern Nigerian, halal and gluten-free
+- [ ] `prop:name` Chef Ifeanyi Eze
+- [ ] `prop:tagline` Plant-based and high-protein meal prep
+- [ ] `prop:name` Chef Kemi Adeyemi
+- [ ] `prop:tagline` Private dinners and family meals at home
+- [ ] `prop:name` Chef Daniel Okon
+- [ ] `prop:tagline` Seafood and coastal Efik dishes
+- [ ] `data` Gluten
+- [ ] `data` Dairy
+- [ ] `data` Shellfish
+- [ ] `data` Nuts
+- [ ] `data` Eggs
+- [ ] `data` Fish
+- [ ] `data` Sesame
+- [ ] `data` Extra sauce
+- [ ] `data` Plantain
+- [ ] `data` Extra protein
+- [ ] `data` High protein
+- [ ] `data` Build and recover
+- [ ] `data` Low carb
+- [ ] `data` Fewer sugars and starches
+- [ ] `data` Balanced
+- [ ] `data` A bit of everything
+- [ ] `data` No preference
+- [ ] `data` Just show me good food
+- [ ] `data` Royal Taste
+- [ ] `data` Victoria Island
+- [ ] `data` 14B Walter Carrington Crescent, Victoria Island, Lagos
+- [ ] `data` African and tropical dishes
+- [ ] `data` Lekki Phase 1
+- [ ] `data` Admiralty Way, Lekki Phase 1
+- [ ] `data` Pizza
+- [ ] `data` Mama Put
+- [ ] `data` Ikoyi
+- [ ] `data` Awolowo Road, Ikoyi
+- [ ] `data` Local classics
+- [ ] `data` Terra Kulture
+- [ ] `data` Tiamiyu Savage Street, Victoria Island
+- [ ] `data` Bowls and grills
+- [ ] `data` Mama Cass
+- [ ] `data` Bishop Aboyade Cole Street, VI
+- [ ] `data` Home cooking
+- [ ] `data` Jollof Rice & Grilled Chicken
+- [ ] `data` Mains
+- [ ] `data` Party-style smoky jollof with a whole grilled chicken thigh and fried plantain.
+- [ ] `data` Egusi Soup with Pounded Yam
+- [ ] `data` Hand-pounded yam with a well-stocked egusi soup, made the traditional way.
+- [ ] `data` Peppered Snail
+- [ ] `data` Snacks
+- [ ] `data` Giant snails slow-cooked in a smoky scotch bonnet and onion pepper sauce.
+- [ ] `data` Akara Fries & Spicy Dip
+- [ ] `data` Crisp-cut bean fritters with a smoky pepper dip.
+- [ ] `data` Moi Moi Supreme
+- [ ] `data` Sides
+- [ ] `data` Plant-based
+- [ ] `data` Steamed bean pudding with egg and flaked fish.
+- [ ] `data` Zesty Chapman Pitcher
+- [ ] `data` Drinks
+- [ ] `data` Chilled Chapman with citrus, cucumber and a hint of bitters.
+- [ ] `data` Beef Suya Platter
+- [ ] `data` Grills
+- [ ] `data` Thin-sliced beef grilled over charcoal and rolled in yaji (ground peanut spice).
+- [ ] `data` Grilled Tilapia & Plantain
+- [ ] `data` Whole tilapia grilled with pepper sauce and ripe plantain.
+- [ ] `data` Ofada Rice & Ayamase
+- [ ] `data` Local ofada rice with green pepper ayamase and assorted meats.
+- [ ] `data` Catfish Pepper Soup
+- [ ] `data` Light, aromatic pepper soup with fresh catfish and uziza.
+- [ ] `data` Efo Riro with Fish
+- [ ] `data` , true, [520, 31, 22, 30, 7], [
+- [ ] `data` Rich spinach stew with locust beans, smoked fish and crayfish.
+- [ ] `data` Plantain & Egg Sauce
+- [ ] `data` Vegetarian
+- [ ] `data` Fried ripe plantain with a spicy tomato and egg sauce.
+- [ ] `data` Crispy Mushroom Pizza
+- [ ] `data` Roasted mushrooms, truffle oil and pecorino on a sourdough crust.
+- [ ] `data` Grilled Chicken Pizza
+- [ ] `data` Smoked chicken, peppers and mozzarella on a thin crust.
+- [ ] `data` Mashed Beans with Sauce
+- [ ] `data` High fibre
+- [ ] `data` Soft Ewa Agoyin with the classic dark pepper sauce.
+- [ ] `data` Boiled Yam & Egg Sauce
+- [ ] `data` Soft boiled yam with a simple tomato and egg sauce.
+- [ ] `data` Protein Power Bowl
+- [ ] `data` Bowls
+- [ ] `data` Grilled chicken, quinoa, avocado and a yoghurt dressing.
+- [ ] `data` Quinoa Veggie Bowl
+- [ ] `data` Vegan
+- [ ] `data` Quinoa, roasted vegetables and a tahini dressing.
+- [ ] `data` Amala, Ewedu & Gbegiri
+- [ ] `data` Soft amala with ewedu, gbegiri and a spoon of stew.
+- [ ] `data` Grilled Chicken Salad
+- [ ] `data` Charred chicken over crisp greens with a lemon dressing.
+- [ ] `data` , hue: 28, tagline:
+- [ ] `data` , cuisine: [
+- [ ] `data` Continental
+- [ ] `data` Victoria Island, Ikoyi, Lekki
+- [ ] `data` The Royal Taste restaurant kitchen takes private cooking jobs. Every dish is cooked from a written ingredient list that you approve first, and sealed for delivery.
+- [ ] `data` Business registered
+- [ ] `data` CAC verified
+- [ ] `data` Food safety certificate
+- [ ] `data` Valid to Jun 2027
+- [ ] `data` Kitchen inspected
+- [ ] `data` Passed Sep 2026
+- [ ] `data` Restaurant kitchen · Victoria Island
+- [ ] `data` Party jollof rice
+- [ ] `data` Egusi soup
+- [ ] `data` Pepper soup
+- [ ] `data` Grilled chicken
+- [ ] `data` , hue: 152, tagline:
+- [ ] `data` Allergy-safe
+- [ ] `data` ~15 min
+- [ ] `data` Lekki, Victoria Island, Ikoyi
+- [ ] `data` Nine years cooking for families with food allergies. Every pot is cooked from a written ingredient list, and I keep separate shellfish-free and nut-free pantries.
+- [ ] `data` ID verified
+- [ ] `data` Checked Aug 2026
+- [ ] `data` Food handler certificate
+- [ ] `data` Valid to Mar 2027
+- [ ] `data` Allergen safety trained
+- [ ] `data` Completed Jun 2026
+- [ ] `data` Home kitchen · Lekki Phase 1
+- [ ] `data` Egusi without crayfish
+- [ ] `data` Jollof rice
+- [ ] `data` Grilled fish
+- [ ] `data` Allergy-safe baking
+- [ ] `data` Tolu A.
+- [ ] `data` My son has a nut allergy and she sent photos of every label. Calm, careful, and the food was lovely.
+- [ ] `data` Bisi K.
+- [ ] `data` Delivered right on time and sealed properly. Exactly what we agreed.
+- [ ] `data` Femi O.
+- [ ] `data` Great flavour. Asked a lot of questions before cooking, which I appreciated.
+- [ ] `data` Suya
+- [ ] `data` Yoruba
+- [ ] `data` ~25 min
+- [ ] `data` Ikeja, Maryland, Yaba
+- [ ] `data` Charcoal grills and party classics. I cook from a restaurant kitchen where nuts, shellfish and dairy are all in use, so allergy jobs are best done on-site.
+- [ ] `data` Checked Jul 2026
+- [ ] `data` Valid to Jan 2027
+- [ ] `data` Restaurant kitchen · Ikeja
+- [ ] `data` Beef suya
+- [ ] `data` Asun
+- [ ] `data` Jollof party trays
+- [ ] `data` Chidi E.
+- [ ] `data` The suya was unreal. Smoke on everything.
+- [ ] `data` Hauwa M.
+- [ ] `data` Good value for a house party.
+- [ ] `data` , hue: 200, tagline:
+- [ ] `data` Halal
+- [ ] `data` Gluten-free
+- [ ] `data` ~20 min
+- [ ] `data` Lekki, Ajah
+- [ ] `data` Halal kitchen, no wheat flour in the house. Tuwo, miyan taushe, grilled meats and soft kunun.
+- [ ] `data` Completed Aug 2026
+- [ ] `data` Home kitchen · Ajah
+- [ ] `data` Miyan taushe
+- [ ] `data` Tuwo shinkafa
+- [ ] `data` Suya without yaji
+- [ ] `data` Fura da nono
+- [ ] `data` Amina S.
+- [ ] `data` Totally gluten-free and nothing was a compromise.
+- [ ] `data` Dayo L.
+- [ ] `data` Beautiful, honest cooking.
+- [ ] `data` , hue: 95, tagline:
+- [ ] `data` Meal prep
+- [ ] `data` ~30 min
+- [ ] `data` Yaba, Surulere, Ikeja
+- [ ] `data` A fully plant-based kitchen. I plan macros with you, then cook and deliver ready-to-heat meals.
+- [ ] `data` Valid to Dec 2026
+- [ ] `data` Passed Aug 2026
+- [ ] `data` Plant-based kitchen · Yaba
+- [ ] `data` Bean and plantain bowls
+- [ ] `data` Tofu suya
+- [ ] `data` Protein pancakes
+- [ ] `data` Weekly macro-planned meals
+- [ ] `data` Sade B.
+- [ ] `data` Hit my protein every day with zero meat.
+- [ ] `data` Kunle D.
+- [ ] `data` Portions are generous.
+- [ ] `data` , hue: 330, tagline:
+- [ ] `data` Family meals
+- [ ] `data` Private dinners
+- [ ] `data` ~40 min
+- [ ] `data` Quiet, discreet and tidy. I arrive alone, sign an NDA on request, and leave your kitchen cleaner than I found it.
+- [ ] `data` Checked Jun 2026
+- [ ] `data` Valid to Feb 2027
+- [ ] `data` Background check
+- [ ] `data` Cleared Jun 2026
+- [ ] `data` Cooks in your kitchen
+- [ ] `data` Tasting menus
+- [ ] `data` Roast chicken dinners
+- [ ] `data` Seafood pasta
+- [ ] `data` Kids party menus
+- [ ] `data` Rita N.
+- [ ] `data` Invisible and perfect. She signed our NDA without fuss.
+- [ ] `data` Emeka U.
+- [ ] `data` Lovely evening.
+- [ ] `data` , hue: 215, tagline:
+- [ ] `data` Efik
+- [ ] `data` Coastal
+- [ ] `data` Afang, edikang ikong, fresh fish and shellfish pepper soups. Shellfish is in my kitchen daily.
+- [ ] `data` Valid to Nov 2026
+- [ ] `data` Edikang ikong
+- [ ] `data` Afang soup
+- [ ] `data` Seafood okra
+- [ ] `data` Grilled prawns
+- [ ] `data` Ima E.
+- [ ] `data` The best afang I have had in Lagos.
+- [ ] `data` How does the match score work?
+- [ ] `data` We compare each dish's nutrition and allergens with your goals and allergy list. Tap any match badge to see the breakdown.
+- [ ] `data` What if a dish contains my allergen?
+- [ ] `data` It is flagged in red everywhere it appears. You can still order, but we warn you first. For serious allergies, hire a chef under a contract instead.
+- [ ] `data` How does Hire a chef protect me?
+- [ ] `data` Your rules become hard clauses the chef must acknowledge one by one. Your payment sits in escrow, the chef must submit an ingredient list you approve before cooking, and any breach freezes the funds.
+- [ ] `data` How do I get a refund?
+- [ ] `data` Cancel a food order before the restaurant accepts it for a full refund. After that, report a problem from the order page and we review it within 24 hours.
+- [ ] `data` What is the delivery code?
+- [ ] `data` A 4-digit code shown on your tracking screen. Give it to the courier only when you have your food.
+- [ ] `data` Why is a dish missing from AI search?
+- [ ] `data` Dishes without nutrition info are hidden from health searches. Open the dish and tap "Estimate" or enter the numbers.
+- [ ] `data` How long do I have to accept an order?
+- [ ] `data` 15 minutes. After that the order is released and the customer is refunded.
+- [ ] `data` When do I get paid?
+- [ ] `data` Every Monday for the previous week, to your payout account. Withdraw early from Payouts for a small fee.
+- [ ] `data` What does the allergy flag mean?
+- [ ] `data` The customer told us they react to that ingredient. Please read it before you cook and pack.
+- [ ] `data` How is my pay calculated?
+- [ ] `data` A base fee for distance plus any busy-zone multiplier and tips. You always see the payout before you accept.
+- [ ] `data` What if the customer is not answering?
+- [ ] `data` Use "Report a problem" in the delivery screen. Wait 5 minutes, and support will advise.
+- [ ] `data` Ask the customer for their 4-digit code and enter it to complete the delivery.
+- [ ] `data` When are my documents reviewed?
+- [ ] `data` Within 2 business days of upload. Expired documents pause new requests.
+- [ ] `data` What am I agreeing to?
+- [ ] `data` Each customer rule marked "Must follow" needs your tick before you can accept. Those rules are part of the signed contract.
+- [ ] `data` What if I cannot avoid an ingredient?
+- [ ] `data` Decline the request or propose a change. Never accept a rule you cannot meet.
+- [ ] `data` Groceries are released when the customer approves your ingredient list. The rest is released when they confirm, or automatically 24 hours after delivery.
+- [ ] `data` What happens if there is an allergen breach?
+- [ ] `data` The job stops, the funds are frozen and our team reviews within 24 hours. Your profile is paused while we do.
+
+## `src/engine/assistant.js` (42)
+
+- [ ] `data` Find food
+- [ ] `data` Nutrition
+- [ ] `data` Orders and help
+- [ ] `data` High protein lunch, no shellfish
+- [ ] `data` Something light under ₦6,000
+- [ ] `data` Vegetarian dinner
+- [ ] `data` How much protein is in egusi?
+- [ ] `data` What fits my goals today?
+- [ ] `data` What do you know about me?
+- [ ] `data` Where is my order?
+- [ ] `data` Any promo codes?
+- [ ] `data` Start a group order
+- [ ] `data` + Math.round(n).toLocaleString(
+- [ ] `data` Tell me what you feel like eating, or ask about your order.
+- [ ] `data` )[0]}! I can find dishes that fit your goals${(u.allergens || []).length ?
+- [ ] `data` + u.allergens.join(
+- [ ] `data` ).toLowerCase() :
+- [ ] `data` ); if (/what do you know|know about me|my profile|my allergies|my goals/.test(t)) { const p = u.prefs || {}; return R(['Here is what I use:',
+- [ ] `data` }`, `• Allergens: ${(u.allergens || []).join(
+- [ ] `data` }`, p.spice ? `• Spice: ${p.spice}` : null, p.household ? `• Household: ${p.household}` : null, p.budget ? `• Budget: ${p.budget}` : null,
+- [ ] `data` Start a group order, invite friends with a code, then choose how the bill is split.
+- [ ] `data` Start group order
+- [ ] `data` Active codes:\n
+- [ ] `data` }${x.min ? ` (min ${money(x.min)})` :
+- [ ] `data` You have no orders yet. Want me to find something?
+- [ ] `data` waiting for the restaurant to accept
+- [ ] `data` being prepared
+- [ ] `data` ready for pickup
+- [ ] `data` on the way
+- [ ] `data` , { reorder: o.id }]]) : R(
+- [ ] `data` For a problem with an order, open it and use Report an issue. For anything else, Help has answers and a way to reach us.
+- [ ] `data` Open Help
+- [ ] `data` }g fibre.${named.al.length ?
+- [ ] `data` + named.al.join(
+- [ ] `data` ).toLowerCase() +
+- [ ] `data` No listed allergens.
+- [ ] `data` , [named.id]) : R(
+- [ ] `data` , [named.id]); } if (mode === 'nutrition' && /fit|goal|today|recommend|best/.test(t)) { const r = searchDishes(s.menu, (u.goals || [])[0] || 'high protein', u); return R(
+- [ ] `data` your goals
+- [ ] `data` , ids(r.results).slice(0, 3)); } const r = searchDishes(s.menu, raw, u), top = r.results.slice(0, 3); if (!top.length) return R('I could not find a match. Try loosening a filter, like the price or an exclusion.'); return R(
+- [ ] `data` No exact match, so these are the closest
+- [ ] `data` Here are my picks
+
+## `src/engine/catering.js` (46)
+
+- [ ] `text` = s.min && n
+- [ ] `prop:title` Event and service
+- [ ] `prop:title` Food-safety and dietary rules (must follow)
+- [ ] `prop:title` Guests and taste
+- [ ] `prop:title` Privacy and conduct
+- [ ] `prop:title` Price and escrow
+- [ ] `prop:title` Changes and cancellation
+- [ ] `prop:title` Breach and disputes
+- [ ] `prop:title` Limits
+- [ ] `prop:text` The caterer has not confirmed yet: full refund.
+- [ ] `data` Awaiting caterer
+- [ ] `data` New price proposed
+- [ ] `data` Confirmed, menu next
+- [ ] `data` ], menu_sub: [
+- [ ] `data` Menu approved
+- [ ] `data` ], serving: [
+- [ ] `data` ], served: [
+- [ ] `data` Completed
+- [ ] `data` Declined
+- [ ] `data` Cancelled
+- [ ] `data` Under review
+- [ ] `data` Birthday
+- [ ] `data` , guests, style: caterer.styles[0], packageId: pkg.id, addons: { staff: true, equip: true }, menuNotes:
+- [ ] `data` , needs: defaultNeeds(user), likes: user.likes ||
+- [ ] `data` , dislikes: user.dislikes ||
+- [ ] `data` ); if (e.guests > caterer.maxGuests) out.push(
+- [ ] `data` ); if (!e.date) out.push('Choose a date.'); else if (new Date(e.date + 'T' + e.time + ':00').getTime() - now < caterer.leadDays * 864e5) out.push(
+- [ ] `data` as agreed
+- [ ] `data` )}${b.menuNotes ?
+- [ ] `data` + b.menuNotes :
+- [ ] `data` }): no dish served to those guests may contain or be cross-contaminated with ${a.name.toLowerCase()}. Any ${a.name.toLowerCase()}-containing dish at the event must be on a separate, labelled line.`,
+- [ ] `data` , 'ALLERGEN LABELS: every dish carries a card listing its allergens. Dishes for guests with allergies are prepared first on cleaned surfaces with separate utensils and oil.', 'hard')); hard.push(I(
+- [ ] `data` , 'SERVING LINE: allergen-free dishes are served from their own covered containers with their own serving spoons, and staff are briefed on which guests are affected.', 'hard')); } if (r.veg > 0) hard.push(I(
+- [ ] `data` } are prepared separately from meat and fish and are labelled.`,
+- [ ] `data` } use certified halal meat and are prepared and served separately.`,
+- [ ] `data` , 'hard'))); hard.push(I(
+- [ ] `data` , 'MENU DISCLOSURE: at least 72 hours before the event the caterer submits the final dish list with every ingredient allergen declared. Cooking starts only after the customer approves it.', 'hard')); hard.push(I(
+- [ ] `data` , 'NO SUBSTITUTIONS: any change to the approved menu needs the customer's approval first.', 'hard')); sec.push({ n: '2', title: 'Food-safety and dietary rules (must follow)', items: hard }); const soft = []; if (r.kids > 0) soft.push(I('3.1',
+- [ ] `data` , 'soft')); if (b.likes) soft.push(I('3.2',
+- [ ] `data` , 'soft')); if (b.dislikes) soft.push(I('3.3',
+- [ ] `data` ).join(', '); const pv = []; let j = 0; const pr = b.privacy; if (pr.alias) pv.push(I(
+- [ ] `data` , 'hard')); if (pr.noPhotos) pv.push(I(
+- [ ] `data` , 'No photos or videos of guests, the venue or the family by caterer staff.', 'hard')); if (pr.nda) pv.push(I(
+- [ ] `data` , 'The caterer and staff keep everything seen or heard at the event confidential (NDA).', 'hard')); pv.push(I(
+- [ ] `data` , 'Staff wear identification and are supplied by the caterer, who is responsible for their conduct.')); sec.push({ n: '4', title: 'Privacy and conduct', items: pv }); sec.push({ n: '5', title: 'Price and escrow', items: [ I('5.1',
+- [ ] `data` [MUST FOLLOW]
+
+## `src/engine/match.js` (44)
+
+- [ ] `text` (user.allergens || []).includes(a)); const pV = clamp(d.protein / 35), cV = d.carbs
+- [ ] `text` = 350 && d.kcal
+- [ ] `text` (f.max == null || d.price
+- [ ] `prop:label` Protein
+- [ ] `prop:label` Net carbs
+- [ ] `prop:label` Your allergens
+- [ ] `prop:label` No allergies on your profile
+- [ ] `prop:text` Cooks in your kitchen from your pantry, with strict controls
+- [ ] `data` No preference
+- [ ] `data` High protein
+- [ ] `data` Low carb
+- [ ] `data` Balanced
+- [ ] `data` , note: hp ?
+- [ ] `data` Per serving
+- [ ] `data` , note: lc ?
+- [ ] `data` Contains
+- [ ] `data` ).toLowerCase() :
+- [ ] `data` , note: (user.allergens || []).length ?
+- [ ] `data` + user.allergens.join(
+- [ ] `data` a an the and or for to of in on at with without no not under over below above than less more high low protein carb carbs lunch dinner breakfast meal food something near me post gym light kids kid family please want need some any good best nice my i im free fresh cheap quick fast
+- [ ] `data` Shellfish
+- [ ] `data` Dairy
+- [ ] `data` Gluten
+- [ ] `data` Nuts
+- [ ] `data` , egg:
+- [ ] `data` , eggs:
+- [ ] `data` , fish:
+- [ ] `data` , sesame:
+- [ ] `data` + String(q ||
+- [ ] `data` Under ₦
+- [ ] `data` Vegan
+- [ ] `data` Vegetarian
+- [ ] `data` Plant-based
+- [ ] `data` Snacks
+- [ ] `data` Drinks
+- [ ] `data` + d.desc +
+- [ ] `data` + d.cat +
+- [ ] `data` + d.tags.join(
+- [ ] `data` s kitchen fits the customer
+- [ ] `data` , label:
+- [ ] `data` }; if (m === 'onsite') return { a, st: .5, text: 'Cooks in your kitchen from your pantry, with strict controls' }; if (chef.kitchen.handles.includes(a)) return { a, st: 0, text:
+- [ ] `data` }; return { a, st: .5, text:
+- [ ] `data` )}-free kitchen` : level ===
+- [ ] `data` Possible with controls
+
+# I. Legal, contract and safety text
+
+
+## `server/src/contracts.mjs` (37)
+
+- [ ] `message` Choose a valid date.
+- [ ] `message` Choose a valid time.
+- [ ] `message` Rules are missing.
+- [ ] `message` The request is empty.
+- [ ] `message` That chef does not exist.
+- [ ] `message` ${chef.name} does not offer ${draft.mode} bookings.
+- [ ] `message` Portions must be between 1 and 40.
+- [ ] `message` On-site bookings are ${C.MIN_HOURS} to 12 hours.
+- [ ] `message` Book at least 6 hours ahead.
+- [ ] `message` ${chef.name} does not work on that day.
+- [ ] `message` Allergen rules are missing.
+- [ ] `message` That caterer does not exist.
+- [ ] `message` Guest needs are missing.
+- [ ] `message` Tick all ${c.hardIds.length} must-follow rules first.
+- [ ] `message` The customer has not paid into escrow yet.
+- [ ] `message` A split refund must be between ₦1 and the held amount less ₦1.
+- [ ] `message` This job is closed.
+- [ ] `message` Add a JPG, PNG or WebP photo under about 400 KB.
+- [ ] `message` This job already has 40 photos.
+- [ ] `message` That photo is already on this job.
+- [ ] `message` Enter a different fee between ₦1,000 and ₦5,000,000.
+- [ ] `message` Add between 1 and 80 ingredients.
+- [ ] `message` Every ingredient needs a name.
+- [ ] `message` Unknown checklist item.
+- [ ] `message` On-site jobs are finished on site.
+- [ ] `message` Complete the compliance checklist first.
+- [ ] `message` Upload a label photo for each packaged ingredient first.
+- [ ] `message` Online jobs are dispatched.
+- [ ] `message` Say what went wrong.
+- [ ] `message` Outcome must be refund or pay.
+- [ ] `message` Already reviewed.
+- [ ] `message` Rate from 1 to 5.
+- [ ] `message` Unknown action.
+- [ ] `message` Enter a different total.
+- [ ] `message` Add between 1 and 60 dishes.
+- [ ] `message` Every dish needs a name.
+- [ ] `message` Service can start within 3 hours of the event time.
+
+## `src/data/legal.js` (51)
+
+- [ ] `text` r.status === 'done' || r.status === 'refused' ? 'closed' : r.due == null ? 'no-due' : r.due
+- [ ] `prop:label` Courier agreement
+- [ ] `prop:label` Merchant and settlement agreement
+- [ ] `prop:label` Chef and caterer terms
+- [ ] `prop:label` Partner agreement
+- [ ] `prop:label` Customer terms
+- [ ] `prop:label` Privacy notice
+- [ ] `prop:label` Rider safety acknowledgement
+- [ ] `prop:note` Not published yet. Have your legal adviser supply the text.
+- [ ] `prop:note` Demo item. Verify with the authority.
+- [ ] `prop:note` Set by you or your adviser.
+- [ ] `data` set by you or your adviser
+- [ ] `data` Employee
+- [ ] `data` Independent contractor
+- [ ] `data` Other arrangement
+- [ ] `data` Not decided yet
+- [ ] `data` Open
+- [ ] `data` In order
+- [ ] `data` Review due
+- [ ] `data` Not applicable
+- [ ] `data` Draft
+- [ ] `data` In force
+- [ ] `data` Under review
+- [ ] `data` Retired
+- [ ] `data` , effective:
+- [ ] `data` , note:
+- [ ] `data` Register as a data controller or processor, if required for your size
+- [ ] `data` Data protection regulator
+- [ ] `data` , next:
+- [ ] `data` , status:
+- [ ] `data` Food business and premises approvals for each merchant
+- [ ] `data` State or local health authority
+- [ ] `data` Consumer pricing, complaints and records rules
+- [ ] `data` Consumer protection regulator
+- [ ] `data` Access to my data
+- [ ] `data` Correct my data
+- [ ] `data` Delete my data
+- [ ] `data` Object to processing
+- [ ] `data` Copy of my data
+- [ ] `data` Received
+- [ ] `data` Checking identity
+- [ ] `data` In progress
+- [ ] `data` Completed
+- [ ] `data` Declined with reason
+- [ ] `data` Contained
+- [ ] `data` Closed
+- [ ] `data` Order records
+- [ ] `data` Identity documents
+- [ ] `data` Food-handler fitness records
+- [ ] `data` Support conversations
+- [ ] `data` Audit log
+
+## `src/engine/contract.js` (72)
+
+- [ ] `text` (!c || rem
+- [ ] `prop:title` Parties and service
+- [ ] `prop:title` Food-safety rules (must follow)
+- [ ] `prop:title` Diet goals and taste
+- [ ] `prop:title` Privacy and conduct
+- [ ] `prop:title` Hygiene
+- [ ] `prop:title` Additional rules from the customer
+- [ ] `prop:title` Price and escrow
+- [ ] `prop:title` Timing
+- [ ] `prop:title` Changes and cancellation
+- [ ] `prop:title` Breach and disputes
+- [ ] `prop:title` Limits
+- [ ] `prop:label` Cooking only from the approved ingredient list
+- [ ] `prop:label` Hands washed, clean apron on
+- [ ] `prop:label` Surfaces and cookware sanitised
+- [ ] `prop:label` Separate, freshly washed utensils in use
+- [ ] `prop:label` Fresh oil, no shared fryer
+- [ ] `prop:label` ID shown and arrival code confirmed by the customer
+- [ ] `prop:text` Chef has not accepted yet: full refund.
+- [ ] `prop:text` Chef cancelled: full refund to you.
+- [ ] `data` Awaiting response
+- [ ] `data` Chef proposed a change
+- [ ] `data` Contract active
+- [ ] `data` Approve ingredients
+- [ ] `data` Ingredients approved
+- [ ] `data` ], cooking: [
+- [ ] `data` On the way
+- [ ] `data` ], delivered: [
+- [ ] `data` Completed
+- [ ] `data` Declined
+- [ ] `data` Cancelled
+- [ ] `data` Under review
+- [ ] `data` Expired
+- [ ] `data` Confirm service
+- [ ] `data` No preference
+- [ ] `data` Medium
+- [ ] `data` , dislikes: user.dislikes ||
+- [ ] `data` , labels: true, buyer:
+- [ ] `data` , title:
+- [ ] `data` } at the customer
+- [ ] `data` }${b.menu.notes ?
+- [ ] `data` + b.menu.notes :
+- [ ] `data` Shellfish
+- [ ] `data` (including crayfish, shrimp paste and seafood stock cubes)
+- [ ] `data` Nuts
+- [ ] `data` (including groundnut oil and yaji spice)
+- [ ] `data` separate, freshly washed utensils and boards
+- [ ] `data` sanitised surfaces and cookware
+- [ ] `data` fresh oil only, never a shared fryer
+- [ ] `data` , 'hard')); hard.push(I(
+- [ ] `data` , 'NO SUBSTITUTIONS: any change to the approved list needs the customer's approval first.', 'hard')); if (r.ingredients.labels) hard.push(I(
+- [ ] `data` , 'LABEL PROOF: the chef photographs the label of every packaged ingredient at cooking time and uploads it to the contract.', 'hard')); sec.push({ n: '2', title: 'Food-safety rules (must follow)', items: hard }); const soft = []; if (r.goals.length) soft.push(I('3.1',
+- [ ] `data` , 'soft')); soft.push(I('3.2',
+- [ ] `data` , 'soft')); if (r.likes) soft.push(I('3.3',
+- [ ] `data` , 'soft')); if (r.dislikes) soft.push(I('3.4',
+- [ ] `data` , 'soft')); sec.push({ n: '3', title: 'Diet goals and taste', items: soft }); const pv = []; const pr = r.privacy; let j = 0; if (pr.alias) pv.push(I(
+- [ ] `data` , 'hard')); if (on) pv.push(I(
+- [ ] `data` , 'The customer's address is never shown to the chef. Only the FoodVerse courier sees it.', 'hard')); if (pr.noPhotos) pv.push(I(
+- [ ] `data` , on ? 'The chef will not mention or post the customer or their order on social media.' : 'No photos or videos of the customer, their family, their home or their documents.', 'hard')); if (!on && pr.idCheck) pv.push(I(
+- [ ] `data` , 'On arrival the chef shows ID and a one-time arrival code that the customer checks in the app before opening the door.', 'hard')); if (!on && pr.alone) pv.push(I(
+- [ ] `data` , 'The chef arrives alone. No assistants or visitors.', 'hard')); if (pr.nda) pv.push(I(
+- [ ] `data` , 'The chef keeps everything seen or heard during the job confidential (NDA).', 'hard')); pv.push(I(
+- [ ] `data` , 'Booking details are deleted from FoodVerse chef view 30 days after completion.', 'std')); sec.push({ n: '4', title: 'Privacy and conduct', items: pv }); const hy = []; j = 0; if (r.hygiene.handwash) hy.push(I(
+- [ ] `data` , 'Hands washed before cooking and after handling raw food.', 'std')); if (r.hygiene.gloves) hy.push(I(
+- [ ] `data` , 'Clean apron and gloves for ready-to-eat food.', 'std')); if (!on && r.hygiene.equipment) hy.push(I(
+- [ ] `data` , 'The chef brings their own knives and equipment.', 'std')); if (!on && r.hygiene.cleanup) hy.push(I(
+- [ ] `data` , 'The kitchen is cleaned and left tidy before the chef leaves.', 'std')); if (on) hy.push(I(
+- [ ] `data` , x.must ?
+- [ ] `data` , x.must ? 'hard' : 'soft')) }); sec.push({ n: '6', title: 'Price and escrow', items: [ I('6.1',
+- [ ] `data` , groceries supplied by the customer
+- [ ] `data` }); else if (implied.includes(a)) conflicts.push({ ing: ing.name, a, type: 'undeclared', text:
+- [ ] `data` [MUST FOLLOW]
+
+# J. Server messages
+
+
+## `server/src/auth.mjs` (3)
+
+- [ ] `message` Sign in again.
+- [ ] `message` Your session expired. Sign in again.
+- [ ] `message` Too many attempts. Wait a minute and try again.
+
+## `server/src/db.mjs` (1)
+
+- [ ] `message` db.json is corrupt:
+
+## `server/src/groups.mjs` (19)
+
+- [ ] `message` A dish in the group order is not valid.
+- [ ] `message` That group order was not found. Check the code.
+- [ ] `message` Only the person who started the group order can do this.
+- [ ] `message` Join the group order first.
+- [ ] `message` Enter an amount of at least ₦100.
+- [ ] `message` That is more than the whole bill.
+- [ ] `message` You are not in this group order.
+- [ ] `message` Pick a restaurant first.
+- [ ] `message` You already have 3 open group orders. Cancel one first.
+- [ ] `message` This group order is full.
+- [ ] `message` The total is not valid.
+- [ ] `message` That split is not valid.
+- [ ] `message` Pick a friend.
+- [ ] `message` Nothing has been asked of you yet.
+- [ ] `message` Your offer is waiting for the host to accept it.
+- [ ] `message` Enter an amount.
+- [ ] `message` Nothing to decide.
+- [ ] `message` Waiting on
+- [ ] `message` Friends have pledged ${naira(sum - total)} more than the bill. Lower someone's amount.
+
+## `server/src/notify.mjs` (3)
+
+- [ ] `message` An email provider needs an API key and a verified sender address.
+- [ ] `message` Email provider:
+- [ ] `message` Unknown email provider:
+
+## `server/src/orders.mjs` (68)
+
+- [ ] `message` Only the restaurant, or an admin for it, can publish its menu.
+- [ ] `message` A menu has up to 400 dishes.
+- [ ] `message` A dish is not valid.
+- [ ] `message` An extra is not valid.
+- [ ] `message` Send the offers.
+- [ ] `message` Too many promo codes.
+- [ ] `message` A promo code is not valid.
+- [ ] `message` Send your offers.
+- [ ] `message` Only admins and the restaurant set food prices.
+- [ ] `message` This restaurant has not published its menu to the server yet.
+- [ ] `message` An order needs 1 to 40 items.
+- [ ] `message` An item is not valid.
+- [ ] `message` The restaurant has not published its menu to the server yet.
+- [ ] `message` "${i.name}" is not on the restaurant's menu.
+- [ ] `message` "${dish.name}" is not available right now.
+- [ ] `message` Unknown extra "${e}".
+- [ ] `message` The price of "${dish.name}" is not the menu price (it is now ₦${(dish.price + ex).toLocaleString('en-NG')}).
+- [ ] `message` A money amount is not valid.
+- [ ] `message` The items do not add up to the subtotal.
+- [ ] `message` The delivery fee or tip is out of range.
+- [ ] `message` The discount on this order does not match the current offers and codes (the server works out ₦${(dx.restaurant + dx.platform).toLocaleString('en-NG')}).${dx.why ? ' ' + dx.why : ''}
+- [ ] `message` That discount is larger than the limit.
+- [ ] `message` That total is too small.
+- [ ] `message` That order does not split cleanly.
+- [ ] `message` No such order.
+- [ ] `message` The payment for this order has not cleared yet.
+- [ ] `message` Only the restaurant can accept.
+- [ ] `message` This order is not waiting for a decision.
+- [ ] `message` Only the restaurant can decline.
+- [ ] `message` It is too late to decline this order.
+- [ ] `message` Give a short reason.
+- [ ] `message` Only the restaurant can mark it ready.
+- [ ] `message` The order is not being prepared.
+- [ ] `message` This order is already closed.
+- [ ] `message` Only the customer can cancel.
+- [ ] `message` The restaurant has already started on this order.
+- [ ] `message` Only couriers take deliveries.
+- [ ] `message` Another courier already has this delivery.
+- [ ] `message` This order is not ready for a courier yet.
+- [ ] `message` This is not your delivery.
+- [ ] `message` The kitchen has not marked this order ready yet.
+- [ ] `message` Already delivered.
+- [ ] `message` Ask the restaurant for the 4-digit collection code first.
+- [ ] `message` The order has not been picked up.
+- [ ] `message` Too many wrong codes. Support has been told; ask the customer to contact them.
+- [ ] `message` Too many wrong codes. Ask support to help.
+- [ ] `message` You have already collected this order. Report a failed delivery instead.
+- [ ] `message` Say why you are releasing it (at least 8 characters).
+- [ ] `message` Only a delivery in progress can be reported as failed.
+- [ ] `message` A failure is already reported for this order.
+- [ ] `message` Choose a reason.
+- [ ] `message` Describe what happened (at least 8 characters).
+- [ ] `message` Only support can resolve this.
+- [ ] `message` No failed delivery on this order.
+- [ ] `message` Say how it was resolved (at least 8 characters).
+- [ ] `message` Only the customer can rate this order.
+- [ ] `message` You can rate an order once it is delivered.
+- [ ] `message` Give the restaurant 1 to 5 stars.
+- [ ] `message` Only the restaurant can reply to its reviews.
+- [ ] `message` There is no review to answer.
+- [ ] `message` You have already replied to this review.
+- [ ] `message` Write a reply of 5 to 400 characters.
+- [ ] `message` Location is only shared while a delivery is in progress.
+- [ ] `message` That location does not look right.
+- [ ] `message` A delivery photo can be added once the order is picked up.
+- [ ] `message` Use a JPEG photo.
+- [ ] `message` That photo is too large.
+- [ ] `message` Unknown action.
+
+## `server/src/providers.mjs` (3)
+
+- [ ] `message` PAYSTACK_SECRET_KEY is required for the paystack provider
+- [ ] `message` Payment provider:
+- [ ] `message` The provider has no payout bank details yet.
+
+## `server/src/server.mjs` (218)
+
+- [ ] `message` Unknown record set:
+- [ ] `message` Duplicate or missing id in
+- [ ] `message` Record
+- [ ] `message` Only the Super admin can change the settings of
+- [ ] `message` A new refund must start as requested, by you, with the request power.
+- [ ] `message` A new flag must start open, by you.
+- [ ] `message` A new reported review must start as reported, by you.
+- [ ] `message` A new menu flag must start open, by you.
+- [ ] `message` An offer must be recorded under your own name.
+- [ ] `message` An offer is over its limit or not in the catalogue.
+- [ ] `message` Your role cannot add zones.
+- [ ] `message` A new welfare report must start open, by you.
+- [ ] `message` Refund
+- [ ] `message` Payment reference
+- [ ] `message` Only trust staff can recommend a restriction.
+- [ ] `message` Flag
+- [ ] `message` Review
+- [ ] `message` Menu flag
+- [ ] `message` A new case must be opened by you, with the cases power.
+- [ ] `message` Your role cannot change cases.
+- [ ] `message` Case
+- [ ] `message` Only compliance or the Super admin can change the information register.
+- [ ] `message` Register edit
+- [ ] `message` The change history of
+- [ ] `message` A register change must be recorded under your own name.
+- [ ] `message` Unknown record book
+- [ ] `message` You cannot change the
+- [ ] `message` Rows in
+- [ ] `message` Row
+- [ ] `message` The history of
+- [ ] `message` A change to
+- [ ] `message` A change must be recorded under your own name.
+- [ ] `message` A new row must be recorded under your own name.
+- [ ] `message` Only onboarding, merchant success or the Super admin can change restaurant records.
+- [ ] `message` Restaurant record
+- [ ] `message` The change log of
+- [ ] `message` Branch
+- [ ] `message` Menu detail for
+- [ ] `message` The version history of
+- [ ] `message` A version must be recorded under your own name.
+- [ ] `message` Only a role with the agreements power can change legal records.
+- [ ] `message` Only a role with the data-protection power can change those records.
+- [ ] `message` Retention and deadlines need the data-protection power.
+- [ ] `message` Only a role with the document power can change verification records.
+- [ ] `message` The document event history was altered.
+- [ ] `message` Changing verification rules needs the rules power.
+- [ ] `message` A document record cannot be removed.
+- [ ] `message` A document must be verified under your own name.
+- [ ] `message` Say how it was checked.
+- [ ] `message` You recorded this document, so a different person must verify it.
+- [ ] `message` Register
+- [ ] `message` Unknown register:
+- [ ] `message` Duplicate record
+- [ ] `message` New record
+- [ ] `message` Your role cannot add to
+- [ ] `message` Too many actions on
+- [ ] `message` Unknown action on
+- [ ] `message` An action on
+- [ ] `message` A reason of at least 10 characters is needed on
+- [ ] `message` The status change on
+- [ ] `message` Set FV_SECRET to a random string of at least 16 characters.
+- [ ] `message` Your admin role is not allowed to do this.
+- [ ] `message` No other admin can approve this, and money movements cannot use emergency access. Add a second admin first.
+- [ ] `message` No independent admin can approve this, so it is blocked. Add a second admin, or open emergency access (super admin only).
+- [ ] `message` Sign in first.
+- [ ] `message` Sign in again.
+- [ ] `message` This account is not active.
+- [ ] `message` Enter your name.
+- [ ] `message` Enter a valid email.
+- [ ] `message` Use a password of at least 8 characters.
+- [ ] `message` That email already has an account.
+- [ ] `message` Email or password is incorrect.
+- [ ] `message` This account is suspended.
+- [ ] `message` Your time-limited access has ended.
+- [ ] `message` Start the sign-in again.
+- [ ] `message` Too many wrong codes. This account is locked for a few minutes.
+- [ ] `message` Admins only.
+- [ ] `message` Two-step sign-in is already on. Turn it off first to set it up again.
+- [ ] `message` Start the setup first.
+- [ ] `message` That code is not right. Check the time on your phone and try the next code.
+- [ ] `message` This server requires two-step sign-in for admins.
+- [ ] `message` Enter a current code, or a recovery code, to turn it off.
+- [ ] `message` No such admin.
+- [ ] `message` Another admin must reset yours.
+- [ ] `message` Give a reason of at least 10 characters.
+- [ ] `message` Only customers can book.
+- [ ] `message` Choose chef or catering.
+- [ ] `message` That booking number is already used.
+- [ ] `message` The amount paid is less than the order total.
+- [ ] `message` The amount paid is less than the contract total.
+- [ ] `message` Unknown payment reference.
+- [ ] `message` The amount paid is less than requested.
+- [ ] `message` Missing reference.
+- [ ] `message` Bad signature.
+- [ ] `message` Contract not found.
+- [ ] `message` Missing action.
+- [ ] `message` Not allowed.
+- [ ] `message` Providers only.
+- [ ] `message` Enter a 10-digit account number and a bank code.
+- [ ] `message` Use 24-hour times like 08:00.
+- [ ] `message` The maintenance window must end after it starts.
+- [ ] `message` Give a reason (at least 5 characters).
+- [ ] `message` Fees 0 to 30%, deposit 10 to 100%.
+- [ ] `message` Unknown admin role.
+- [ ] `message` Role must be chef, restaurant, courier or admin.
+- [ ] `message` Name, email and an 8+ character password are required.
+- [ ] `message` providerId is required for chefs and restaurants.
+- [ ] `message` You cannot disable yourself.
+- [ ] `message` Give the alert a title and a text.
+- [ ] `message` A message needs a thread and a text.
+- [ ] `message` A reply needs a thread and a text.
+- [ ] `message` No such conversation.
+- [ ] `message` This was sent as a notice, so it does not take replies.
+- [ ] `message` This conversation is not yours.
+- [ ] `message` That is not a valid push subscription.
+- [ ] `message` The subscription is missing its keys.
+- [ ] `message` A push needs a title and a text.
+- [ ] `message` Say who it is for.
+- [ ] `message` That is not a desk.
+- [ ] `message` The desk is too large.
+- [ ] `message` The desk changed on the server. Reload and try again.
+- [ ] `message` That is not a record set.
+- [ ] `message` Registers must be an object.
+- [ ] `message` A register is malformed.
+- [ ] `message` The books are malformed.
+- [ ] `message` The books are too large.
+- [ ] `message` The governance records are malformed.
+- [ ] `message` The governance records are too large.
+- [ ] `message` The shared records changed on the server. Reload and try again.
+- [ ] `message` Not for customers.
+- [ ] `message` Your admin role is not allowed to change HR records.
+- [ ] `message` That is not an HR record.
+- [ ] `message` HR record field
+- [ ] `message` HR records are malformed.
+- [ ] `message` HR settings are malformed.
+- [ ] `message` Too many people.
+- [ ] `message` The HR record is too large.
+- [ ] `message` The HR record changed on the server. Reload and try again.
+- [ ] `message` That person is not in the HR record yet.
+- [ ] `message` That is not your record.
+- [ ] `message` Clocking in is for employees.
+- [ ] `message` You are already clocked in.
+- [ ] `message` You are on approved leave today.
+- [ ] `message` Bad record id.
+- [ ] `message` Share your location to sign in. Your restaurant checks that you are at work.
+- [ ] `message` Your location is not accurate enough. Step outside or switch on precise location, then try again.
+- [ ] `message` You are about
+- [ ] `message` You are not clocked in.
+- [ ] `message` You can only ask for your own leave.
+- [ ] `message` Bad request id.
+- [ ] `message` That request is already decided.
+- [ ] `message` You cannot decide this request.
+- [ ] `message` Say why it is declined.
+- [ ] `message` Nothing to cancel.
+- [ ] `message` You cannot cancel this.
+- [ ] `message` Leave that has started cannot be cancelled. Ask HR to change it.
+- [ ] `message` Unknown policy.
+- [ ] `message` Goal not found.
+- [ ] `message` That is not your goal.
+- [ ] `message` Review not found.
+- [ ] `message` Only the person reviewed can mark it as seen.
+- [ ] `message` Only HR can correct clock records.
+- [ ] `message` Record not found.
+- [ ] `message` Clock-out is before clock-in.
+- [ ] `message` Say why you are changing this record.
+- [ ] `message` Only HR can add clock records.
+- [ ] `message` Check the date, times and reason.
+- [ ] `message` Unknown HR action.
+- [ ] `message` A request needs an id and a text.
+- [ ] `message` Write a message first.
+- [ ] `message` No such request.
+- [ ] `message` This request is not yours.
+- [ ] `message` Only the restaurant, or an admin for it, can use this.
+- [ ] `message` That is not a restaurant setup.
+- [ ] `message` Opening hours are not valid.
+- [ ] `message` A team has up to 60 people.
+- [ ] `message` A team member is not valid.
+- [ ] `message` Set the restaurant spot before turning the location check on.
+- [ ] `message` The allowed distance is between 30 m and 1 km.
+- [ ] `message` The shift plan is not valid.
+- [ ] `message` This restaurant was changed on another device. Reload and try again.
+- [ ] `message` Group orders are for customers.
+- [ ] `message` Only customers place orders.
+- [ ] `message` Too many notices reported. Slow down.
+- [ ] `message` Only couriers keep shifts.
+- [ ] `message` Only couriers report a position.
+- [ ] `message` That location does not look right.
+- [ ] `message` Go online first. Your position is only used during a shift.
+- [ ] `message` Your admin role cannot see rider locations.
+- [ ] `message` Say why you need to see rider locations (at least 12 characters). It is recorded and the rider can see it.
+- [ ] `message` Only couriers see this.
+- [ ] `message` Preferences belong to customers.
+- [ ] `message` Choose one of the options for
+- [ ] `message` Give the customer email.
+- [ ] `message` Confirm you checked for legal holds, open disputes and records that must be kept.
+- [ ] `message` Write what you checked (at least 8 characters).
+- [ ] `message` Explain the emergency in a sentence (at least 12 characters).
+- [ ] `message` Emergency access is only for when no other admin can approve. Ask another admin.
+- [ ] `message` Already reviewed.
+- [ ] `message` You took this action. A different admin must review it.
+- [ ] `message` Write your finding.
+- [ ] `message` This request is no longer pending.
+- [ ] `message` You made this request. A different admin must decide it.
+- [ ] `message` Code: 4 to 14 letters or numbers.
+- [ ] `message` Scope must be chef, catering or all.
+- [ ] `message` Give a percentage up to 100 or a flat amount.
+- [ ] `message` No such code.
+- [ ] `message` You cannot create offers.
+- [ ] `message` Offers here cover chef bookings and catering.
+- [ ] `message` Discount must be 1 to ${max}%.
+- [ ] `message` Give the offer a name of 3 to 40 characters.
+- [ ] `message` The end date must be in the future.
+- [ ] `message` Offer not found.
+- [ ] `message` Request too large.
+- [ ] `message` No such endpoint.
+- [ ] `message` Send valid JSON.
+- [ ] `message` Create a free account to do this.
+- [ ] `message` Turn on two-step sign-in first. This server requires it for admins.
+
+## `server/src/totp.mjs` (1)
+
+- [ ] `message` bad secret
+
+## `server/src/webpush.mjs` (1)
+
+- [ ] `message` Push message is too long.
+
+# B. Restaurant app (phone)
+
+
+## `src/apps/rcater.jsx` (88)
+
+- [ ] `text` sets[k].includes(b.status)).length; return (
+- [ ] `text` Final menu
+- [ ] `text` Declare every dish and its allergens. We scan them against the guest rules. Nothing is cooked until the customer approves.
+- [ ] `text` mine.includes(a)); return
+- [ ] `text` · no major allergens
+- [ ] `text` Clashes with a guest rule. Remove it or serve it only on a separate line to other guests.
+- [ ] `text` Add
+- [ ] `text` Tick any allergens it contains. Leave empty only if it has none.
+- [ ] `text` : all.length ?
+- [ ] `text` Send menu for approval
+- [ ] `text` x.text))]; return (
+- [ ] `text` When
+- [ ] `text` Guests
+- [ ] `text` Service
+- [ ] `text` Package
+- [ ] `text` Serving staff
+- [ ] `text` Venue
+- [ ] `text` Your payout
+- [ ] `text` Guest rules
+- [ ] `text` Likes:
+- [ ] `text` Dislikes:
+- [ ] `text` Notes:
+- [ ] `text` Sign the safety rules
+- [ ] `text` Accept and sign
+- [ ] `text` Propose new price
+- [ ] `text` Decline
+- [ ] `text` Menu awaiting approval
+- [ ] `text` Approved menu
+- [ ] `text` Start service
+- [ ] `text` Demo: it is the event day
+- [ ] `text` Service checklist
+- [ ] `text` Mark service finished
+- [ ] `text` Price
+- [ ] `text` Decline this enquiry
+- [ ] `text` The customer is refunded in full.
+- [ ] `text` Decline enquiry
+- [ ] `text` Propose a new price
+- [ ] `text` Send new price
+- [ ] `text` ; return (
+- [ ] `text` Fingerprint
+- [ ] `text` Both services use the same contract as every other chef and caterer: the customer's allergy rules become clauses you sign, with escrow, a menu or ingredient approval, and a tamper-evident log.
+- [ ] `text` Notice needed
+- [ ] `text` 2 days
+- [ ] `text` Respond within
+- [ ] `text` Deposit on confirmation
+- [ ] `text` Also send a chef to the customer's home
+- [ ] `text` On-site jobs: a member of your team cooks in the customer's kitchen. Travel is paid.
+- [ ] `text` Per portion (online)
+- [ ] `text` Per hour (on-site)
+- [ ] `text` Turning a service off hides you from customers right away. Jobs already signed are not affected.
+- [ ] `text` every MUST FOLLOW rule
+- [ ] `text` before accepting. That signature goes on the tamper-evident log.', 'The 30% deposit is released on acceptance. The rest arrives after the customer confirms service.', 'The final menu is scanned for undeclared allergens before it can be sent.', 'Service cannot start until the customer approves the menu, and finishing needs the service checklist.'], services: ['Restaurants opt in to
+- [ ] `text` chef jobs
+- [ ] `title` Catering
+- [ ] `sub` Events booked with Royal Taste Catering
+- [ ] `title` Customer asked for changes
+- [ ] `label` Add a dish
+- [ ] `placeholder` Peppered snail
+- [ ] `aria-label` Dish name
+- [ ] `title` Enquiry
+- [ ] `title` No enquiries
+- [ ] `text` Catering requests appear here.
+- [ ] `aria-label` Chat with customer
+- [ ] `hint` Photograph the venue, the food on arrival and the finished service. Each photo is fingerprinted into the contract ledger.
+- [ ] `title` Contract and ledger
+- [ ] `aria-label` New total in naira
+- [ ] `title` Contract
+- [ ] `title` No contract
+- [ ] `title` Services
+- [ ] `sub` Choose the work you take besides delivery orders
+- [ ] `sub` Weddings, birthdays and office lunches from 15 to 400 guests, cooked by your kitchen.
+- [ ] `label` Accept catering enquiries
+- [ ] `title` Chef jobs
+- [ ] `sub` Customers book your restaurant kitchen like a private chef. You cook from an approved ingredient list and a courier delivers.
+- [ ] `label` Accept chef jobs
+- [ ] `label` Also accept on-site jobs
+- [ ] `prop:label` Enquiries
+- [ ] `prop:label` Upcoming
+- [ ] `prop:label` Done
+- [ ] `prop:label` Terms
+- [ ] `prop:label` Ledger
+- [ ] `message` Menu sent for approval
+- [ ] `message` Enter a total of at least ₦50,000.
+- [ ] `message` New price sent
+- [ ] `message` Service started
+- [ ] `message` Jumped to event day
+- [ ] `message` Marked as served
+- [ ] `message` Enquiry declined
+
+## `src/apps/restaurant.jsx` (182)
+
+- [ ] `text` Accept
+- [ ] `text` Decline
+- [ ] `text` Mark ready
+- [ ] `text` Update prep time
+- [ ] `text` Item out of stock
+- [ ] `text` Collection code for the courier:
+- [ ] `text` How long will it take to prepare?
+- [ ] `text` Accept order
+- [ ] `text` Update
+- [ ] `text` Which item ran out?
+- [ ] `text` It is removed from this order, refunded to the customer, and hidden from your menu until you switch it back on.
+- [ ] `text` The customer is refunded.
+- [ ] `text` Decline order
+- [ ] `text` sets[k].includes(o.status)).length; const t = todayRest(s); return (
+- [ ] `text` Resume
+- [ ] `text` Pause
+- [ ] `text` Pause new orders
+- [ ] `text` For how long? You can resume any time.
+- [ ] `text` Earn more with catering and chef jobs
+- [ ] `text` Opt in to take events and private cooking jobs.
+- [ ] `text` Catering enquiries
+- [ ] `text` b.status === 'requested') &&
+- [ ] `text` New
+- [ ] `text` Chef jobs
+- [ ] `text` Take chef jobs too
+- [ ] `text` Let customers book your kitchen like a private chef.
+- [ ] `text` x.id === nav.params.order); const [chat, setChat] = useState(false); if (!o) return
+- [ ] `text` Customer allergy:
+- [ ] `text` . Use clean utensils and seal the bag.
+- [ ] `text` Items
+- [ ] `text` Subtotal
+- [ ] `text` Promo
+- [ ] `text` You receive
+- [ ] `text` Deliver to
+- [ ] `text` Payment
+- [ ] `text` Courier
+- [ ] `text` Placed
+- [ ] `text` Rating
+- [ ] `text` Needs nutrition
+- [ ] `text` Add info
+- [ ] `text` Add the five numbers and any allergens. Health-focused customers can then find this dish.
+- [ ] `text` Only enter numbers you know are true.
+- [ ] `text` Take them from your recipe, a lab test or the packaging. Do not guess or copy another dish. Customers choose food by these numbers and by the allergens you tick, and a wrong figure can harm them. Enter 0 where something is truly zero.
+- [ ] `text` I confirm these numbers and allergens are accurate for this dish as I make it.
+- [ ] `text` Save
+- [ ] `text` = 500)) er.price = 'Price must be at least ₦500.'; if (String(e.desc).trim().length
+- [ ] `text` Continue
+- [ ] `text` Remove photo
+- [ ] `text` Available now
+- [ ] `text` Hide it without deleting.
+- [ ] `text` Save dish
+- [ ] `text` Delete dish
+- [ ] `text` Complete nutrition lets health-focused customers find this dish. Allergens are shown on every screen.
+- [ ] `text` Only enter numbers you know are true (recipe, lab test or packaging). Do not guess. A wrong figure can harm customers who rely on it. Use 0 where something is truly zero, or leave all five empty.
+- [ ] `text` x.id === nav.params.dish); return (
+- [ ] `text` Back to menu
+- [ ] `text` Add another dish
+- [ ] `text` Visible in health searches
+- [ ] `text` Add nutrition to appear in health searches
+- [ ] `text` a + b, 0) / rated.length : 4.6, rd = ratingDist(rated), rmax = Math.max(...rd.d, 1); return (
+- [ ] `text` Sales, last 7 days
+- [ ] `text` Delivered orders recorded in this app
+- [ ] `text` Top dishes
+- [ ] `text` Sell something to see your best sellers.
+- [ ] `text` Busy hours
+- [ ] `text` Deliver some orders to see when you are busiest.
+- [ ] `text` Busiest at
+- [ ] `text` Cost check, last 30 days
+- [ ] `text` Live server and phone push
+- [ ] `text` Sign in with the account FoodVerse created for this restaurant, to take real orders and get phone push.
+- [ ] `text` Save changes
+- [ ] `text` Closed all day
+- [ ] `text` Sign in at work only
+- [ ] `text` Staff who work on site can only clock in when they are at the restaurant.
+- [ ] `text` Switch on for people who work from home, so they can clock in from anywhere.
+- [ ] `text` Works remotely
+- [ ] `text` Phones report location from their own GPS. A modified phone can fake it, so treat this as a check, not proof. Only the distance at sign-in is saved, never a trail.
+- [ ] `text` Invite a team member
+- [ ] `text` Send invite
+- [ ] `text` Clear week
+- [ ] `text` Tap a day to change it: Off, Morning 07:00–15:00, Evening 15:00–23:00, Full day 10:00–22:00. The plan is for your own use and does not change anyone's access.
+- [ ] `text` Check these
+- [ ] `text` 0 && !ck.flags.length &&
+- [ ] `text` No gaps or long weeks found.
+- [ ] `text` These are scheduling checks only. Confirm hours and rest days against your staff agreements and Nigerian labour rules.
+- [ ] `text` t + r[1], 0) / rows.length; return (
+- [ ] `text` Your reply:
+- [ ] `text` Reply
+- [ ] `title` Orders
+- [ ] `label` Open for orders
+- [ ] `title` Order
+- [ ] `title` Order not found
+- [ ] `aria-label` Message customer
+- [ ] `title` Menu
+- [ ] `aria-label` Add a dish
+- [ ] `placeholder` Search your menu
+- [ ] `aria-label` Search menu
+- [ ] `title` No dishes
+- [ ] `text` Try another search or add a dish.
+- [ ] `label` Add nutrition info
+- [ ] `label` Contains allergens
+- [ ] `hint` Seasoning cubes, oils and sauces count.
+- [ ] `title` Dish
+- [ ] `title` Nothing to edit
+- [ ] `sub` Step 1 of 2 · Basics
+- [ ] `label` Dish name
+- [ ] `placeholder` Jollof Rice & Grilled Chicken
+- [ ] `label` Category
+- [ ] `label` Price (₦)
+- [ ] `aria-label` Price
+- [ ] `label` Description
+- [ ] `placeholder` What makes it special?
+- [ ] `label` Picture
+- [ ] `hint` Use your own photo, or pick an illustration. Photos are shrunk to fit this demo's storage.
+- [ ] `sub` Step 2 of 2 · Nutrition and allergens
+- [ ] `hint` Be thorough. Seasoning cubes, oils and sauces count.
+- [ ] `label` Tags
+- [ ] `text` It disappears from your menu and customer searches. Past orders are not affected.
+- [ ] `title` Analytics
+- [ ] `sub` Today and this week
+- [ ] `aria-label` Sales for the last 7 days
+- [ ] `aria-label` Orders by hour of the day
+- [ ] `title` Settings
+- [ ] `title` Restaurant profile
+- [ ] `title` Opening hours
+- [ ] `title` Documents
+- [ ] `sub` Certificates, inspection and renewals
+- [ ] `title` Attention centre
+- [ ] `sub` Deadlines, complaints, sanctions, sound alerts
+- [ ] `title` Discounts
+- [ ] `title` Services
+- [ ] `title` Shift plan
+- [ ] `sub` Who works which day
+- [ ] `title` Leave and attendance
+- [ ] `title` Team
+- [ ] `title` Reviews
+- [ ] `title` Payouts
+- [ ] `title` Notifications
+- [ ] `title` Help and support
+- [ ] `title` Sign out
+- [ ] `title` Sign out?
+- [ ] `text` Open orders keep running. Sign back in any time.
+- [ ] `label` Name
+- [ ] `label` Cuisine
+- [ ] `label` Address
+- [ ] `label` Phone
+- [ ] `label` About
+- [ ] `sub` Customers only see you as open inside these hours
+- [ ] `label` Allowed distance
+- [ ] `aria-label` Add a member
+- [ ] `title` No team yet
+- [ ] `text` Invite a manager or kitchen staff.
+- [ ] `action` Invite someone
+- [ ] `label` Add team member
+- [ ] `label` Role
+- [ ] `label` Email or phone
+- [ ] `aria-label` Contact
+- [ ] `label` Sign-in password (optional)
+- [ ] `aria-label` Sign-in password
+- [ ] `placeholder` 8 or more characters
+- [ ] `text` They lose access straight away.
+- [ ] `text` Add your team first, then plan their week.
+- [ ] `placeholder` Reply to this review
+- [ ] `title` Owner only
+- [ ] `title` Not available for your role
+- [ ] `text` Ask the restaurant owner if you need this.
+- [ ] `prop:label` Preparing
+- [ ] `prop:label` Ready
+- [ ] `prop:label` Done
+- [ ] `prop:name` Not assigned
+- [ ] `message` Marked ready
+- [ ] `message` Order declined
+- [ ] `message` Taking new orders again
+- [ ] `message` Fill in all five nutrition values, or leave them all empty.
+- [ ] `message` Dish deleted
+- [ ] `message` Profile saved
+- [ ] `message` Closing time must be after opening time
+- [ ] `message` This browser cannot share a location.
+- [ ] `message` Location is only accurate to about
+- [ ] `message` Enter a name.
+- [ ] `message` Enter a valid email or phone number.
+- [ ] `message` Reply sent
+
+# C. Courier app (phone)
+
+
+## `src/apps/courier.jsx` (116)
+
+- [ ] `text` Allergy order
+- [ ] `text` you earn
+- [ ] `text` Accept
+- [ ] `text` Decline
+- [ ] `text` Your location
+- [ ] `text` Show me to the customer
+- [ ] `text` During a delivery, the customer follows your bike on the map. Switch off if you prefer.
+- [ ] `text` Who else can see you
+- [ ] `text` FoodVerse operations can see your position
+- [ ] `text` only while you are online
+- [ ] `text` Recent looks by FoodVerse operations
+- [ ] `text` No one has looked at your position yet.
+- [ ] `text` Stop
+- [ ] `text` Delivery in progress
+- [ ] `text` My shifts
+- [ ] `text` Waiting for the next request. Orders appear when a kitchen is almost ready.
+- [ ] `text` Finish your current delivery before taking another.
+- [ ] `text` You are offline. Go online to accept jobs.
+- [ ] `text` Accept job
+- [ ] `text` Share live location for this delivery
+- [ ] `text` Sealed allergy-safe meal from a contracted chef. Do not open or swap the seal.
+- [ ] `text` Take a photo below first if you can. It is kept with the report.
+- [ ] `text` Send
+- [ ] `text` Cancel
+- [ ] `text` The kitchen has not marked this order ready yet. You can pick up once it is.
+- [ ] `text` Collection code
+- [ ] `text` The restaurant shows a 4-digit code on this order. Enter it to confirm you have the right bag.
+- [ ] `text` Confirm code
+- [ ] `text` Delivery photo (optional)
+- [ ] `text` A photo of the bag at the door helps if there is a dispute. Do not include faces.
+- [ ] `text` Remove photo
+- [ ] `text` Complete delivery
+- [ ] `text` Payment
+- [ ] `text` You earn
+- [ ] `text` Distance
+- [ ] `text` = 2 && o.dropNote &&
+- [ ] `text` Note
+- [ ] `text` Customer
+- [ ] `text` Navigate
+- [ ] `text` Call
+- [ ] `text` Chat
+- [ ] `text` Report issue
+- [ ] `text` Connecting through a private FoodVerse line, so neither of you sees the other's number.
+- [ ] `text` Demo build: no real call is placed. A launch needs a telephony provider with number masking.
+- [ ] `text` End call
+- [ ] `text` Pick your maps app. On a phone this opens the app you choose, with the route ready. On a computer it opens in a new tab.
+- [ ] `text` Copy address
+- [ ] `text` Report an issue
+- [ ] `text` x.id === nav.params.order); return (
+- [ ] `text` Next delivery
+- [ ] `text` Delivered
+- [ ] `text` New balance
+- [ ] `text` View earnings
+- [ ] `text` b.v), 1); return (
+- [ ] `text` This week
+- [ ] `text` Bars show deliveries recorded in this app. The weekly total above also includes earnings carried over.
+- [ ] `text` Earnings by time of day
+- [ ] `text` Finish a delivery to see which part of the day pays best.
+- [ ] `text` Available
+- [ ] `text` Withdraw
+- [ ] `text` Live server
+- [ ] `text` Save
+- [ ] `text` Vehicle papers and insurance are managed in Documents.
+- [ ] `text` 4-digit code
+- [ ] `label` Online
+- [ ] `title` You are offline
+- [ ] `text` Switch online to start receiving delivery requests.
+- [ ] `action` Go online
+- [ ] `action` See all
+- [ ] `title` Nearby jobs
+- [ ] `sub` Closest first
+- [ ] `title` No jobs right now
+- [ ] `text` New requests appear here as kitchens finish cooking.
+- [ ] `title` Delivery
+- [ ] `title` No active delivery
+- [ ] `text` Accept a request to start.
+- [ ] `action` See requests
+- [ ] `label` Back to requests
+- [ ] `label` Share live location
+- [ ] `aria-label` Why it failed
+- [ ] `aria-label` Details
+- [ ] `label` Customer's delivery code
+- [ ] `aria-label` Delivery code
+- [ ] `label` Call customer
+- [ ] `title` Earnings
+- [ ] `title` Recent
+- [ ] `action` History
+- [ ] `title` Delivery history
+- [ ] `title` No deliveries yet
+- [ ] `title` Profile
+- [ ] `title` Vehicle
+- [ ] `title` Attention centre
+- [ ] `sub` Deadlines, sanctions, sound alerts
+- [ ] `title` Documents
+- [ ] `title` Payouts
+- [ ] `title` Notifications
+- [ ] `title` Help and support
+- [ ] `title` Sign out
+- [ ] `title` Sign out?
+- [ ] `text` You will go offline.
+- [ ] `label` Vehicle type
+- [ ] `label` Plate number
+- [ ] `prop:label` Deliveries
+- [ ] `message` An offer expired
+- [ ] `message` This browser cannot share a location.
+- [ ] `message` Job accepted
+- [ ] `message` You are online
+- [ ] `message` Declined
+- [ ] `message` Enter the 4-digit code.
+- [ ] `message` Photo saved
+- [ ] `message` Could not read that photo.
+- [ ] `message` Call ended
+- [ ] `message` Address copied
+- [ ] `message` Reported. Support will contact you.
+- [ ] `message` Enter a valid plate number, like LSD-482-KJ.
+- [ ] `message` Vehicle saved
+
+# D. Chef app (phone)
+
+
+## `src/apps/chef.jsx` (136)
+
+- [ ] `text` No active jobs.
+- [ ] `text` Propose a fee
+- [ ] `text` Decline
+- [ ] `text` Respond within
+- [ ] `text` . If you do not, the customer is refunded.
+- [ ] `text` Open job
+- [ ] `text` When
+- [ ] `text` Area
+- [ ] `text` Menu
+- [ ] `text` Note
+- [ ] `text` You earn
+- [ ] `text` Groceries advance
+- [ ] `text` Preferences
+- [ ] `text` Privacy
+- [ ] `text` Decline this request
+- [ ] `text` The customer is refunded in full.
+- [ ] `text` Decline request
+- [ ] `text` Propose a different fee
+- [ ] `text` Send proposal
+- [ ] `text` !C.ACTIVE.includes(b.status)); const list = tab === 'active' ? act : past; return (
+- [ ] `text` !(b && b.ingredients.list.length)); const [chat, setChat] = useState(false); if (!b) return
+- [ ] `text` Open request
+- [ ] `text` Ingredient list
+- [ ] `text` List everything, including oils, stock cubes and spice mixes. Tick any allergen each one contains. We also scan names for hidden allergens.
+- [ ] `text` Start from a basic list
+- [ ] `text` New ingredient
+- [ ] `text` 3. Is it packaged (has a label)?
+- [ ] `text` You will photograph this label at cooking time.
+- [ ] `text` Add to list
+- [ ] `text` Cancel
+- [ ] `text` Add another ingredient
+- [ ] `text` Send for customer approval
+- [ ] `text` On arrival
+- [ ] `text` Show your FoodVerse ID and say this code before the customer opens the door.
+- [ ] `text` Start cooking
+- [ ] `text` Safety checklist
+- [ ] `text` Must
+- [ ] `text` Label photos
+- [ ] `text` Add photo
+- [ ] `text` Seal and hand to courier
+- [ ] `text` Finish service
+- [ ] `text` Every tick is written to the contract log with a timestamp.
+- [ ] `text` Handed to a courier. The customer confirms on arrival and payment is released.
+- [ ] `text` Customer review
+- [ ] `text` ; return (
+- [ ] `text` Fingerprint
+- [ ] `text` t + b.escrow.chefPaid, 0); return (
+- [ ] `text` Available balance
+- [ ] `text` Withdraw
+- [ ] `text` Completed jobs show here.
+- [ ] `text` Fee 8% is added on top for the customer, so you keep your full chef fee. Groceries are advanced when ingredients are approved.
+- [ ] `text` Edit profile
+- [ ] `text` Save
+- [ ] `text` Kitchen declaration
+- [ ] `text` Mark only allergens that never enter your kitchen. Customers rely on this, and FoodVerse inspects it.
+- [ ] `text` Done
+- [ ] `text` addDays(i)); return (
+- [ ] `text` Weekly days
+- [ ] `text` Next 4 weeks
+- [ ] `text` Tap a day to block it. Days with a booking cannot be blocked.
+- [ ] `text` Booked
+- [ ] `text` Blocked
+- [ ] `text` t + r.s, 0) / rows.length : 0; return (
+- [ ] `text` tick every MUST FOLLOW clause
+- [ ] `text` before the Accept button works. Each tick is signed into the contract log.', 'Counter-offers keep the safety rules intact and only change the fee.', 'Privacy rules are shown so the chef knows what is expected.'], cjobs: ['Active and past jobs.'], cjob: ['The workflow follows the contract: ingredients, customer approval, cooking checklist, label photos, then seal and hand off.', 'Ingredient names are scanned for hidden allergens. A conflict
+- [ ] `text` blocks submission
+- [ ] `sub` Your chef desk
+- [ ] `label` Accepting bookings
+- [ ] `title` Requests
+- [ ] `title` No new requests
+- [ ] `text` New bookings appear here with the customer's rules.
+- [ ] `title` Upcoming and active
+- [ ] `action` All jobs
+- [ ] `title` Request
+- [ ] `title` No request
+- [ ] `title` Read the full contract
+- [ ] `label` Your fee (₦)
+- [ ] `aria-label` Proposed fee
+- [ ] `text` Accepted bookings appear here.
+- [ ] `title` Job
+- [ ] `title` No job
+- [ ] `aria-label` Chat with customer
+- [ ] `title` Customer asked for changes
+- [ ] `label` 1. What is it?
+- [ ] `placeholder` Seasoning cube (brand)
+- [ ] `aria-label` Ingredient name
+- [ ] `label` 2. Does it contain any allergen?
+- [ ] `hint` Tick every one it contains, or none. Add your own if it is not listed.
+- [ ] `label` Packaged
+- [ ] `placeholder` Brand and what the label says
+- [ ] `aria-label` Brand and label
+- [ ] `hint` Photograph ingredients, the sealed meal and the handover. Each photo is fingerprinted into the contract log.
+- [ ] `title` Contract and log
+- [ ] `title` Contract
+- [ ] `title` No contract
+- [ ] `title` Earnings
+- [ ] `title` Paid jobs
+- [ ] `title` Profile
+- [ ] `title` Edit profile and rates
+- [ ] `title` Discounts
+- [ ] `title` Kitchen allergen declaration
+- [ ] `title` Availability
+- [ ] `title` Reviews
+- [ ] `title` Payouts
+- [ ] `title` Attention centre
+- [ ] `sub` Deadlines, disputes, sanctions, sound alerts
+- [ ] `title` Documents
+- [ ] `sub` ID, certificates, inspection
+- [ ] `title` Notifications
+- [ ] `title` Help and support
+- [ ] `title` Sign out
+- [ ] `label` Tagline
+- [ ] `label` About you
+- [ ] `label` Per portion (₦)
+- [ ] `aria-label` Portion rate
+- [ ] `label` Per hour (₦)
+- [ ] `aria-label` Hourly rate
+- [ ] `title` Sign out?
+- [ ] `text` You can sign back in any time.
+- [ ] `sub` Your weekly pattern and days off
+- [ ] `prop:name` Chicken thighs
+- [ ] `prop:name` Long-grain rice
+- [ ] `prop:name` Tomatoes and peppers
+- [ ] `prop:name` Onions and garlic
+- [ ] `prop:label` Terms
+- [ ] `prop:label` Log
+- [ ] `prop:label` Jobs
+- [ ] `message` Contract signed
+- [ ] `message` Proposal sent. The customer will accept or decline.
+- [ ] `message` Declined. Customer refunded.
+- [ ] `message` Type the ingredient name first
+- [ ] `message` Sent for approval
+- [ ] `message` Photo added to the contract
+- [ ] `message` Fill in your tagline and bio
+- [ ] `message` Enter valid rates
+- [ ] `message` Profile updated
+
+# E. Partner application (phone)
+
+
+## `src/apps/partner.jsx` (37)
+
+- [ ] `text` d.status !== 'verified').length; return (
+- [ ] `text` Waiting for approval.
+- [ ] `text` Account suspended.
+- [ ] `text` Application declined.
+- [ ] `text` Your referral code
+- [ ] `text` Copy code
+- [ ] `text` Share code
+- [ ] `text` Due to you
+- [ ] `text` Purchase orders
+- [ ] `text` Payout requested.
+- [ ] `text` Request payout
+- [ ] `text` No payouts yet.
+- [ ] `text` Confirm
+- [ ] `text` Decline
+- [ ] `text` Mark delivered
+- [ ] `text` Cancel
+- [ ] `text` ; return (
+- [ ] `text` done(null)); else if (f.size
+- [ ] `text` Sign out
+- [ ] `title` Partner
+- [ ] `title` Your outlets
+- [ ] `title` Earnings
+- [ ] `label` Amount to request (naira)
+- [ ] `title` Payouts
+- [ ] `title` No orders yet
+- [ ] `text` Orders from restaurants and chefs appear here.
+- [ ] `label` Reason
+- [ ] `title` Account
+- [ ] `title` Documents
+- [ ] `prop:title` FoodVerse
+- [ ] `prop:label` Home
+- [ ] `message` Code copied
+- [ ] `message` Message copied. Paste it anywhere.
+- [ ] `message` Request sent to FoodVerse
+- [ ] `message` Updated
+- [ ] `message` That file is larger than 5 MB.
+- [ ] `message` Uploaded for review
+
+# K. Admin console and internal registers
+
+
+## `src/apps/admin/accountability.jsx` (108)
+
+- [ ] `text` (cat === 'all' || e.cat === cat) && (!q || (e.action + ' ' + e.target + ' ' + e.detail + ' ' + e.who).toLowerCase().includes(q.toLowerCase()))); const reviews = (s.admin.reviews || []); return (
+- [ ] `text` Check the record is intact
+- [ ] `text` The record is intact.
+- [ ] `text` A problem was found.
+- [ ] `text` The browser keeps the latest 300 entries. For a full permanent record the server log is needed (Live server page).
+- [ ] `text` e.detail ||
+- [ ] `text` no reason recorded
+- [ ] `text` e.reversedBy ?
+- [ ] `text` Reversed
+- [ ] `text` : e.reversible ?
+- [ ] `text` Still in effect
+- [ ] `text` not reversible
+- [ ] `text` a.decidedBy ?
+- [ ] `text` No admin holds a conflicting pair of powers.
+- [ ] `text` 2 ? 'This is more than a few trusted accounts. Consider reducing it.' : sup.length
+- [ ] `text` The Super Admin holds every power by design, so is not listed above. Money approvals still need a different person from the one who asked, and emergency access can never move money.
+- [ ] `text` r.status === 'open' ?
+- [ ] `text` Not reviewed
+- [ ] `text` Reviewed
+- [ ] `text` k !== '*'); return (
+- [ ] `text` After 5 wrong passwords in 15 minutes the account is locked for 15 minutes. The app does not yet offer a two-step sign-in, so that line says not available. The server address of each sign-in is not recorded: the browser cannot know it.
+- [ ] `text` Sign off this review
+- [ ] `text` r.revoked ?
+- [ ] `text` Access ended
+- [ ] `text` Fine
+- [ ] `text` End access
+- [ ] `text` Restore
+- [ ] `text` Time limit
+- [ ] `text` Ending access stops that account signing in and acting from the next action. Staff who are marked offboarded in HR are blocked automatically. A person already signed in on another device is only cut off once the live server is connected.
+- [ ] `text` Power
+- [ ] `text` Starting points. The Super Admin can change anyone’s role on the Admin team page. Approval limits for money are set when the refund and payout controls are added.
+- [ ] `text` x.name).join(', ') ||
+- [ ] `text` nobody yet
+- [ ] `text` Other roles (executive, food safety, trust and safety, product, compliance, HR, auditor) are held by the Super Admin or an outside adviser until the company grows.
+- [ ] `text` x.dept === d && x.status !== 'done')); return (
+- [ ] `text` Reopen
+- [ ] `text` Close case
+- [ ] `text` ok && !closed && x.status !== 'done' ?
+- [ ] `text` Take it
+- [ ] `text` Finish
+- [ ] `text` Bring in:
+- [ ] `text` Add
+- [ ] `text` Priority:
+- [ ] `text` Customer satisfaction after closing:
+- [ ] `text` Closed
+- [ ] `text` (f === 'all' || (f === 'open') === (c.status === 'open')) && (!q || (c.id + c.summary + c.subject).toLowerCase().includes(q.toLowerCase()))); return (
+- [ ] `text` One case, many teams. Support records the complaint once; dispatch, operations, finance, trust and food safety each work their own step, so nobody asks the customer again.
+- [ ] `text` Open a case
+- [ ] `label` Actions this week
+- [ ] `label` Later reversed
+- [ ] `label` Waiting for a second admin
+- [ ] `label` Duty conflicts
+- [ ] `placeholder` Search people, actions, reasons
+- [ ] `empty` Nothing recorded yet.
+- [ ] `title` Approvals
+- [ ] `sub` Who asked, who decided, and what they said.
+- [ ] `empty` No approvals yet.
+- [ ] `title` Powers that should not sit together
+- [ ] `sub` Checked against each admin’s role.
+- [ ] `title` Emergency access
+- [ ] `sub` Each use must be reviewed afterwards by someone else.
+- [ ] `empty` Emergency access has not been used.
+- [ ] `label` Admin accounts
+- [ ] `label` Need a look
+- [ ] `label` Time-limited
+- [ ] `label` Last review
+- [ ] `title` Sign-ins and sign-outs
+- [ ] `sub` Admin and restaurant accounts, newest first (last 200).
+- [ ] `empty` No sign-ins recorded yet.
+- [ ] `title` Admin access
+- [ ] `sub` Review regularly. Ending access is immediate and logged.
+- [ ] `title` Roles and powers
+- [ ] `sub` Fifteen logical roles. They are permission bundles, not fifteen employees.
+- [ ] `title` Seven launch seats
+- [ ] `sub` Who signs in on day one, and which roles each seat carries.
+- [ ] `text` They lose access immediately.
+- [ ] `text` Access ends at the end of this day. Leave empty to remove the limit. Use this for external auditors.
+- [ ] `label` Save
+- [ ] `text` Record that you checked who has access and that it is still right.
+- [ ] `label` Sign off
+- [ ] `title` Who is doing what
+- [ ] `sub` Each department works its own step on this one case.
+- [ ] `empty` No departments involved yet.
+- [ ] `title` Notes
+- [ ] `placeholder` Add a note
+- [ ] `empty` No notes.
+- [ ] `title` Finish this step
+- [ ] `label` Done
+- [ ] `title` Close the case
+- [ ] `text` Every department step must be finished first.
+- [ ] `label` Close
+- [ ] `label` Open cases
+- [ ] `label` Steps still to do
+- [ ] `placeholder` Search cases
+- [ ] `empty` No cases.
+- [ ] `label` Open
+- [ ] `prop:label` Reason
+- [ ] `prop:hint` At least 8 characters. Kept in the audit log.
+- [ ] `prop:label` Ends on
+- [ ] `prop:label` What you checked
+- [ ] `prop:label` Outcome
+- [ ] `prop:label` How it was resolved
+- [ ] `prop:label` Why
+- [ ] `prop:label` Kind
+- [ ] `prop:label` Complaint category
+- [ ] `prop:label` Priority
+- [ ] `prop:label` About (order number, person or restaurant)
+- [ ] `prop:label` What happened
+
+## `src/apps/admin/assistant.jsx` (12)
+
+- [ ] `text` now - t.ts
+- [ ] `text` Read only
+- [ ] `text` What does "rule-based helper" mean?
+- [ ] `text` It is not an AI model and it does not guess. It looks for key words in your question (for example "dispute", "escrow", "suspended" or an ID), runs a fixed, pre-written search over the console's own live data, and shows what it finds with links. Because the rules are fixed, the same question always gets the same kind of answer, it cannot make things up, and it can never change anything. The trade-off: it only understands the questions in the suggestions and close wording of them. If it says it did not understand, rephrase with a key word or paste an ID.
+- [ ] `text` Ask about disputes, approvals, money, suspensions, chargebacks or type any name or ID.
+- [ ] `text` Ask
+- [ ] `title` Ask the console
+- [ ] `sub` A rule-based helper that reads live data. It is not an AI model, and it never changes anything: it only finds and links.
+- [ ] `placeholder` Ask a question or type an ID
+- [ ] `aria-label` Ask the assistant
+- [ ] `prop:text` I answer from this console's live data. Try the questions below, or type an order, contract, transaction ID or a name to find it.
+- [ ] `prop:text` I did not understand that. I am a rule-based helper, not an AI model. Try one of the questions below.
+
+## `src/apps/admin/books.jsx` (159)
+
+- [ ] `text` Opening the books…
+- [ ] `text` Math.max(0, Math.round((Date.now() - (o.t0 || Date.now())) / 60000)); return (
+- [ ] `text` All restaurants
+- [ ] `text` o.status === k); return (
+- [ ] `text` Nothing here.
+- [ ] `text` 20 && k !== 'ready'; return
+- [ ] `text` Late
+- [ ] `text` This board shows the orders; open one to act on it. Orders held on the live server can be accepted, declined or marked ready for the restaurant from that window.
+- [ ] `text` g.q + onOrder(k)
+- [ ] `text` d.rest === 'royal' || hasRecipe(b, d.id)); return (
+- [ ] `text` Order low stock
+- [ ] `text` No recent use
+- [ ] `text` Low
+- [ ] `text` Adjust
+- [ ] `text` Set cost
+- [ ] `text` hasRecipe(b, d.id) ?
+- [ ] `text` New reorder
+- [ ] `text` Received
+- [ ] `text` Receive goods
+- [ ] `text` : o.status === 'requested' ?
+- [ ] `text` Confirm in Partners
+- [ ] `text` Starter ingredients, costs and recipes are examples to show how this works. Set your own costs and recipes before relying on any margin. Only delivered orders use stock, and only for dishes that have a recipe.
+- [ ] `text` No active supplier yet. Add and approve one under Partners.
+- [ ] `text` Everything low is already on order.
+- [ ] `text` Add to stock
+- [ ] `text` Save
+- [ ] `text` Save recipe
+- [ ] `text` = M.from && o.t0
+- [ ] `text` ; return (
+- [ ] `text` Read this carefully.
+- [ ] `text` Add expense
+- [ ] `text` Remove
+- [ ] `text` Confirm the current Nigerian federal, state and local rules with a qualified adviser. This page records and calculates; it does not file or pay anything.
+- [ ] `text` Enter a rate and an effective date to see tax collected.
+- [ ] `text` tax collected on net sales is
+- [ ] `text` Rate not verified: provisional
+- [ ] `text` Filed
+- [ ] `text` : d == null ?
+- [ ] `text` No date
+- [ ] `text` d.v), 1); return (
+- [ ] `text` b.v - a.v)[0]; return (
+- [ ] `text` No delivered orders in this month.
+- [ ] `text` No delivered orders this month.
+- [ ] `text` = M.from && t
+- [ ] `text` x.float + x.cashIn - x.cashOut; return (
+- [ ] `text` Add count
+- [ ] `text` FoodVerse orders are paid online, so there is no cash figure to compare with. "Should be" is only what you type: opening float plus cash in minus cash out. Money in assumes net sales are received on delivery and ignores payment-provider fees and payout timing.
+- [ ] `text` !x.c.ok); return (
+- [ ] `text` Account
+- [ ] `text` Debit
+- [ ] `text` Credit
+- [ ] `text` Total
+- [ ] `text` Debits equal credits
+- [ ] `text` The trial balance is built from the same figures as the profit and loss, so it balances by construction and proves the arithmetic, not that the books are right. The order check does prove each charge equals items plus delivery plus tip minus discounts; a difference points at an order to look at.
+- [ ] `text` · from the app
+- [ ] `text` Assets
+- [ ] `text` Total assets
+- [ ] `text` Liabilities
+- [ ] `text` Total liabilities
+- [ ] `text` Owner's equity (assets minus liabilities)
+- [ ] `text` Asset (you own or are owed)
+- [ ] `text` Liability (you owe)
+- [ ] `text` Add line
+- [ ] `text` This is a management view, not audited accounts. Only stock, escrow and restaurant balances come from the app. Anything you do not enter, such as cash at bank, equipment, loans, tax owed or unpaid supplier bills, is missing, so equity is only as complete as your lines. Ask an accountant before using it for lending, tax or investors.
+- [ ] `text` Rate checked against the current rules
+- [ ] `text` Save tax settings
+- [ ] `text` Super admin only
+- [ ] `text` = from && o.t0
+- [ ] `text` = from && new Date(e.date + 'T12:00:00').getTime()
+- [ ] `text` (b2 ? signed(a / b2 - 1) : '—'); return (
+- [ ] `text` The year starts in the month set under Tax. Quarters are three months each. The app only holds the orders it has recorded, so "last year" stays empty until there is a year of history. Operating profit has the same limits as the monthly view.
+- [ ] `aria-label` Restaurant
+- [ ] `label` Stock value
+- [ ] `sub` At the costs you entered
+- [ ] `label` Low stock
+- [ ] `label` Orders counted
+- [ ] `sub` Stock comes off once, when delivered
+- [ ] `title` Ingredients
+- [ ] `sub` Count what is on the shelf, then adjust. Every change is signed.
+- [ ] `title` Recipe costs and margins
+- [ ] `sub` Margin = price minus the cost of the ingredients in one portion. Dishes without a recipe show —.
+- [ ] `title` Orders to suppliers
+- [ ] `sub` Reorder, confirm with the supplier, then receive the goods here. Stock goes up only when you receive.
+- [ ] `title` Stock movements
+- [ ] `sub` Newest first
+- [ ] `empty` No movements yet. Deliver an order or adjust stock.
+- [ ] `sub` Quantities already on order are counted. Nothing changes in stock until the goods arrive.
+- [ ] `label` Supplier
+- [ ] `sub` Enter what actually arrived. It is added to stock once.
+- [ ] `label` Save count
+- [ ] `aria-label` Counted amount
+- [ ] `aria-label` Cost
+- [ ] `label` Reorder when stock falls below
+- [ ] `aria-label` Reorder level
+- [ ] `sub` Amount used in one portion
+- [ ] `aria-label` Month
+- [ ] `label` Net sales
+- [ ] `label` Gross profit
+- [ ] `label` Operating profit
+- [ ] `sub` After labour and running costs you recorded
+- [ ] `label` Break-even sales
+- [ ] `title` Expenses
+- [ ] `empty` No expenses recorded for this month.
+- [ ] `title` Tax settings
+- [ ] `sub` No rate is filled in for you. Nothing is calculated until you enter one.
+- [ ] `title` Filings and licences
+- [ ] `sub` Enter dates from your official calendar. Status is never assumed.
+- [ ] `placeholder` Filing or payment reference
+- [ ] `aria-label` Expense restaurant
+- [ ] `label` Type
+- [ ] `aria-label` Expense type
+- [ ] `label` Date
+- [ ] `aria-label` Expense date
+- [ ] `label` Amount (₦)
+- [ ] `aria-label` Expense amount
+- [ ] `label` Note
+- [ ] `aria-label` Expense note
+- [ ] `label` Busiest hour
+- [ ] `label` Strongest weekday
+- [ ] `label` Last 7 days
+- [ ] `label` Before that
+- [ ] `label` Net sales by hour of the day
+- [ ] `title` Net sales by meal period
+- [ ] `sub` Breakfast 5–11, lunch 11–15, afternoon 15–18, dinner 18–23, late night 23–5
+- [ ] `title` Net sales by weekday
+- [ ] `label` Money in
+- [ ] `sub` Net sales of delivered orders
+- [ ] `label` Money out
+- [ ] `sub` Supplier orders paid and expenses
+- [ ] `label` Net cash movement
+- [ ] `title` Cash count
+- [ ] `sub` Count the till, write down what should be there, see the difference
+- [ ] `empty` No cash counts for this month.
+- [ ] `title` Add cash count
+- [ ] `aria-label` Count date
+- [ ] `label` Note (optional)
+- [ ] `aria-label` Count note
+- [ ] `sub` Derived from delivered orders, recipe costs, paid supplier orders and expenses
+- [ ] `title` Order arithmetic
+- [ ] `label` Owner's equity
+- [ ] `sub` Assets minus liabilities
+- [ ] `title` Balance sheet
+- [ ] `title` Add a line
+- [ ] `sub` Cash at bank, equipment, loans owed, supplier bills: the app cannot see these, so you enter them.
+- [ ] `aria-label` Line type
+- [ ] `label` Name
+- [ ] `aria-label` Line name
+- [ ] `placeholder` e.g. Cash at bank
+- [ ] `aria-label` Line amount
+- [ ] `label` Tax name
+- [ ] `label` Tax rate % (left empty until you enter it)
+- [ ] `aria-label` Tax rate
+- [ ] `label` Effective date
+- [ ] `label` Reporting timezone
+- [ ] `label` Financial year starts in month (1 to 12)
+- [ ] `aria-label` Financial year start month
+- [ ] `label` Financial year to date, net sales
+- [ ] `label` Same days last year
+- [ ] `label` Operating profit to date
+
+## `src/apps/admin/charts2.jsx` (24)
+
+- [ ] `text` H - v / max * H, W = 90; return (
+- [ ] `text` ucl || d.v
+- [ ] `text` x.b - y.b).slice(0, 10); if (!list.length) return
+- [ ] `text` No live bookings to show.
+- [ ] `text` L + (t - t0) / (t1 - t0) * (W - L - 10), H = list.length * 28 + 30; return (
+- [ ] `text` Now
+- [ ] `text` Each bar runs from when the request was made to the service date. Red bars are disputed. A long bar that is already past "Now" is overdue.
+- [ ] `text` c[m])); return (
+- [ ] `text` Darker means busier. Use it to plan courier cover and to choose when to run promotions.
+- [ ] `text` = warn ? 'var(--amber, #d9a400)' : 'var(--ok, #1f9d55)'; return (
+- [ ] `text` !x.snoozed), [s]); return (
+- [ ] `text` ], control: ['Control chart', 'Is this day normal, or unusual?',
+- [ ] `text` ], gantt: ['Gantt', 'Live bookings over time',
+- [ ] `text` ], heatmap: ['Heatmap', 'Busy days and hours',
+- [ ] `text` ], gauge: ['Gauges', 'Health rates against targets',
+- [ ] `aria-label` Waterfall: money in to money held
+- [ ] `aria-label` Control chart
+- [ ] `aria-label` Gantt chart of live bookings
+- [ ] `aria-label` Heatmap of orders by day and time
+- [ ] `label` Dispute rate
+- [ ] `label` Contract cancel rate
+- [ ] `label` Order cancel rate
+- [ ] `label` Problems past deadline
+- [ ] `title` Analytics lab
+
+## `src/apps/admin/comp.jsx` (31)
+
+- [ ] `text` Goodwill offers come from a fixed list with limits, so staff don’t invent amounts. Credit above an offer’s limit goes through Refunds, which needs approval. Amounts and hours here are starting values set by the Super admin. Credit is recorded and the customer is told; no real money moves.
+- [ ] `text` Give an offer
+- [ ] `text` Add offer
+- [ ] `text` Change limit
+- [ ] `text` Most credit one admin may give per day
+- [ ] `text` Change
+- [ ] `label` Offers given
+- [ ] `label` Cases past target
+- [ ] `label` You gave today
+- [ ] `empty` No offers yet.
+- [ ] `title` Catalogue
+- [ ] `title` Hours to close a case
+- [ ] `sub` Starting values. Super admin only. 0 turns a target off.
+- [ ] `title` Open cases past their target
+- [ ] `empty` None.
+- [ ] `label` Give offer
+- [ ] `title` Add an offer
+- [ ] `label` Add
+- [ ] `label` Save
+- [ ] `title` Daily limit per admin
+- [ ] `prop:label` Offer
+- [ ] `prop:label` Amount (credit only)
+- [ ] `prop:label` Case (e.g. CASE-0001)
+- [ ] `prop:label` Order reference
+- [ ] `prop:label` Why
+- [ ] `prop:label` Name
+- [ ] `prop:label` Type
+- [ ] `prop:label` Limit (credit only)
+- [ ] `prop:label` Limit
+- [ ] `prop:label` Amount
+- [ ] `prop:label` Hours
+
+## `src/apps/admin/data.js` (19)
+
+- [ ] `text` a.role === 'admin').length
+- [ ] `text` now); /* a snoozed item that becomes more urgent, or runs past its deadline, wakes by itself */ const worse = asleep && (rank[x.sev]
+- [ ] `prop:label` Customer payment
+- [ ] `prop:label` Refund to customer
+- [ ] `prop:label` Refund to customer (
+- [ ] `prop:label` Restaurant payout
+- [ ] `prop:label` Courier fee
+- [ ] `prop:label` Held until delivery
+- [ ] `prop:label` Escrow deposit
+- [ ] `prop:label` Platform fee
+- [ ] `prop:label` Delivery and logistics
+- [ ] `prop:label` Bank withdrawal
+- [ ] `prop:text` Escrow buckets do not add up to the contract total.
+- [ ] `prop:sub` Customer has not confirmed yet
+- [ ] `prop:sub` Courier will be paused on expiry
+- [ ] `prop:title` Emergency access is open
+- [ ] `prop:title` Only one admin exists
+- [ ] `prop:sub` Sensitive actions are blocked because nobody can approve them independently
+- [ ] `prop:sub` Closed contract whose money buckets differ from its total
+
+## `src/apps/admin/desk.jsx` (73)
+
+- [ ] `text` target * .75 && waited
+- [ ] `text` r.id === cur); return (
+- [ ] `text` How the Support desk works.
+- [ ] `text` Every request sent from a Help screen lands here. An agent
+- [ ] `text` it (or a lead assigns it), replies, and either waits for the person or marks it solved with a note. A customer replying reopens it. First-reply targets: safety within 1 hour, money within 4, everything else within 8. Late tickets float to the top. Every reply, claim and hand-over is in the audit log with the agent's name.
+- [ ] `text` All tags
+- [ ] `text` r.owner ?
+- [ ] `text` Unassigned
+- [ ] `text` x.late ?
+- [ ] `text` Reopen
+- [ ] `text` Solve without a reply
+- [ ] `text` Tags
+- [ ] `text` Owner
+- [ ] `text` Conversation
+- [ ] `text` No messages yet.
+- [ ] `text` How it was solved:
+- [ ] `text` Reply
+- [ ] `text` Use a template…
+- [ ] `text` Insert an article…
+- [ ] `text` This answers it: mark as solved
+- [ ] `text` They get a notification with a Reply button. If they reply, the ticket reopens.
+- [ ] `text` Internal notes
+- [ ] `text` Only the team sees these. The person never does.
+- [ ] `text` Their rating:
+- [ ] `text` r.replyMins != null && r.replyMins
+- [ ] `text` Knowledge base.
+- [ ] `text` Short answers agents can drop into a reply. Switch
+- [ ] `text` Show in Help
+- [ ] `text` on and the article also appears in the Help screen of every app, so people can find the answer before they write to us.
+- [ ] `text` New article
+- [ ] `text` Edit
+- [ ] `text` Show in the Help screens
+- [ ] `text` Save targets
+- [ ] `text` Changes are recorded in the audit log with your name.
+- [ ] `label` Needs an agent
+- [ ] `label` Past target
+- [ ] `label` Average first reply
+- [ ] `aria-label` Filter by tag
+- [ ] `placeholder` Search tickets
+- [ ] `title` Tickets
+- [ ] `sub` Late and safety tickets first
+- [ ] `empty` Nothing here. New requests from the Help screens appear in this list.
+- [ ] `title` Agents at a glance
+- [ ] `sub` So work is shared fairly. Counts start a conversation, not a verdict.
+- [ ] `aria-label` Use a template
+- [ ] `aria-label` Insert a knowledge article
+- [ ] `placeholder` Write to the person. Check names, numbers and amounts before you send a template.
+- [ ] `text` Write how it was resolved. The person is told it is solved. Nobody else needs to chase it.
+- [ ] `label` Mark solved
+- [ ] `label` Answered within target
+- [ ] `label` Satisfaction
+- [ ] `label` Solved
+- [ ] `title` Tickets per day
+- [ ] `sub` Last 14 days
+- [ ] `title` What people ask about
+- [ ] `sub` By topic
+- [ ] `title` Who asks
+- [ ] `sub` By app
+- [ ] `title` Satisfaction ratings
+- [ ] `sub` After a ticket is solved the person is asked for 1 to 5 stars
+- [ ] `title` Articles
+- [ ] `empty` No articles yet.
+- [ ] `label` Save
+- [ ] `label` Title
+- [ ] `aria-label` Article title
+- [ ] `label` Category
+- [ ] `aria-label` Article category
+- [ ] `label` Answer
+- [ ] `aria-label` Article answer
+- [ ] `title` First-reply targets
+- [ ] `sub` Minutes before an unanswered ticket counts as late. Late tickets rise to the top and show in red.
+- [ ] `message` Reopened
+- [ ] `message` Saved
+
+## `src/apps/admin/docs.jsx` (166)
+
+- [ ] `text` f.required && !String(v[f.k] || '').trim()); return (
+- [ ] `text` Cancel
+- [ ] `text` Review
+- [ ] `text` Waive
+- [ ] `text` Ask to renew
+- [ ] `text` Show
+- [ ] `text` !x.a.allowed).length; return (
+- [ ] `text` can('docs') ?
+- [ ] `text` Add requirement
+- [ ] `text` Switched off
+- [ ] `text` can('docs.config') ?
+- [ ] `text` Items marked
+- [ ] `text` Confirm with authority
+- [ ] `text` are starting points. FoodVerse does not state what the law requires. Check each one with the named authority or your adviser. A 2025 food hygiene document on the regulator’s site was marked Draft, so treat it as guidance.
+- [ ] `text` Change settings
+- [ ] `text` Only a super admin changes these.
+- [ ] `text` Blocking is off because the app has no onboarding gate yet. Turning it on is recorded but does not stop anyone until that gate is added. Nothing here calls a real registry: a person checks the CAC, NAFDAC, FRSC or insurer record and the system records who did it and when.
+- [ ] `text` This is a register, not legal advice. Have your legal adviser supply agreement text, and confirm every obligation with the named authority.
+- [ ] `text` a.version ?
+- [ ] `text` Not published
+- [ ] `text` Publish version
+- [ ] `text` Record acceptance
+- [ ] `text` Add policy
+- [ ] `text` can('legal') ?
+- [ ] `text` Add obligation
+- [ ] `text` Demo
+- [ ] `text` x.rel.kind === 'undecided' ?
+- [ ] `text` Needs adviser decision
+- [ ] `text` Record decision
+- [ ] `text` LG.requestState(r) === 'overdue'); const priv = can('privacy'), reqOk = can('privacy.requests') || priv; return (
+- [ ] `text` These are records and reminders, not legal advice. Time limits, retention periods and who must be told after an incident are set by you or your adviser.
+- [ ] `text` Due time
+- [ ] `text` Open request
+- [ ] `text` reqOk && LG.requestState(r) !== 'closed' ?
+- [ ] `text` Anonymise
+- [ ] `text` Update
+- [ ] `text` : r.anon ?
+- [ ] `text` Record
+- [ ] `text` priv ?
+- [ ] `text` Log incident
+- [ ] `text` b.notifyDecision ?
+- [ ] `text` Not recorded
+- [ ] `text` priv && b.status !== 'closed' ?
+- [ ] `text` Add vendor
+- [ ] `text` None
+- [ ] `text` Draft
+- [ ] `text` Signed
+- [ ] `text` Add
+- [ ] `label` Vehicle (changes what is required)
+- [ ] `title` Requirements
+- [ ] `empty` No requirements.
+- [ ] `text` Record what the applicant provided. This starts the review.
+- [ ] `label` Save decision
+- [ ] `label` Request waiver
+- [ ] `label` Waiting for review
+- [ ] `label` Expiring in 30 days or expired
+- [ ] `label` Can operate
+- [ ] `label` Blocked
+- [ ] `title` Waiting for a decision
+- [ ] `sub` Oldest first. Open one to review it.
+- [ ] `empty` Nothing is waiting for review.
+- [ ] `placeholder` Search people and businesses
+- [ ] `empty` Nobody matches.
+- [ ] `title` Expiry board
+- [ ] `empty` Nothing expires in the next 30 days.
+- [ ] `empty` None.
+- [ ] `title` Settings
+- [ ] `sub` Starting values. Set by you or your adviser.
+- [ ] `title` Never collected
+- [ ] `sub` The record form refuses these.
+- [ ] `sub` Later
+- [ ] `title` Verification settings
+- [ ] `label` Agreements published
+- [ ] `label` Need a legal decision
+- [ ] `label` Obligations open
+- [ ] `title` Policy library
+- [ ] `empty` No policies yet.
+- [ ] `title` Compliance obligations
+- [ ] `sub` Each one names who confirms it.
+- [ ] `title` Couriers and chefs: employee or contractor?
+- [ ] `sub` Your legal adviser decides. FoodVerse records the decision.
+- [ ] `text` Everyone in scope who has not accepted the new version will be listed as waiting.
+- [ ] `label` Open requests
+- [ ] `label` Overdue
+- [ ] `label` Open incidents
+- [ ] `label` Retention periods set
+- [ ] `title` Data subject requests
+- [ ] `empty` No requests.
+- [ ] `title` Consent records
+- [ ] `empty` No consent records.
+- [ ] `title` Retention schedule
+- [ ] `sub` Blank until set by you or your adviser.
+- [ ] `placeholder` not set
+- [ ] `title` Data incidents
+- [ ] `empty` No incidents logged.
+- [ ] `title` Vendors that handle our data
+- [ ] `empty` None listed.
+- [ ] `title` Processing activities
+- [ ] `title` Request due time
+- [ ] `text` Days after receipt. Leave empty if not decided.
+- [ ] `title` Open a request
+- [ ] `text` Removes the person’s name, delivery address and photos from their orders. Order amounts stay for accounting. This cannot be undone.
+- [ ] `label` Anonymise now
+- [ ] `title` Record consent
+- [ ] `title` Log a data incident
+- [ ] `title` Add processing activity
+- [ ] `prop:label` Reference number
+- [ ] `prop:hint` The number printed on the document. Never a PIN, OTP or password.
+- [ ] `prop:label` Issued by
+- [ ] `prop:label` Issue date
+- [ ] `prop:label` Expiry date
+- [ ] `prop:label` Fitness decision
+- [ ] `prop:hint` Keep only the decision, the issuer and the dates. Do not enter test results.
+- [ ] `prop:label` Evidence note
+- [ ] `prop:hint` Where the file is kept. Files are not stored in this prototype.
+- [ ] `prop:label` Decision
+- [ ] `prop:label` How it was checked
+- [ ] `prop:hint` Needed to verify.
+- [ ] `prop:label` Reason (the applicant sees this)
+- [ ] `prop:hint` Needed to reject or ask for more.
+- [ ] `prop:label` Reason
+- [ ] `prop:hint` At least 8 characters. Kept in the audit log.
+- [ ] `prop:label` Grace days
+- [ ] `prop:label` Reminder days (comma separated)
+- [ ] `prop:label` Block people who are not ready
+- [ ] `prop:label` Name
+- [ ] `prop:label` Level
+- [ ] `prop:label` Authority that confirms it
+- [ ] `prop:label` When it applies
+- [ ] `prop:label` Handling
+- [ ] `prop:label` Version
+- [ ] `prop:label` Effective from
+- [ ] `prop:label` Note
+- [ ] `prop:label` Who accepted
+- [ ] `prop:label` Owner
+- [ ] `prop:label` Review by
+- [ ] `prop:label` What
+- [ ] `prop:label` Who confirms it
+- [ ] `prop:label` Next review
+- [ ] `prop:label` Type
+- [ ] `prop:label` Who decided and when
+- [ ] `prop:hint` For example: legal adviser, 2 Nov 2026.
+- [ ] `prop:label` Days
+- [ ] `prop:label` Who is asking (email or phone)
+- [ ] `prop:label` I checked for legal holds, open disputes and records that must be kept
+- [ ] `prop:label` What you checked
+- [ ] `prop:label` Status
+- [ ] `prop:label` Note or outcome
+- [ ] `prop:hint` Needed to close.
+- [ ] `prop:label` Who
+- [ ] `prop:label` Purpose
+- [ ] `prop:label` Channel
+- [ ] `prop:label` State
+- [ ] `prop:label` Notice version
+- [ ] `prop:label` What happened
+- [ ] `prop:label` Severity
+- [ ] `prop:label` Who is affected
+- [ ] `prop:label` What was done to contain it
+- [ ] `prop:label` Decision on telling people and the regulator
+- [ ] `prop:hint` Record who decided and why. Needed before closing.
+- [ ] `prop:label` Data they handle
+- [ ] `prop:label` Agreement
+- [ ] `prop:label` Data
+- [ ] `prop:label` Who sees it
+- [ ] `prop:label` Lawful basis (from your adviser)
+- [ ] `message` Sent to a second admin to approve.
+
+## `src/apps/admin/drawers.jsx` (121)
+
+- [ ] `text` a.first - b.first) : []; return (
+- [ ] `text` What the people involved see:
+- [ ] `text` (short code only). The full ID below is for admins.
+- [ ] `text` Transaction ID
+- [ ] `text` Copy
+- [ ] `text` Details
+- [ ] `text` Parties involved
+- [ ] `text` x.ref === id), flagged = s.admin.flags[id], closed = ['delivered', 'cancelled', 'declined', 'rejected'].includes(o.status); const lines = o.items || o.lines || []; return (
+- [ ] `text` Flagged
+- [ ] `text` Cancel and refund
+- [ ] `text` This restaurant has no app of its own.
+- [ ] `text` You are acting for it, and what you do is recorded under your name.
+- [ ] `text` Accept (20 min)
+- [ ] `text` Decline
+- [ ] `text` Mark ready
+- [ ] `text` : can('orders') &&
+- [ ] `text` Mark resolved
+- [ ] `text` Delivery photo
+- [ ] `text` Timeline
+- [ ] `text` Items
+- [ ] `text` Money
+- [ ] `text` Transactions
+- [ ] `text` Contact parties
+- [ ] `text` Funds frozen
+- [ ] `text` = s.admin.cfg.reviewAbove &&
+- [ ] `text` High value
+- [ ] `text` Booking
+- [ ] `text` Customer rules
+- [ ] `text` No allergens declared.
+- [ ] `text` Parties
+- [ ] `text` = s.admin.cfg.reviewAbove && !s.admin.reviewed[id] && can('approve') ?
+- [ ] `text` Mark reviewed
+- [ ] `text` Photos from both sides
+- [ ] `text` No photos were added to this job. Ask both parties for any they have, and check the chat and timeline.
+- [ ] `text` Each photo's fingerprint is also in the contract timeline, so a photo cannot be swapped later without the chain showing it.
+- [ ] `text` Price breakdown
+- [ ] `text` Evidence: ingredient list against customer rules
+- [ ] `text` · packaged
+- [ ] `text` none declared
+- [ ] `text` i.packaged && !(i.allergens || []).length) ?
+- [ ] `text` The declared ingredient list does not conflict with the customer's rules.
+- [ ] `text` Decision
+- [ ] `text` Apply decision
+- [ ] `text` providerKey(c) === p.key || (p.type === 'customer' && c.mine)); const docs = p.docs || [], hold = p.owner && s.admin.payoutHold['payout:' + p.owner]; const tabs = [['overview', 'Overview'], ['tx', 'Transactions', tx.length], ['jobs', 'Contracts', cons.length], ...(p.docs ? [['docs', 'Documents', p.docIssues]] : []), ['service', 'Service'], ['risk', 'Risk and notes']]; return (
+- [ ] `text` Payouts on hold
+- [ ] `text` Restore access
+- [ ] `text` Suspend
+- [ ] `text` Joined
+- [ ] `text` Lifetime value
+- [ ] `text` Suspended
+- [ ] `text` Actions
+- [ ] `text` Send warning
+- [ ] `text` Message
+- [ ] `text` No app account in this demo, so a message cannot be delivered. Only the demo restaurant, courier, chef and customer have phones.
+- [ ] `text` Appeal
+- [ ] `text` Log an appeal from this party
+- [ ] `text` No transactions yet.
+- [ ] `text` No contracts.
+- [ ] `text` Verify
+- [ ] `text` x.key === p.key || x.name === p.name)); return (
+- [ ] `text` Service tags
+- [ ] `text` At a glance
+- [ ] `text` Tickets
+- [ ] `text` No tickets from this person.
+- [ ] `text` Messages
+- [ ] `text` No messages yet.
+- [ ] `text` Message them
+- [ ] `text` Until I restore
+- [ ] `text` 24 hours
+- [ ] `text` 7 days
+- [ ] `text` 30 days
+- [ ] `text` chk[c]); return (
+- [ ] `text` Request info
+- [ ] `text` Reject
+- [ ] `text` Approve
+- [ ] `text` Account created.
+- [ ] `text` A live-server login was created for the restaurant too.
+- [ ] `text` Submitted details
+- [ ] `text` Documents
+- [ ] `text` Checklist
+- [ ] `text` Approve unlocks once every document is verified.
+- [ ] `aria-label` Act for the restaurant
+- [ ] `aria-label` Failed delivery
+- [ ] `title` Mark this failed delivery resolved?
+- [ ] `text` Say what was done: refund, redelivery, or customer contacted.
+- [ ] `title` Decline for the restaurant?
+- [ ] `text` The customer is refunded in full and told why. Give the reason the restaurant gave you.
+- [ ] `label` Decline order
+- [ ] `title` Cancel this order?
+- [ ] `text` The customer is refunded in full and the restaurant and courier are told.
+- [ ] `aria-label` Outcome
+- [ ] `label` Refund to customer (₦)
+- [ ] `aria-label` Refund amount
+- [ ] `label` Reason for the decision
+- [ ] `hint` Shown to both parties and saved in the audit log.
+- [ ] `title` Apply this decision?
+- [ ] `label` Apply
+- [ ] `text` Record what they say. A different admin from the one who suspended them must review it.
+- [ ] `label` Log appeal
+- [ ] `text` They are blocked from new activity, hidden from customers and told why.
+- [ ] `label` Duration
+- [ ] `title` Send a warning
+- [ ] `text` They see this in their notifications.
+- [ ] `label` Send
+- [ ] `title` Hold payouts?
+- [ ] `text` Withdrawals are blocked until you release the hold. Escrow is unaffected.
+- [ ] `label` Hold
+- [ ] `title` Reject application?
+- [ ] `text` The applicant is told the reason.
+- [ ] `title` Request more information
+- [ ] `text` The application stays open.
+- [ ] `title` Reject document
+- [ ] `text` Say what is wrong so they can resubmit.
+- [ ] `prop:label` Customer
+- [ ] `message` ID copied
+- [ ] `message` Accepted for the restaurant
+- [ ] `message` Marked ready
+- [ ] `message` Marked resolved.
+- [ ] `message` Declined for the restaurant
+- [ ] `message` Order cancelled
+- [ ] `message` Approved: account created
+
+## `src/apps/admin/exceptions.jsx` (39)
+
+- [ ] `text` x.key === view); return (
+- [ ] `text` How the Exception centre works
+- [ ] `text` It is a single to-do list for the whole console. Disputes, stuck payouts, expiring documents, overdue approvals and similar problems appear here by themselves, and leave by themselves once the cause is fixed. A signal is a reason to look, not proof that anyone did wrong.
+- [ ] `text` Claim
+- [ ] `text` means "I am handling this". It puts your name on the item so two admins do not work the same problem. Claiming changes nothing else: no money moves and the person involved is not told. Others can still open it and add notes, and anyone can take it over or you can release it. Claims and releases are kept in the item's history.
+- [ ] `text` Priority and deadlines: Urgent should be dealt with within 2 hours, Soon within 24 hours. Snooze hides an item for a set time, with a reason, and it returns if still unresolved.
+- [ ] `text` Woke from snooze: now urgent
+- [ ] `text` n.handover) &&
+- [ ] `text` (x.owner ?
+- [ ] `text` Unassigned
+- [ ] `text` Wake
+- [ ] `text` Snooze
+- [ ] `text` Open
+- [ ] `text` For
+- [ ] `text` Open the record
+- [ ] `text` What to do
+- [ ] `text` Details
+- [ ] `text` Owner
+- [ ] `text` This was snoozed and became urgent.
+- [ ] `text` It woke up by itself and the person who snoozed it was told.
+- [ ] `text` Latest hand-over note
+- [ ] `text` History
+- [ ] `text` No claims or snoozes yet.
+- [ ] `text` Notes
+- [ ] `text` No notes yet.
+- [ ] `text` Add
+- [ ] `label` Open problems
+- [ ] `label` Urgent
+- [ ] `sub` Act now
+- [ ] `label` Past their deadline
+- [ ] `sub` Target: urgent 2h, soon 24h
+- [ ] `label` Nobody owns
+- [ ] `title` Problems that need a person
+- [ ] `sub` Collected from every part of the console. An item disappears by itself when its cause is fixed. A signal here is a reason to look, not proof that anyone did anything wrong.
+- [ ] `title` Snooze this problem
+- [ ] `text` It leaves the list until the time is up, then returns if it is still a problem. Your reason is kept in the history.
+- [ ] `placeholder` Add a note for the next person
+- [ ] `aria-label` Note
+- [ ] `message` Snoozed for
+
+## `src/apps/admin/extra.jsx` (87)
+
+- [ ] `text` 'data:image/svg+xml;utf8,' + encodeURIComponent(`
+- [ ] `text` SAMPLE PAGE: this seeded demo record has no real upload
+- [ ] `text` Download
+- [ ] `text` Your browser cannot show this PDF here. Use Download.
+- [ ] `text` This record comes from seed data, so there is no real upload to open. Documents applicants upload in the sign-up flow are viewable here.
+- [ ] `text` Internal notes
+- [ ] `text` Written for the admin team only. Every admin sees every note, with who wrote it and when. Customers and providers never see them. The colour follows the latest status tag.
+- [ ] `text` Earlier note
+- [ ] `text` Add note
+- [ ] `text` Urgent notes also send an urgent alert to the team.
+- [ ] `text` p.role === r)); if (!roles.length) return toast('Choose who to send it to', 'error'); if (txt.trim().length
+- [ ] `text` Your role cannot message people about cases.
+- [ ] `text` ; return (
+- [ ] `text` Sent on this case
+- [ ] `text` Choose…
+- [ ] `text` Every message is kept here.
+- [ ] `text` What admins send to a customer, provider or both, what they reply, and your answers. Nothing here can be edited or deleted. Replies come from the notification the person receives.
+- [ ] `text` No messages yet. Use Contact parties on a booking, or Message on a person's page.
+- [ ] `text` Notice only
+- [ ] `text` : t.unread ?
+- [ ] `text` : t.replies ?
+- [ ] `text` Replied
+- [ ] `text` Sent
+- [ ] `text` One case
+- [ ] `text` Sent as a notice only. The person has no Reply button. To ask them something, send a new message that allows replies.
+- [ ] `text` Send reply
+- [ ] `text` A.adm.setAlertPref(me, patch); return (
+- [ ] `text` What triggers one:
+- [ ] `text` a new dispute, a chargeback, a food-safety incident, emergency access being opened, or a note marked Urgent. Quiet items stay on the Exception centre.
+- [ ] `text` Phone push
+- [ ] `text` Sends to the FoodVerse admin app on your phone
+- [ ] `text` Email
+- [ ] `text` To the address below
+- [ ] `text` Text message (SMS)
+- [ ] `text` For when you are away from data
+- [ ] `text` Send a test alert
+- [ ] `text` Allow browser alerts
+- [ ] `text` Browser alerts on
+- [ ] `text` Browser alerts blocked
+- [ ] `text` Honest limit:
+- [ ] `text` browser alerts are real, but they only reach you while this tab is open somewhere. Phone push, email and SMS are recorded below as
+- [ ] `text` and are not delivered in this demo. Delivery needs a push service, an email sender and an SMS provider connected to the server.
+- [ ] `text` Alert log
+- [ ] `text` No alerts yet. Send a test to see one.
+- [ ] `text` Queued
+- [ ] `text` Today
+- [ ] `text` +7 days
+- [ ] `text` +30 days
+- [ ] `text` Clear
+- [ ] `text` Nothing to show yet.
+- [ ] `text` % of total
+- [ ] `text` = 4 ? decodeTx(s, q).slice(0, 8) : []), [s, q]); return (
+- [ ] `text` = 4 && !rows.length &&
+- [ ] `text` No match. Check the code, or try the first few characters.
+- [ ] `text` How these IDs work
+- [ ] `text` User ID
+- [ ] `text` (for example
+- [ ] `text` ) is worked out from what the person gave at registration: their role, email, phone and name. The same details always give the same ID, so an admin can re-derive it to check an account. Letters show the role: C customer, R restaurant, D courier, H chef, T caterer.
+- [ ] `text` Transaction ID
+- [ ] `text` is the timestamp to the second, the type, both parties' user IDs, a running number for that pair (so repeat orders between the same two people never clash) and a fingerprint of the source record. People only see the short code, which is a hash of the full ID. This page looks the code up and shows the full ID.
+- [ ] `placeholder` Add a note for the team
+- [ ] `aria-label` Internal note
+- [ ] `aria-label` Note status
+- [ ] `placeholder` Write to the people on this case
+- [ ] `aria-label` Message
+- [ ] `label` Send
+- [ ] `text` They get it as a notification and can reply from it. Both sides are saved for the admin team. It is for support about their own order, account or safety, not for promotions. Limit: 3 a day per person.
+- [ ] `label` Why are you writing?
+- [ ] `aria-label` Reason
+- [ ] `placeholder` Search messages
+- [ ] `title` Conversations
+- [ ] `sub` Messages about the same booking or order are wrapped together, so they read as one case
+- [ ] `aria-label` Conversation
+- [ ] `aria-label` Close
+- [ ] `aria-label` Reply
+- [ ] `title` Urgent alerts
+- [ ] `sub` So nobody has to sit on this page to catch a serious problem
+- [ ] `label` SMS
+- [ ] `label` Alert email
+- [ ] `label` Alert phone
+- [ ] `title` Find a transaction by its code
+- [ ] `sub` People see a short code like FV-7K3M2-9QX4D. Paste it here to get the full record.
+- [ ] `placeholder` Short code, full ID or user ID
+- [ ] `message` Choose who to send it to
+- [ ] `message` Write the message first
+- [ ] `message` Message sent
+- [ ] `message` Test alert queued
+
+## `src/apps/admin/gov.jsx` (69)
+
+- [ ] `text` x.role === 'admin').length
+- [ ] `text` Sensitive actions are blocked.
+- [ ] `text` Only one admin account exists, so nobody can approve changes to fees, settings, the admin team or partner terms independently. Add a second admin. Refunds, chargeback losses and payouts can never use emergency access.
+- [ ] `text` How claiming and investigating fit together.
+- [ ] `text` Claiming
+- [ ] `text` says who is accountable.
+- [ ] `text` Investigating
+- [ ] `text` says where the incident is. They are tied so they cannot disagree: claiming an open incident starts the investigation, starting an investigation claims it for you, and releasing it (with a note) puts it back to open. Only the holder, or a super admin, can close it. Every claim, release and close shows the admin's name in the log.
+- [ ] `text` r.status === 'pending' ? (r.by === me ?
+- [ ] `text` Withdraw
+- [ ] `text` Approve
+- [ ] `text` Decline
+- [ ] `text` r.status === 'open' && can('suspend') ?
+- [ ] `text` Overturn
+- [ ] `text` Uphold
+- [ ] `text` Open incident
+- [ ] `text` Closed by
+- [ ] `text` Held by
+- [ ] `text` r.status !== 'closed' && (can('resolve') || can('foodsafety')) ?
+- [ ] `text` Playbook
+- [ ] `text` Investigate
+- [ ] `text` Close
+- [ ] `text` Open a food-safety incident
+- [ ] `text` Cancel
+- [ ] `text` x.ref === refId && x.state === 'open')) return null; return (
+- [ ] `text` Record chargeback
+- [ ] `text` r.state === 'open' && can('refund') ?
+- [ ] `text` Won
+- [ ] `text` Lost
+- [ ] `text` Close it now
+- [ ] `text` Other admins exist, so ask one of them to approve instead. Emergency access only opens when nobody else can approve.
+- [ ] `text` What is the emergency?
+- [ ] `text` Open emergency access
+- [ ] `text` Only the super admin can open emergency access.
+- [ ] `text` It never covers refunds, dispute payouts, chargeback losses or partner payouts. Those wait for a second admin.
+- [ ] `text` (r.status === 'open' ?
+- [ ] `text` Waiting
+- [ ] `text` Reviewed
+- [ ] `text` (r.status === 'open' && r.by !== me ?
+- [ ] `text` Review
+- [ ] `title` Approval requests
+- [ ] `sub` Newest first
+- [ ] `empty` No requests yet.
+- [ ] `title` Appeals
+- [ ] `sub` A different admin from the one who decided must review
+- [ ] `empty` No appeals. Log one from a person's profile when they contest a suspension.
+- [ ] `title` Food-safety incidents
+- [ ] `sub` Allergen exposure, illness, hygiene and foreign objects
+- [ ] `empty` No incidents.
+- [ ] `label` Record decision
+- [ ] `text` Record the finding. It stays in the audit log.
+- [ ] `label` Close incident
+- [ ] `label` Type
+- [ ] `label` Severity
+- [ ] `label` Order or contract ID (optional)
+- [ ] `aria-label` Reference
+- [ ] `label` What happened
+- [ ] `text` The customer's bank reversed this payment. Any money still held is frozen until you decide.
+- [ ] `title` Chargebacks
+- [ ] `sub` A customer's bank reversed a payment. Win it back with evidence or accept the loss.
+- [ ] `empty` No chargebacks.
+- [ ] `title` Emergency access
+- [ ] `sub` For the rare moment when an urgent change is needed and no other admin can approve it. It lasts 15 minutes, only the super admin can open it, and a different admin must review everything done under it.
+- [ ] `aria-label` Emergency reason
+- [ ] `title` Actions taken under emergency access
+- [ ] `sub` Each one needs review by a different admin
+- [ ] `empty` None. Nothing has been done under emergency access.
+- [ ] `label` Record review
+- [ ] `message` Incident opened
+
+## `src/apps/admin/hr.jsx` (264)
+
+- [ ] `text` l.status === 'pending').length; return (
+- [ ] `text` You can view HR records but not change them. Your role is not an HR role.
+- [ ] `text` !a.out && a.date === now); return (
+- [ ] `text` Add person
+- [ ] `text` All types
+- [ ] `text` Any status
+- [ ] `text` This person is no longer on file.
+- [ ] `text` Remove
+- [ ] `text` Add line
+- [ ] `text` ['expired', 'expiring', 'missing'].includes(HR.DOC_STATE(d))).length || null], ['time', 'Time'], ['pay', 'Pay'], ['perf', 'Performance'], ['train', 'Training']]; return (
+- [ ] `text` Discard
+- [ ] `text` Save changes
+- [ ] `text` Mark active
+- [ ] `text` Suspend
+- [ ] `text` Reinstate
+- [ ] `text` Record leaving
+- [ ] `text` This changes the HR record only. To block a courier or chef from the app, suspend them in People.
+- [ ] `text` Leaving checklist
+- [ ] `text` edit && !d.linked ?
+- [ ] `text` : d.linked ?
+- [ ] `text` Verified in People
+- [ ] `text` Add a paper
+- [ ] `text` Self-employed workers do not have leave balances.
+- [ ] `text` Couriers and chefs are paid per delivery or job through Payouts, not payroll.
+- [ ] `text` Rates and bank details are private to HR and finance.
+- [ ] `text` · required
+- [ ] `text` ts ? new Date(ts).toTimeString().slice(0, 5) : ''; return (
+- [ ] `text` Record leave
+- [ ] `text` edit ?
+- [ ] `text` Approve
+- [ ] `text` Decline
+- [ ] `text` a.out ? time(a.out) :
+- [ ] `text` Still in
+- [ ] `text` a.edited ?
+- [ ] `text` Corrected
+- [ ] `text` : edit ?
+- [ ] `text` Correct
+- [ ] `text` Add
+- [ ] `text` 0; return (
+- [ ] `text` Pension rates and tax bands have not been entered, so payslips show tax as 0 and no pension. Enter them under Settings from the current official rates before you run payroll for real.
+- [ ] `text` Prepare draft
+- [ ] `text` Download CSV
+- [ ] `text` Recalculate
+- [ ] `text` Record payment
+- [ ] `text` Cancel
+- [ ] `text` Save
+- [ ] `text` l.flags.length ?
+- [ ] `text` Fine
+- [ ] `text` Approved without pension or tax rates. These payslips are incomplete until the rates are entered under Settings and a new run is made.
+- [ ] `text` To pay on to others:
+- [ ] `text` x.key === p.key), m = HR.appMetrics(s, p); return (
+- [ ] `text` Goals
+- [ ] `text` Reviews
+- [ ] `text` x.ack ?
+- [ ] `text` Yes
+- [ ] `text` Not yet
+- [ ] `text` Write a review
+- [ ] `text` c.job === sel); return (
+- [ ] `text` New role
+- [ ] `text` Add applicant
+- [ ] `text` Filled
+- [ ] `text` Close
+- [ ] `text` edit && c.stage !== 'Hired' ?
+- [ ] `text` Record done
+- [ ] `text` Add course
+- [ ] `text` Required
+- [ ] `text` p.status !== 'offboarded' && p.contract.type !== 'gig' || p.kind === 'courier' || p.kind === 'chef'); return (
+- [ ] `text` Add policy
+- [ ] `text` Edit text
+- [ ] `text` The starting policies are placeholders. Replace them with text you or your lawyer has written.
+- [ ] `text` r.days); return (
+- [ ] `text` Download people list
+- [ ] `text` Download leave
+- [ ] `text` Download attendance
+- [ ] `text` Only a super admin can change these settings.
+- [ ] `text` Add band
+- [ ] `text` I have checked these figures against the official rates
+- [ ] `text` Save settings
+- [ ] `text` No work record is linked to your sign-in. Ask HR to add you with the email you sign in with.
+- [ ] `text` Clock out
+- [ ] `text` Clock in
+- [ ] `text` Ask for time off
+- [ ] `text` Send request
+- [ ] `text` today() ?
+- [ ] `text` Your leave is decided by another admin with the HR role. Nobody can decide their own.
+- [ ] `text` !t.done) &&
+- [ ] `text` I have seen this
+- [ ] `text` a.key === key && a.policy === x.id && a.v === x.v) ?
+- [ ] `text` Accepted
+- [ ] `text` To accept
+- [ ] `text` a.key === key && a.policy === x.id && a.v === x.v); return x ?
+- [ ] `text` I have read and accept this
+- [ ] `label` People on file
+- [ ] `label` Away today
+- [ ] `label` Clocked in now
+- [ ] `label` Needs attention
+- [ ] `sub` Expired papers, training due, leave waiting, contracts ending
+- [ ] `empty` Nothing needs attention.
+- [ ] `title` Headcount by type
+- [ ] `title` Everyone
+- [ ] `sub` Staff, restaurant teams, couriers and chefs in one list
+- [ ] `placeholder` Search name, email or job
+- [ ] `aria-label` Search people
+- [ ] `aria-label` Type
+- [ ] `aria-label` Status
+- [ ] `empty` Nobody matches.
+- [ ] `title` Add a person
+- [ ] `text` They start with the onboarding checklist for their type.
+- [ ] `aria-label` Worker type
+- [ ] `label` Restaurant
+- [ ] `label` Full name
+- [ ] `label` Email
+- [ ] `label` Phone
+- [ ] `label` Job title
+- [ ] `label` Start date
+- [ ] `title` Not found
+- [ ] `placeholder` Name
+- [ ] `label` Reports to
+- [ ] `label` Probation ends
+- [ ] `label` Contract
+- [ ] `aria-label` Contract type
+- [ ] `label` Contract ends
+- [ ] `aria-label` Contract end date
+- [ ] `label` Emergency contact
+- [ ] `aria-label` Emergency contact name
+- [ ] `aria-label` Emergency contact phone
+- [ ] `label` Notes (HR only)
+- [ ] `aria-label` Notes
+- [ ] `empty` No papers on file.
+- [ ] `text` Record a contract, certificate or ID that HR holds.
+- [ ] `aria-label` Paper name
+- [ ] `label` Expires (optional)
+- [ ] `aria-label` Paper expiry
+- [ ] `empty` No leave requests.
+- [ ] `label` Paid
+- [ ] `aria-label` Pay basis
+- [ ] `aria-label` Pay rate
+- [ ] `label` Bank for pay
+- [ ] `placeholder` Bank
+- [ ] `placeholder` Account number
+- [ ] `placeholder` Account name
+- [ ] `empty` No courses for this type.
+- [ ] `text` This starts the leaving checklist and ends their payroll from now.
+- [ ] `label` Record
+- [ ] `title` Waiting for a decision
+- [ ] `empty` No requests waiting.
+- [ ] `title` Recently decided
+- [ ] `empty` Nothing yet.
+- [ ] `title` Latest clock-ins
+- [ ] `sub` Staff clock in from their phone. Corrections need a reason and are logged.
+- [ ] `empty` Nobody has clocked in yet.
+- [ ] `title` Public holidays
+- [ ] `sub` Days listed here do not count against leave or contracted days. Add Eid and any others for your year.
+- [ ] `aria-label` Holiday date
+- [ ] `aria-label` Holiday name
+- [ ] `title` Decline this request
+- [ ] `title` Correct this record
+- [ ] `aria-label` Clock in time
+- [ ] `label` Out
+- [ ] `aria-label` Clock out time
+- [ ] `title` Record leave for someone
+- [ ] `text` Use this for leave agreed outside the app. It is approved by deciding it from the waiting list.
+- [ ] `label` Who
+- [ ] `aria-label` Person
+- [ ] `aria-label` Leave type
+- [ ] `label` First day
+- [ ] `label` Last day
+- [ ] `title` Prepare a run
+- [ ] `sub` Prepared by HR, approved and paid by finance (a different admin when there is more than one)
+- [ ] `aria-label` Month
+- [ ] `aria-label` Employer
+- [ ] `title` Runs
+- [ ] `empty` No runs yet.
+- [ ] `label` Gross
+- [ ] `label` Net to pay
+- [ ] `label` Tax
+- [ ] `label` Employer cost
+- [ ] `title` Approve without pension or tax?
+- [ ] `text` Pension rates or tax bands have not been entered (or confirmed in Settings), so these payslips leave them out. Approve anyway only if you will correct it before paying.
+- [ ] `label` Approve anyway
+- [ ] `title` Record the payment
+- [ ] `text` Enter how you paid, so every payment can be traced.
+- [ ] `label` Mark as paid
+- [ ] `label` Bank transfer reference
+- [ ] `aria-label` Bank reference
+- [ ] `label` Date paid
+- [ ] `empty` No goals set.
+- [ ] `aria-label` Progress
+- [ ] `placeholder` New goal
+- [ ] `empty` No reviews yet.
+- [ ] `text` They will see this in My work.
+- [ ] `label` Period
+- [ ] `aria-label` Review period
+- [ ] `label` Rating
+- [ ] `label` What went well
+- [ ] `label` What to improve
+- [ ] `title` Performance
+- [ ] `sub` Goals and reviews, with app figures for couriers and chefs
+- [ ] `title` Open roles
+- [ ] `empty` No roles yet.
+- [ ] `sub` Move people through the stages. Moving someone to Hired creates their record with the onboarding checklist.
+- [ ] `empty` No applicants yet.
+- [ ] `text` Describe who you need.
+- [ ] `label` Create
+- [ ] `label` Role
+- [ ] `label` For
+- [ ] `label` Places
+- [ ] `title` Add an applicant
+- [ ] `title` Who still needs what
+- [ ] `sub` Required courses first
+- [ ] `empty` Everyone is up to date.
+- [ ] `title` Courses
+- [ ] `title` Record a completed course
+- [ ] `label` Date completed
+- [ ] `title` Add a course
+- [ ] `aria-label` Course name
+- [ ] `label` Who takes it
+- [ ] `label` Repeat every (months, 0 for once)
+- [ ] `aria-label` Repeat months
+- [ ] `title` Policies
+- [ ] `sub` Everyone must accept each policy. Changing the text asks everyone to accept it again.
+- [ ] `text` Saving makes a new version and everyone has to accept it again.
+- [ ] `label` Save new version
+- [ ] `aria-label` Policy text
+- [ ] `title` Add a policy
+- [ ] `label` Title
+- [ ] `aria-label` Policy title
+- [ ] `label` Text
+- [ ] `label` Left in 12 months
+- [ ] `label` Turnover, 12 months
+- [ ] `sub` Leavers over average headcount
+- [ ] `empty` No approved leave yet.
+- [ ] `title` Exports
+- [ ] `sub` Contains personal data. Keep the files private.
+- [ ] `title` Leave each year (working days)
+- [ ] `title` Working time
+- [ ] `label` Standard hours a day
+- [ ] `aria-label` Standard hours
+- [ ] `label` Overtime multiplier
+- [ ] `label` Late after (minutes)
+- [ ] `aria-label` Late grace
+- [ ] `label` Probation (days)
+- [ ] `aria-label` Probation days
+- [ ] `title` Pension and tax
+- [ ] `sub` Left blank on purpose. Enter the current official figures yourself.
+- [ ] `label` Worker pension (%)
+- [ ] `aria-label` Worker pension
+- [ ] `label` Employer pension (%)
+- [ ] `aria-label` Employer pension
+- [ ] `label` Yearly tax relief (₦)
+- [ ] `aria-label` Yearly relief
+- [ ] `label` Tax bands on yearly income, lowest first
+- [ ] `placeholder` Up to ₦ (blank for the last band)
+- [ ] `aria-label` Band limit
+- [ ] `aria-label` Band rate
+- [ ] `title` Time off
+- [ ] `label` Note
+- [ ] `title` Getting started
+- [ ] `title` Payslips
+- [ ] `title` Training
+- [ ] `empty` No courses.
+- [ ] `title` Goals and reviews
+- [ ] `message` Could not start the download here.
+- [ ] `message` Hired. A record was created.
+
+## `src/apps/admin/index.jsx` (70)
+
+- [ ] `text` , exceptions:
+- [ ] `text` , cases:
+- [ ] `text` , refunds:
+- [ ] `text` , trustdesk:
+- [ ] `text` , moderation:
+- [ ] `text` , comp:
+- [ ] `text` , zones:
+- [ ] `text` , welfare:
+- [ ] `text` , menumod:
+- [ ] `text` , inforeg:
+- [ ] `text` , recbooks:
+- [ ] `text` , profiles:
+- [ ] `text` , commlog:
+- [ ] `text` , riderlive:
+- [ ] `text` , security:
+- [ ] `text` , ledger:
+- [ ] `text` , restops:
+- [ ] `text` , pricing:
+- [ ] `text` , accountability:
+- [ ] `text` , access:
+- [ ] `text` , docs:
+- [ ] `text` , legal:
+- [ ] `text` , privacy:
+- [ ] `text` , monitor:
+- [ ] `text` , approvals:
+- [ ] `text` , disputes:
+- [ ] `text` , gov:
+- [ ] `text` , server:
+- [ ] `text` , assist:
+- [ ] `text` , desk:
+- [ ] `text` , messages:
+- [ ] `text` , chat:
+- [ ] `text` , meet:
+- [ ] `text` , activity:
+- [ ] `text` , partners:
+- [ ] `text` , payouts:
+- [ ] `text` , reports:
+- [ ] `text` , people:
+- [ ] `text` , orders:
+- [ ] `text` , chef:
+- [ ] `text` , cater:
+- [ ] `text` , promos:
+- [ ] `text` , broadcast:
+- [ ] `text` , settings:
+- [ ] `text` , team:
+- [ ] `text` , audit:
+- [ ] `text` , data:
+- [ ] `text` , registers:
+- [ ] `text` , lab:
+- [ ] `text` , kitchen:
+- [ ] `text` , stock:
+- [ ] `text` , books:
+- [ ] `text` , mywork:
+- [ ] `text` FoodVerse
+- [ ] `text` Admin console
+- [ ] `text` Simple
+- [ ] `text` Advanced
+- [ ] `text` You will be signed out in a minute because nothing has happened.
+- [ ] `text` Stay signed in
+- [ ] `text` No results
+- [ ] `aria-label` Admin navigation
+- [ ] `aria-label` Console view
+- [ ] `aria-label` Sign out
+- [ ] `aria-label` Menu
+- [ ] `placeholder` Search people, orders, contracts /
+- [ ] `aria-label` Search everything
+- [ ] `prop:name` FoodVerse Admin
+- [ ] `message` Your role does not include that section.
+- [ ] `message` Switched to Advanced view to open
+- [ ] `message` Signed out after 15 minutes of inactivity
+
+## `src/apps/admin/lab.jsx` (53)
+
+- [ ] `text` (i ? 'L' : 'M') + X(i + o).toFixed(1) + ' ' + Y(v).toFixed(1)).join(''); return (
+- [ ] `text` Sample data
+- [ ] `text` Sample data.
+- [ ] `text` These 90 days are generated to show how the tools work. They are not your business.
+- [ ] `text` Strongest:
+- [ ] `text` . Weakest:
+- [ ] `text` How to read this.
+- [ ] `text` The forecast is a straight line fitted to recent days. It cannot see holidays, promotions or weather. The comparison test (Welch t-test) asks whether the second half is different enough from the first not to be luck. Always check an unusual day against what really happened before acting on it.
+- [ ] `text` Built from delivered orders and the recipes you entered. Dishes without a recipe cannot be placed on the grid.
+- [ ] `text` Dish
+- [ ] `text` Sold
+- [ ] `text` Margin
+- [ ] `text` Profit made
+- [ ] `text` Class
+- [ ] `text` What to do
+- [ ] `text` Revenue
+- [ ] `text` Share
+- [ ] `text` Cumulative
+- [ ] `text` No delivered orders in this period.
+- [ ] `text` ; return (
+- [ ] `text` Price change %
+- [ ] `text` Price elasticity
+- [ ] `text` No delivered orders in the last 90 days.
+- [ ] `text` t + g.v, 0); return (
+- [ ] `text` · name only, may be more than one person
+- [ ] `text` Read with care.
+- [ ] `text` : tab === 'menu' ?
+- [ ] `text` : tab === 'customers' ?
+- [ ] `aria-label` Trend with forecast
+- [ ] `label` Use sample data
+- [ ] `title` Not enough history yet
+- [ ] `label` Direction
+- [ ] `label` Second half vs first
+- [ ] `label` Unusual days
+- [ ] `sub` More than 2 standard deviations away
+- [ ] `sub` Grey: each day · green: 7-day average · dashed with band: next 7 days if the trend simply continues (an estimate, not a promise) · red: unusual days
+- [ ] `title` Which days are strongest
+- [ ] `sub` Each weekday as a percentage of the overall average (100 = typical)
+- [ ] `title` Not enough to classify yet
+- [ ] `title` Popularity against profitability
+- [ ] `title` Where the revenue comes from (A, B, C)
+- [ ] `sub` A dishes make the first 80% of revenue, B the next 15%, C the rest
+- [ ] `title` What if prices changed?
+- [ ] `sub` A scenario on the last 90 days of delivered orders, not a forecast
+- [ ] `aria-label` Price change percent
+- [ ] `label` Customers
+- [ ] `label` Returning
+- [ ] `sub` Ordered 2 or more times
+- [ ] `label` Repeat rate
+- [ ] `sub` Returning ÷ customers
+- [ ] `label` Sales from returning
+- [ ] `sub` Share of sales value
+- [ ] `title` Most frequent customers
+
+## `src/apps/admin/ledger.jsx` (17)
+
+- [ ] `text` !q || (j.ref + ' ' + j.memo).toLowerCase().includes(q.toLowerCase())); return (
+- [ ] `text` Download journals (CSV)
+- [ ] `text` Total
+- [ ] `text` Balanced
+- [ ] `text` Out of balance
+- [ ] `text` LG.balanced(j) ?
+- [ ] `text` Unbalanced
+- [ ] `label` Journals
+- [ ] `label` Balance check
+- [ ] `label` Authorised
+- [ ] `label` Captured (delivered)
+- [ ] `label` Reversed
+- [ ] `label` Promotional subsidy
+- [ ] `placeholder` Search by order or refund
+- [ ] `aria-label` Search journals
+- [ ] `empty` No journals yet. They appear when orders are delivered.
+- [ ] `message` Could not start the download.
+
+## `src/apps/admin/meet.jsx` (64)
+
+- [ ] `text` Live now
+- [ ] `text` : x.status === 'scheduled' ?
+- [ ] `text` Scheduled by
+- [ ] `text` · started by
+- [ ] `text` Join
+- [ ] `text` Start now
+- [ ] `text` End meeting
+- [ ] `text` Cancel
+- [ ] `text` Open link
+- [ ] `text` Add to calendar
+- [ ] `text` ); return (
+- [ ] `text` How meetings work.
+- [ ] `text` Start a call now or schedule one, on the FoodVerse room, Google Meet, Microsoft Teams or Zoom. A super admin, or anyone they appoint as a meeting manager, decides which tools are on for all admins. Who appointed whom, who switched a tool, who scheduled, started or joined a meeting, and when, is recorded automatically and cannot be edited. FoodVerse never records calls.
+- [ ] `text` Upcoming
+- [ ] `text` Nothing scheduled.
+- [ ] `text` Add action
+- [ ] `text` x.minutes ?
+- [ ] `text` : x.status === 'ended' && (mgr || x.by === me) ?
+- [ ] `text` Add minutes
+- [ ] `text` e.meeting ?
+- [ ] `text` t.role !== 'super'); return (
+- [ ] `text` Save
+- [ ] `text` Meeting managers
+- [ ] `text` Managers can switch tools on and off, and invite restaurants, partners, couriers, chefs and customers. Only you can appoint them.
+- [ ] `text` Add admins on the Admin team page first.
+- [ ] `text` When
+- [ ] `text` Start automatically at that time and tell everyone
+- [ ] `text` Urgency
+- [ ] `text` Urgent meetings play a sound for admins who have the console open, send an urgent alert to every admin's phone, email or SMS (as each set it up), and flag the invitation as urgent for restaurants, partners and the rest.
+- [ ] `text` Who is invited
+- [ ] `text` Choose people…
+- [ ] `text` Admins
+- [ ] `text` Customers, restaurants, chefs and couriers
+- [ ] `text` In this demo each of these reaches the demo account of that kind.
+- [ ] `text` Settings when people join
+- [ ] `text` On the FoodVerse room, mute and camera are set for you. Recording and livestream buttons are always hidden. On Meet, Teams and Zoom these settings go into the invitation and the host sets them in that tool.
+- [ ] `title` Past and cancelled
+- [ ] `sub` Latest first
+- [ ] `empty` No finished meetings yet.
+- [ ] `title` Meeting audit trail
+- [ ] `sub` Every change and action, signed. Also written to the main audit log.
+- [ ] `empty` Nothing yet.
+- [ ] `text` One clear task and who owns it, for example: Ife to review courier pay by Friday.
+- [ ] `text` What was decided, and who does what by when. Signed with your name and kept on the meeting.
+- [ ] `label` Save minutes
+- [ ] `text` Everyone invited is told, with your reason.
+- [ ] `label` Cancel meeting
+- [ ] `title` Meeting tools
+- [ ] `title` Start or schedule a meeting
+- [ ] `sub` Pick the tool, the people and the settings
+- [ ] `label` Title
+- [ ] `placeholder` For example: Chargeback review with partners
+- [ ] `aria-label` Meeting title
+- [ ] `label` Tool
+- [ ] `aria-label` Meeting tool
+- [ ] `aria-label` Meeting link
+- [ ] `aria-label` Start time
+- [ ] `label` Agenda (optional)
+- [ ] `aria-label` Agenda
+- [ ] `message` Urgent meeting live:
+- [ ] `message` Action added
+- [ ] `message` Minutes saved
+- [ ] `message` Cancelled and invitees told
+- [ ] `message` Saved
+
+## `src/apps/admin/menumod.jsx` (38)
+
+- [ ] `text` Take off sale
+- [ ] `text` Dismiss
+- [ ] `text` Put back on sale
+- [ ] `text` ; return (
+- [ ] `text` Take a dish off sale quickly if it could harm someone, then explain why. Putting it back needs a different person when one exists. Signals are prompts from the menu data and may be wrong. This changes the dish’s on/off switch in this app’s menu.
+- [ ] `text` Flag a dish
+- [ ] `text` Flag
+- [ ] `text` none recorded
+- [ ] `text` Not checked
+- [ ] `text` Matches
+- [ ] `text` Does not match
+- [ ] `text` A price this many times above or below the restaurant’s usual shows as a signal
+- [ ] `text` Change
+- [ ] `text` 3 is a starting value. 0 turns it off.
+- [ ] `text` A price change of at least this many percent opens a flag for review (after the change, it does not block it)
+- [ ] `text` 50 is a starting value. 0 turns it off.
+- [ ] `label` Open flags
+- [ ] `label` Off sale
+- [ ] `label` Signals
+- [ ] `empty` Nothing here.
+- [ ] `empty` Nothing stands out.
+- [ ] `title` Pictures and price history
+- [ ] `sub` Recording a picture check means a person looked at it. There is no automatic image analysis.
+- [ ] `empty` No dishes.
+- [ ] `title` Settings
+- [ ] `sub` Super admin only.
+- [ ] `label` Save flag
+- [ ] `label` Save
+- [ ] `label` Record and flag
+- [ ] `title` Price change review threshold
+- [ ] `title` Price signal factor
+- [ ] `prop:label` Dish
+- [ ] `prop:label` Reason
+- [ ] `prop:label` What is wrong
+- [ ] `prop:label` Your reason
+- [ ] `prop:label` What is wrong with it
+- [ ] `prop:label` Percent
+- [ ] `prop:label` Factor
+
+## `src/apps/admin/misc.jsx` (167)
+
+- [ ] `text` New code
+- [ ] `text` Edit
+- [ ] `text` Delete
+- [ ] `text` Save code
+- [ ] `text` Code
+- [ ] `text` Description shown to customers
+- [ ] `text` Type
+- [ ] `text` Percentage off
+- [ ] `text` Amount off
+- [ ] `text` Maximum discount in naira (0 = none)
+- [ ] `text` Where it works
+- [ ] `text` Food orders (FoodVerse pays)
+- [ ] `text` Chef bookings (comes off FoodVerse's fee)
+- [ ] `text` Catering (comes off FoodVerse's fee)
+- [ ] `text` Everything
+- [ ] `text` Minimum cart in naira (0 = none)
+- [ ] `text` Most times it can be used in total (0 = no limit)
+- [ ] `text` Times one person can use it (1 = once only)
+- [ ] `text` No limit per person: the same customer can use it again and again
+- [ ] `text` First order only (customers with no earlier order or booking)
+- [ ] `text` !t || OPR.validHM(t), bad = !okT(v.open) || !okT(v.close) || (v.on && (!v.open || !v.close)) || (!!v.from !== !!v.to) || (v.from && v.to && unloc(v.to)
+- [ ] `text` ; return (
+- [ ] `text` Limit ordering to set hours
+- [ ] `text` Hours apply
+- [ ] `text` AI features the platform permits
+- [ ] `text` A written record of what AI may be used for. Features outside this list should not be switched on.
+- [ ] `text` Save
+- [ ] `text` Check the times: use 24-hour HH:MM, give both or neither, and the end must be after the start.
+- [ ] `text` Pause ordering for maintenance
+- [ ] `text` Ordering paused
+- [ ] `text` Customers see the message below when they try to order.
+- [ ] `text` Check the numbers: the minimum cannot be more than the maximum.
+- [ ] `text` = 0 && v.chefFeePct
+- [ ] `text` = 0 && v.caterFeePct
+- [ ] `text` = 10 && v.depositPct
+- [ ] `text` = 0 && v.deliveryFee
+- [ ] `text` ; const eg = Math.round(30000 * (v.chefFeePct || 0) / 100); return (
+- [ ] `text` What each setting does, in plain words
+- [ ] `text` Chef booking fee (%)
+- [ ] `text` FoodVerse's charge on top of what the chef charges. The customer sees it as its own line in the contract. The chef's fee is not reduced.
+- [ ] `text` Catering fee (%)
+- [ ] `text` The same idea for events, calculated on food, add-ons and delivery.
+- [ ] `text` Catering deposit (%)
+- [ ] `text` Paid to the caterer when they confirm, so they can buy ingredients. The balance stays in escrow until after the event.
+- [ ] `text` Delivery fee (₦)
+- [ ] `text` A flat charge per food order. Most of it goes to the courier.
+- [ ] `text` Restaurant commission (%)
+- [ ] `text` What FoodVerse keeps from food sales once an order is delivered. It is not taken from cancelled or refunded orders.
+- [ ] `text` Two-person approval above (₦)
+- [ ] `text` Refunds and dispute splits at or above this amount need a second admin to agree, so no single person can move large sums. 0 turns it off, which is not recommended.
+- [ ] `text` High-value review threshold (₦)
+- [ ] `text` Contracts at or above this amount appear in Approvals so a person checks them before work starts.
+- [ ] `text` What changing a number does.
+- [ ] `text` It applies to new quotes straight away. Contracts already signed keep the price they were signed at. Every change needs a reason, is saved in the audit log with your email, and a fee change needs a second admin to approve. Raise fees slowly: customers and providers see them.
+- [ ] `text` Tax.
+- [ ] `text` The tax card shows how VAT on FoodVerse's own fee is worked out. It is a reporting aid, not tax advice, so confirm rates with your accountant.
+- [ ] `text` Save changes
+- [ ] `text` Discard
+- [ ] `text` Fees 0 to 30%, deposit 10 to 100%, delivery fee up to ₦10,000.
+- [ ] `text` Chef fee ₦30,000
+- [ ] `text` Event of ₦500,000
+- [ ] `text` Food order
+- [ ] `text` Changes are written to the audit log with your email.
+- [ ] `text` Title
+- [ ] `text` Message
+- [ ] `text` Send notice
+- [ ] `text` Nothing sent yet.
+- [ ] `text` Verify the log
+- [ ] `text` Export CSV
+- [ ] `text` The log is intact.
+- [ ] `text` The log does not verify.
+- [ ] `text` What is the Seal?
+- [ ] `text` Every entry gets a short fingerprint (a hash) worked out from its own content plus the seal of the entry before it, so the entries form a chain. If anyone edited or deleted an old entry, its seal and every later one would stop matching. Press
+- [ ] `text` to re-check the whole chain. The 8 characters shown are the start of the full seal.
+- [ ] `text` means the entry was written before sealing existed.
+- [ ] `text` Include personal details (emails, phone, addresses)
+- [ ] `text` Why do you need them?
+- [ ] `text` Passwords are never included. Every export is written to the audit log and listed below.
+- [ ] `text` Reset everything
+- [ ] `text` Clears orders, contracts, promos and notes. The audit log is kept. A backup is saved first so you can restore it.
+- [ ] `text` Only the super admin can reset data.
+- [ ] `text` Restore it
+- [ ] `text` New campaign
+- [ ] `text` Remove
+- [ ] `text` Applies to
+- [ ] `text` Everyone
+- [ ] `text` New customers only
+- [ ] `text` num(t[k])
+- [ ] `text` Save tax and rates
+- [ ] `text` No changes yet.
+- [ ] `title` Promotions
+- [ ] `sub` Customers enter these codes in their cart
+- [ ] `empty` No promo codes.
+- [ ] `placeholder` EAT20
+- [ ] `aria-label` Description
+- [ ] `aria-label` Value
+- [ ] `aria-label` Cap
+- [ ] `aria-label` Scope
+- [ ] `aria-label` Minimum cart
+- [ ] `aria-label` Total uses
+- [ ] `aria-label` Uses per person
+- [ ] `text` Carts using this code lose the discount.
+- [ ] `title` Operating hours, maintenance window and AI record
+- [ ] `sub` Hours use the Lagos clock. Outside them, or inside the window, checkout is refused with your message.
+- [ ] `title` Order limits, maintenance and gateway rate
+- [ ] `sub` Blank means no limit. Applied to new food orders straight away.
+- [ ] `aria-label` Pause ordering
+- [ ] `title` How fees and settings work
+- [ ] `sub` Read this before changing anything
+- [ ] `title` Fees and deposits
+- [ ] `sub` Applies to new quotes. Contracts already signed keep their price.
+- [ ] `title` What customers will see
+- [ ] `sub` Live preview of your numbers
+- [ ] `title` Save these settings?
+- [ ] `text` New quotes use them immediately. Existing contracts are unchanged. The reason is kept with the change.
+- [ ] `title` Send a notice
+- [ ] `sub` Appears in the notifications of the people you choose
+- [ ] `title` Recently sent
+- [ ] `sub` What people received, word for word. They can reply from the notice, and replies arrive in Messages.
+- [ ] `placeholder` Search the log
+- [ ] `aria-label` Search audit log
+- [ ] `empty` Nothing logged.
+- [ ] `title` Export
+- [ ] `sub` A copy of this prototype's data as JSON. Personal details are masked unless you ask for them.
+- [ ] `aria-label` Include personal details
+- [ ] `aria-label` Export reason
+- [ ] `title` Reset the demo
+- [ ] `sub` Restores the sample data and settings
+- [ ] `title` Reset all data?
+- [ ] `text` Type RESET to confirm. A backup is saved first and the audit log is kept.
+- [ ] `label` Reset
+- [ ] `label` Live offers
+- [ ] `label` Discounts given
+- [ ] `sub` Across all offers
+- [ ] `label` Times used
+- [ ] `title` Campaigns and provider offers
+- [ ] `sub` Applied automatically to every order or booking that meets the criteria. Pausing or removing one stops it applying straight away; signed contracts keep their price.
+- [ ] `empty` No offers yet.
+- [ ] `sub` Applies automatically, no code needed
+- [ ] `label` Name customers see
+- [ ] `aria-label` Campaign name
+- [ ] `hint` Leave on Everyone to cover all of them.
+- [ ] `aria-label` Target
+- [ ] `aria-label` Discount percent
+- [ ] `label` Minimum spend in naira (0 = none)
+- [ ] `aria-label` Minimum spend
+- [ ] `aria-label` Maximum discount
+- [ ] `label` Starts (optional)
+- [ ] `hint` Leave empty to start straight away
+- [ ] `label` Start date
+- [ ] `label` Ends (optional)
+- [ ] `hint` Leave empty to run until you stop it
+- [ ] `label` End date
+- [ ] `title` Tax and currency
+- [ ] `sub` VAT is shown as included in the FoodVerse fee. Rates are for display only; customers always pay in naira.
+- [ ] `title` Change history
+- [ ] `sub` Every setting change with what it was before, who made it and why
+- [ ] `message` Code: 4 to 14 letters or numbers
+- [ ] `message` Add a short description
+- [ ] `message` Enter a value above 0
+- [ ] `message` A percentage cannot exceed 100
+- [ ] `message` Promo saved
+- [ ] `message` Deleted
+- [ ] `message` Add a title and a message
+- [ ] `message` Say why you need personal details
+- [ ] `message` Backup restored. Sign in again.
+- [ ] `message` Removed
+
+## `src/apps/admin/moderation.jsx` (22)
+
+- [ ] `text` Hide
+- [ ] `text` Keep
+- [ ] `text` Record appeal
+- [ ] `text` Restore
+- [ ] `text` Uphold hiding
+- [ ] `text` ; return (
+- [ ] `text` Hide a review only for a specific reason, such as abuse, private details or a fake. A low rating alone is never enough. The person who reports a review should not be the one who decides it, and an appeal goes to someone who did neither. Customer reviews are not yet stored as text in the app, so reviews are entered here by hand when they are reported.
+- [ ] `text` Report a review
+- [ ] `label` Waiting for a decision
+- [ ] `label` Hidden
+- [ ] `label` Hidden with 1 or 2 stars
+- [ ] `empty` Nothing here.
+- [ ] `label` Report
+- [ ] `label` Save decision
+- [ ] `prop:label` Order reference
+- [ ] `prop:label` Restaurant or chef
+- [ ] `prop:label` Rating (1 to 5)
+- [ ] `prop:label` Review text
+- [ ] `prop:label` Reason
+- [ ] `prop:label` Why it is reported
+- [ ] `prop:label` Your reason
+- [ ] `prop:label` Why the business appeals
+
+## `src/apps/admin/pages.jsx` (162)
+
+- [ ] `text` D.transactions(s), [s]), q = D.queues(s), m = D.monitor(s), r = D.report(s, 7), rec = D.reconcile(s, tx); const held = D.sumKind(tx, ['hold']), fees = D.sumKind(tx, ['fee']); return (
+- [ ] `text` Nothing needs your attention.
+- [ ] `text` All transactions
+- [ ] `text` Escrow reconciliation
+- [ ] `text` Contract ledgers
+- [ ] `text` Dispute rate
+- [ ] `text` Order cancel rate
+- [ ] `text` Suspended accounts
+- [ ] `text` p.name).join(' ')).toLowerCase().includes(q.toLowerCase()))); const rec = D.reconcile(s, all); return (
+- [ ] `text` Reconcile a statement
+- [ ] `text` Received − released − refunded − held
+- [ ] `text` A difference here usually means a food order with a custom delivery fee or a promo. Open the order to see its split.
+- [ ] `text` All time
+- [ ] `text` Last 24h
+- [ ] `text` Last 7 days
+- [ ] `text` Last 30 days
+- [ ] `text` Export
+- [ ] `text` Showing the latest 80. Export for the full list.
+- [ ] `text` Waiting time turns amber after 12h and red after 24h.
+- [ ] `text` x.status === 'verified').length; return
+- [ ] `text` can('verify') ?
+- [ ] `text` Verify
+- [ ] `text` Reject
+- [ ] `text` can('approve') ?
+- [ ] `text` Mark reviewed
+- [ ] `text` can('payouts') ?
+- [ ] `text` Mark paid
+- [ ] `text` Mark failed
+- [ ] `text` c.status === 'disputed'); return (
+- [ ] `text` None
+- [ ] `text` Allergy
+- [ ] `text` No alerts. Everything is on track.
+- [ ] `text` b.t0 - a.t0); return (
+- [ ] `text` Flagged
+- [ ] `text` b.createdAt - a.createdAt); return (
+- [ ] `text` p.type === k).length; return (
+- [ ] `text` Suspended only
+- [ ] `text` t.kind === 'payout'), holds = s.admin.payoutHold; const owners = [['rest', s.rest.profile.name, 'Restaurant'], ['courier', s.courier.name, 'Courier'], ['chef', 'Chef Amaka Obi', 'Chef']]; return (
+- [ ] `text` can('payouts') ? (o.hold ?
+- [ ] `text` Release
+- [ ] `text` Hold
+- [ ] `text` D.report(s, +days), [s, days]); const mix = [['Food orders', r.food, 'amber'], ['Chef bookings', r.chef, 'teal'], ['Catering', r.cat, 'indigo']]; return (
+- [ ] `text` Export CSV
+- [ ] `text` Gross volume
+- [ ] `text` What customers paid, including food, delivery and fees. Not FoodVerse's income.
+- [ ] `text` Platform fees
+- [ ] `text` What FoodVerse keeps once an order or contract completes, VAT included.
+- [ ] `text` Held in escrow
+- [ ] `text` Customer money not yet released. It belongs to the contract, not to FoodVerse.
+- [ ] `text` Settled payout
+- [ ] `text` Only a payout confirmed against a bank or provider reference. Approved or sent is not settled.
+- [ ] `text` Period and currency
+- [ ] `text` The days chosen above, in naira, in Lagos time. Cancelled and refunded items are left out of volume.
+- [ ] `text` Contract dispute rate
+- [ ] `text` Contract cancel rate
+- [ ] `text` Food order cancel rate
+- [ ] `text` Not added.
+- [ ] `text` Dismiss
+- [ ] `text` Pending
+- [ ] `text` Withdraw
+- [ ] `text` Approve
+- [ ] `text` Decline
+- [ ] `text` You asked for these, so a different admin has to approve them. Sign in as that admin, or use Governance.
+- [ ] `text` a.role === 'admin').length
+- [ ] `text` Only one admin.
+- [ ] `text` Fees, settings, team changes and partner terms are blocked until a second admin is added, because nobody could approve them independently.
+- [ ] `text` Add admin
+- [ ] `text` sup && m.email !== me ?
+- [ ] `text` Always on
+- [ ] `text` : sup ?
+- [ ] `text` Remove
+- [ ] `text` You
+- [ ] `text` Colour key
+- [ ] `label` Platform revenue
+- [ ] `sub` Fees released to FoodVerse
+- [ ] `sub` Not yet released
+- [ ] `label` Needs approval
+- [ ] `sub` Applications, documents, reviews
+- [ ] `label` Open disputes
+- [ ] `label` Live orders
+- [ ] `title` Health at a glance
+- [ ] `sub` Last 30 days against targets: green is fine, amber is watch, red is act
+- [ ] `title` Volume, last 7 days
+- [ ] `sub` Customer payments received
+- [ ] `title` Needs attention
+- [ ] `title` Money in the last transactions
+- [ ] `title` Platform health
+- [ ] `sub` Checks that run on every update
+- [ ] `label` Received from customers
+- [ ] `label` Released and refunded
+- [ ] `title` Reconciliation
+- [ ] `sub` Money in must equal money out plus money held
+- [ ] `aria-label` Period
+- [ ] `placeholder` Search id, party, reference
+- [ ] `empty` No transactions match.
+- [ ] `title` Partner applications
+- [ ] `sub` Restaurants and couriers asking to join
+- [ ] `empty` No applications waiting.
+- [ ] `title` Document verification
+- [ ] `sub` Check the document, then verify or reject with a reason
+- [ ] `empty` All documents are verified.
+- [ ] `title` High-value contracts
+- [ ] `empty` Nothing above the threshold.
+- [ ] `title` Payouts in progress
+- [ ] `sub` Withdrawals still processing
+- [ ] `empty` No payouts are waiting.
+- [ ] `title` Reject document
+- [ ] `label` Funds frozen
+- [ ] `label` Resolved
+- [ ] `title` Disputes
+- [ ] `sub` Open one to see the evidence and decide
+- [ ] `label` Couriers online
+- [ ] `label` Restaurants
+- [ ] `sub` Royal Taste status
+- [ ] `title` Order board
+- [ ] `sub` Updates live
+- [ ] `title` Alerts
+- [ ] `sub` What could go wrong next
+- [ ] `placeholder` Search orders
+- [ ] `empty` No orders.
+- [ ] `empty` Nothing here.
+- [ ] `label` Accounts and partners
+- [ ] `label` Suspended
+- [ ] `label` High risk
+- [ ] `placeholder` Search name or email
+- [ ] `empty` No one matches.
+- [ ] `label` Paid out
+- [ ] `label` Processing
+- [ ] `label` Parties on hold
+- [ ] `title` Payout controls
+- [ ] `sub` Hold a party's withdrawals while you investigate. Escrow is not affected.
+- [ ] `title` Withdrawal history
+- [ ] `empty` No withdrawals yet.
+- [ ] `label` Refunds
+- [ ] `title` Daily volume
+- [ ] `sub` Customer payments
+- [ ] `title` Where the money comes from
+- [ ] `sub` Pick the view that suits you
+- [ ] `title` Top restaurants
+- [ ] `empty` No delivered orders in this period.
+- [ ] `title` Top chefs and caterers
+- [ ] `empty` No bookings in this period.
+- [ ] `title` What these numbers mean
+- [ ] `sub` They are different measures. Do not swap one for another.
+- [ ] `title` Customer ratings
+- [ ] `sub` Average stars out of 5, from delivered orders. Each part is rated separately.
+- [ ] `title` Quality
+- [ ] `sub` Lower is better
+- [ ] `title` Waiting for approval
+- [ ] `sub` Team changes need a second admin. Nothing has changed yet.
+- [ ] `title` Admin team
+- [ ] `sub` Everyone with access to this console
+- [ ] `title` What each role can do
+- [ ] `title` Add an admin
+- [ ] `text` They sign in at the same screen with this email.
+- [ ] `label` Add
+- [ ] `label` Name
+- [ ] `label` Email
+- [ ] `label` Role
+- [ ] `text` They lose access immediately.
+- [ ] `prop:error` Approved. The change is now live.
+- [ ] `message` Enter a name and a valid email
+
+## `src/apps/admin/partners.jsx` (64)
+
+- [ ] `text` d.status !== 'verified').length], ...(m ? [['money', 'Earnings']] : []), ...(p.type === 'supplier' ? [['orders', 'Orders', pos.length]] : [])]; const tk = p.type === 'creator' ? 'commissionPct' : p.type === 'franchise' ? 'royaltyPct' : 'payDays'; return (
+- [ ] `text` Approve
+- [ ] `text` Reject
+- [ ] `text` Suspend
+- [ ] `text` Restore
+- [ ] `text` Suspended
+- [ ] `text` Rejected
+- [ ] `text` Terms
+- [ ] `text` Change terms
+- [ ] `text` Changes to terms need a second admin when more than one admin exists.
+- [ ] `text` Verify
+- [ ] `text` Approve payout
+- [ ] `text` Approving a payout is an instruction, not a transfer. FoodVerse does not move the money from here. Send it from your bank or provider, enter the reference, then confirm it settled. Only a confirmed payout counts as paid.
+- [ ] `text` Mark sent
+- [ ] `text` Confirm settled
+- [ ] `text` Failed
+- [ ] `text` Retry
+- [ ] `text` No purchase orders yet.
+- [ ] `text` (['creator', 'franchise'].includes(p.type) ? partnerMoney(s, p) : null); return (
+- [ ] `text` : can('approve') &&
+- [ ] `text` Record purchase order
+- [ ] `text` (tab === 'supplier' ? (p.categories || []).join(', ') : tab === 'creator' ?
+- [ ] `text` can('approve') ?
+- [ ] `text` Cancel
+- [ ] `text` Dispute
+- [ ] `text` Record a purchase order
+- [ ] `text` Royal Taste Restaurant
+- [ ] `text` Chef Amaka Obi
+- [ ] `text` Record
+- [ ] `aria-label` Terms value
+- [ ] `label` Settled
+- [ ] `label` Due now
+- [ ] `placeholder` Amount in naira
+- [ ] `aria-label` Payout amount
+- [ ] `text` They are told it was not approved.
+- [ ] `text` Say what is wrong so they can fix it.
+- [ ] `label` Save
+- [ ] `sub` They start as pending until every document is verified
+- [ ] `label` Name
+- [ ] `aria-label` Partner name
+- [ ] `label` Email
+- [ ] `aria-label` Partner email
+- [ ] `aria-label` Contact
+- [ ] `label` Referral code
+- [ ] `hint` 4 to 14 letters or numbers. Customers type it at checkout.
+- [ ] `label` What they supply
+- [ ] `hint` Separate with commas
+- [ ] `aria-label` Supplies
+- [ ] `label` Outlets in the group
+- [ ] `label` Partners
+- [ ] `label` Owed to creators and franchises
+- [ ] `label` Open purchase orders
+- [ ] `title` Purchase orders
+- [ ] `sub` Ingredient orders from restaurants and chefs to suppliers. These are records; payment is made outside FoodVerse.
+- [ ] `empty` No purchase orders.
+- [ ] `text` Give a reason. It is kept with the order.
+- [ ] `label` Confirm
+- [ ] `label` Supplier
+- [ ] `label` Buyer
+- [ ] `label` What is ordered
+- [ ] `aria-label` Items
+- [ ] `label` Value in naira
+- [ ] `aria-label` Order value
+- [ ] `message` Sent for a second admin to approve
+
+## `src/apps/admin/playbook.jsx` (14)
+
+- [ ] `text` Starting steps, not legal advice. Your food-safety adviser should review and edit them. Mark each step with what was done.
+- [ ] `text` Reopen
+- [ ] `text` Done
+- [ ] `text` Edit these steps
+- [ ] `text` Close
+- [ ] `aria-label` Playbook
+- [ ] `title` Mark step done
+- [ ] `label` Save
+- [ ] `title` Reopen step
+- [ ] `text` One step per line. Done steps keep their record if the wording is unchanged.
+- [ ] `label` Save steps
+- [ ] `prop:label` What was done
+- [ ] `prop:label` Why
+- [ ] `prop:label` Steps
+
+## `src/apps/admin/pricing.jsx` (22)
+
+- [ ] `text` Fee changes are proposed here, checked against a guardrail (the largest one-step change in percent of the current value), and approved by a second admin. The preview is an estimate from orders already delivered, not a forecast. Confirm any tax or legal point with your accountant.
+- [ ] `text` Send for approval
+- [ ] `text` Largest one-step change
+- [ ] `text` Change
+- [ ] `text` 20% is a starting value.
+- [ ] `text` p.exceeded.length ?
+- [ ] `text` Over, confirmed
+- [ ] `text` Within
+- [ ] `text` Cancel
+- [ ] `title` Propose a change
+- [ ] `sub` Fill in only what should change.
+- [ ] `label` Start date (optional)
+- [ ] `hint` Leave blank to apply when approved. A start date must be after today.
+- [ ] `label` Why
+- [ ] `title` Guardrail
+- [ ] `sub` Super admin only. 0 turns it off.
+- [ ] `title` Proposals
+- [ ] `empty` No proposals yet.
+- [ ] `label` Save
+- [ ] `prop:label` Percent
+- [ ] `message` Cancelled.
+- [ ] `message` Saved.
+
+## `src/apps/admin/profiles.jsx` (13)
+
+- [ ] `text` not enough data
+- [ ] `text` How these are worked out.
+- [ ] `text` sh ? v(hours(r.id)) :
+- [ ] `text` server not connected
+- [ ] `text` What this is.
+- [ ] `text` Every notice the app sends is listed here with who it went to (a role, never a name), why it was sent and whether it was a service message or marketing. When a server is connected this shows the server’s log: push notices about live orders and notices phones reported (marked device-reported). Without a server it shows this device’s own notices. There is no SMS or email sending, so none is logged.
+- [ ] `text` Download CSV
+- [ ] `empty` No restaurants yet.
+- [ ] `empty` No couriers with jobs yet.
+- [ ] `empty` No customers yet.
+- [ ] `placeholder` Search the log
+- [ ] `aria-label` Search communications
+- [ ] `empty` Nothing sent yet.
+
+## `src/apps/admin/recbooks.jsx` (19)
+
+- [ ] `text` hasRolePerm(role, BK.BOOKS[k].perm) || hasRolePerm(role, 'audit.view') || hasRolePerm(role, 'approve')); const [id, setId] = useState(ids[0]), [ask, setAsk] = useState(null), [q, setQ] = useState(''), [showVoid, setShowVoid] = useState(false); if (!ids.length) return
+- [ ] `text` Your role has no record books.
+- [ ] `text` Signed registers kept by staff. Rows are never deleted: a wrong row is voided with a reason, and every change is kept with who made it. Nothing here is filled in for you, and statutory content must come from the regulator or your adviser.
+- [ ] `text` Show voided
+- [ ] `text` Download (CSV)
+- [ ] `text` Add a row
+- [ ] `text` BK.label(book, c, r.v[c]) ||
+- [ ] `text` Void
+- [ ] `text` Open
+- [ ] `text` Edit
+- [ ] `aria-label` Book
+- [ ] `placeholder` Search
+- [ ] `empty` Nothing recorded yet.
+- [ ] `label` Save
+- [ ] `prop:label` Why (kept with the change)
+- [ ] `message` Could not start the download.
+- [ ] `message` Saved as
+- [ ] `message` Saved
+- [ ] `message` Voided
+
+## `src/apps/admin/recon.jsx` (30)
+
+- [ ] `text` !used.has(t.key) && Math.abs(t.amount - a)
+- [ ] `text` What is reconciliation, and how does this work?
+- [ ] `text` Your bank or Paystack keeps its own record of money that moved. FoodVerse keeps another. Reconciling compares them line by line so differences show up before they turn into losses.
+- [ ] `text` Download a statement from your bank or the Paystack dashboard as CSV and upload it here, or paste it.
+- [ ] `text` Each statement line is matched first by its reference (an order or booking ID inside the reference text), then by amount within a day and a half.
+- [ ] `text` You get five groups:
+- [ ] `text` Matched
+- [ ] `text` (agree),
+- [ ] `text` Amount differs
+- [ ] `text` (same reference, different money),
+- [ ] `text` On the statement but not in FoodVerse
+- [ ] `text` (money you cannot explain),
+- [ ] `text` In FoodVerse but not on the statement
+- [ ] `text` (a payment or payout the bank never saw) and
+- [ ] `text` Duplicates
+- [ ] `text` (the same reference twice).
+- [ ] `text` Anything outside Matched needs a person to look. This tool only reads and compares. It changes nothing and nothing leaves your browser.
+- [ ] `text` Upload a CSV or paste it. It needs a header row with a reference column and an amount column; date and status are used when present. Nothing leaves your browser.
+- [ ] `text` Compare
+- [ ] `text` Export result
+- [ ] `title` Reconcile a statement
+- [ ] `sub` Compare a bank or Paystack statement with FoodVerse's records
+- [ ] `aria-label` Statement file
+- [ ] `aria-label` Statement CSV
+- [ ] `title` On the statement, not in FoodVerse
+- [ ] `title` In FoodVerse, not on the statement
+- [ ] `title` Duplicate references on the statement
+- [ ] `prop:error` The file needs a header row and at least one transaction.
+- [ ] `prop:error` No amount column found. Name it "amount".
+- [ ] `prop:error` No reference column found. Name it "reference".
+
+## `src/apps/admin/refunds.jsx` (49)
+
+- [ ] `text` Approve
+- [ ] `text` Decline
+- [ ] `text` Pay out
+- [ ] `text` Reverse
+- [ ] `text` Mark recovered
+- [ ] `text` one person, two keys
+- [ ] `text` = R.cfg.slaHours &&
+- [ ] `text` Past target
+- [ ] `text` Refunds on delivered food orders use three keys: one person asks, a different person approves, and a third pays out. If no one else can hold a key, the same person may, and it is flagged. Amounts at or above the approval limit need a Super admin. This screen records decisions; it does not send money to any bank.
+- [ ] `text` Ask for a refund
+- [ ] `text` All clear.
+- [ ] `text` Target time per step (hours)
+- [ ] `text` Change
+- [ ] `text` 24 is a starting value. Set what suits you. Super admin only.
+- [ ] `text` Today is closed
+- [ ] `text` Close today
+- [ ] `text` c.countersign ?
+- [ ] `text` same person (no one else could)
+- [ ] `text` Countersign
+- [ ] `label` Waiting for approval
+- [ ] `label` Approved, to pay out
+- [ ] `label` Paid out
+- [ ] `label` Money checks
+- [ ] `empty` Nothing waiting.
+- [ ] `empty` No refunds yet.
+- [ ] `title` Checks to look at
+- [ ] `sub` Red items stop the day from being closed.
+- [ ] `title` Close the day
+- [ ] `sub` Closing records that the day’s refunds were checked. A different admin countersigns.
+- [ ] `empty` No days closed yet.
+- [ ] `text` Only delivered orders can be refunded here.
+- [ ] `label` Send for approval
+- [ ] `label` Record payout
+- [ ] `text` Record that the restaurant, courier or sharing agreement has covered its share.
+- [ ] `label` Save
+- [ ] `title` Target time per step
+- [ ] `text` Hours. 0 turns it off.
+- [ ] `text` Records that you checked today’s refunds.
+- [ ] `prop:label` Order
+- [ ] `prop:label` Amount
+- [ ] `prop:label` Reason
+- [ ] `prop:label` Who bears the cost
+- [ ] `prop:label` Refund as
+- [ ] `prop:label` What happened
+- [ ] `prop:label` Note (optional)
+- [ ] `prop:label` Why
+- [ ] `prop:label` Payment reference (optional)
+- [ ] `prop:label` How (optional)
+- [ ] `prop:label` Hours
+
+## `src/apps/admin/register.jsx` (39)
+
+- [ ] `text` This is a register and a specification, not a promise that every item is captured. “Built” means this app already holds that information. Retention periods, mandatory or optional choices, who may see each field and lawful bases are left blank: set by you or your adviser. Sensitivity levels and priorities are proposals you can change. Each change is signed in the audit log.
+- [ ] `text` c.n + '. ' + c.name).join('; ') :
+- [ ] `text` Holds records from other domains (reports, audit)
+- [ ] `text` All areas
+- [ ] `text` Any status
+- [ ] `text` Any priority
+- [ ] `text` Any class
+- [ ] `text` Clear
+- [ ] `text` r.retention ||
+- [ ] `text` not set
+- [ ] `text` can ?
+- [ ] `text` Edit
+- [ ] `text` lim &&
+- [ ] `label` Fields in the register
+- [ ] `label` Built in this app
+- [ ] `label` Partly built
+- [ ] `label` Launch-critical (P0) built
+- [ ] `label` No retention period set
+- [ ] `title` Central information architecture
+- [ ] `sub` Record once, link to the right records, reuse everywhere. Each area belongs to one domain.
+- [ ] `title` Sensitivity classes and priorities
+- [ ] `sub` Proposed starting points from the paper
+- [ ] `placeholder` Search fields
+- [ ] `aria-label` Area
+- [ ] `aria-label` Status
+- [ ] `aria-label` Priority
+- [ ] `aria-label` Class
+- [ ] `empty` No fields match.
+- [ ] `label` Save
+- [ ] `prop:label` Description (what it means)
+- [ ] `prop:label` Retention period (set by you or your adviser)
+- [ ] `prop:label` Who may see it
+- [ ] `prop:label` How it is verified
+- [ ] `prop:label` Responsible department
+- [ ] `prop:label` Mandatory or optional
+- [ ] `prop:label` Sensitivity class
+- [ ] `prop:label` Why
+- [ ] `message` Could not start the download.
+- [ ] `message` Saved and logged.
+
+## `src/apps/admin/registers.jsx` (13)
+
+- [ ] `text` Overdue
+- [ ] `text` (v ? 'Yes' :
+- [ ] `text` Starter records.
+- [ ] `text` The rows below are examples to show how each register works. Add your own records, and every action is checked against your role, needs a written reason, and is signed in the audit log.
+- [ ] `text` Add record
+- [ ] `text` Example
+- [ ] `text` a[1].includes(r.st) ?
+- [ ] `text` History
+- [ ] `text` Save record
+- [ ] `text` : t === 'bool' ?
+- [ ] `text` Yes
+- [ ] `empty` No records yet.
+- [ ] `label` Confirm
+
+## `src/apps/admin/restops.jsx` (24)
+
+- [ ] `text` not set
+- [ ] `text` Edit
+- [ ] `text` ); const nb = rec.branches.length, fp = OP.filled(rec.profile, OP.PROFILE), fk = OP.filled(rec.kitchen, OP.KITCHEN), fc = OP.filled(rec.commercial, OP.COMMERCIAL); return (
+- [ ] `text` These are records kept by FoodVerse staff for each restaurant. They start blank: the restaurant or your onboarding team supplies the values. Capacity, hours and commercial terms are recorded here and are not yet enforced by the order flow. Every change needs a reason and is signed in the audit log.
+- [ ] `text` The commission rate is a platform setting (Settings). Bank account details stay with the restaurant’s payout setup. Tax treatment is for your accountant.
+- [ ] `text` Add a branch
+- [ ] `text` can ?
+- [ ] `text` Possible duplicate dishes
+- [ ] `text` Same restaurant, almost the same name. Check and take one off sale if it is a repeat.
+- [ ] `text` Recalled
+- [ ] `text` : v === 'watch' ?
+- [ ] `text` Investigating
+- [ ] `label` Business profile
+- [ ] `label` Branches
+- [ ] `label` Kitchen
+- [ ] `label` Commercial terms
+- [ ] `aria-label` Restaurant
+- [ ] `empty` No branches recorded yet.
+- [ ] `empty` No dishes.
+- [ ] `label` Save
+- [ ] `text` Your role can view but not change menu detail.
+- [ ] `label` Close
+- [ ] `prop:label` Why
+- [ ] `prop:detail` + d.name} text={x.hist.length ?
+
+## `src/apps/admin/riderlive.jsx` (10)
+
+- [ ] `text` Safety tool, not a tracker.
+- [ ] `text` You see a rider only while they are online, never off shift. You must say why, each look is written to the audit log, and the rider sees the time, your role and your reason. The trail is deleted after 30 days. A rider can hide their position from customers, but not from this screen while on shift. They are told this.
+- [ ] `text` Connect the live server (Live server page) to see riders. Positions are only kept on the server.
+- [ ] `text` Last 8 h trail
+- [ ] `text` No points in that time.
+- [ ] `title` Look at riders on shift
+- [ ] `sub` Needs a reason of at least 12 characters
+- [ ] `label` Why do you need this?
+- [ ] `placeholder` e.g. Customer says the rider is lost, order FV-1042
+- [ ] `empty` No rider is online right now.
+
+## `src/apps/admin/security.jsx` (25)
+
+- [ ] `text` Two-step sign-in
+- [ ] `text` Off
+- [ ] `text` After your password, the app asks for a 6-digit code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy). It protects the account if the password leaks. Each code works once.
+- [ ] `text` Turn on two-step sign-in
+- [ ] `text` 1. In your authenticator app choose “Enter a setup key” and type this key (spaces do not matter):
+- [ ] `text` Open in my authenticator app
+- [ ] `text` 2. Type the 6-digit code the app shows now:
+- [ ] `text` Confirm and turn on
+- [ ] `text` Cancel
+- [ ] `text` Keep the key somewhere safe. If you lose your phone, the Super admin can reset your two-step sign-in.
+- [ ] `text` Turn off
+- [ ] `text` Two-step sign-in is recorded on this browser. It does not replace the server’s own sign-in rules, and the key is stored with the account here, so use it with the device-level protection you would use for any shared computer.
+- [ ] `text` a.on && a.email !== s.session.email ?
+- [ ] `text` Reset (lost phone)
+- [ ] `aria-label` Code from your app
+- [ ] `aria-label` Your password
+- [ ] `title` My account
+- [ ] `title` Who has it on
+- [ ] `sub` Admin and restaurant accounts
+- [ ] `empty` No admin or restaurant accounts.
+- [ ] `text` Use this only after you have checked it is really them, for example a lost phone. They can turn it on again afterwards. This is recorded in the audit log.
+- [ ] `label` Reset
+- [ ] `prop:label` Why
+- [ ] `message` Two-step sign-in is on
+- [ ] `message` Two-step sign-in is off
+
+## `src/apps/admin/server.jsx` (91)
+
+- [ ] `text` Verify and connect
+- [ ] `text` Back
+- [ ] `text` Connect
+- [ ] `text` Start it with
+- [ ] `text` FV_SECRET=… FV_ADMIN_EMAIL=… FV_ADMIN_PASSWORD=… node server.mjs
+- [ ] `text` . Set FV_CORS to this page's address. The password is sent only to the server you name and is not stored; the sign-in token lasts for this browser tab.
+- [ ] `text` ); if (!d) return
+- [ ] `text` a.status === 'pending'); return (
+- [ ] `text` Refresh
+- [ ] `text` Disconnect
+- [ ] `text` Off
+- [ ] `text` Switch off
+- [ ] `text` This creates a demo customer, chef (Amaka) and restaurant (Royal Taste) on the server, with the password
+- [ ] `text` , then points the phone apps at it. The price you see is replaced by the server's price once the booking is saved, because the server works out its own offers and codes.
+- [ ] `text` Link demo accounts and switch on
+- [ ] `text` r.id === 'royal' ?
+- [ ] `text` Always on (has its own app)
+- [ ] `text` Demo account
+- [ ] `text` Create login
+- [ ] `text` Done
+- [ ] `text` A password is made for you and shown once, on the next screen.
+- [ ] `text` Login created.
+- [ ] `text` Copy the password now. It is not shown again.
+- [ ] `text` On the restaurant's phone: Restaurant app, Settings, Live server, then enter these three.
+- [ ] `text` r.status === 'pending' ?
+- [ ] `text` Approve
+- [ ] `text` Decline
+- [ ] `text` Send pending now
+- [ ] `text` : null; return (
+- [ ] `text` Save these recovery codes now.
+- [ ] `text` Each works once if you lose your phone. They are not shown again.
+- [ ] `text` I have saved them
+- [ ] `text` Set up
+- [ ] `text` 1. In your authenticator app, add an account and
+- [ ] `text` scan this code
+- [ ] `text` , or choose
+- [ ] `text` enter a setup key
+- [ ] `text` and type the key below (spaces do not matter):
+- [ ] `text` 2. Type the 6-digit code the app shows:
+- [ ] `text` Turn on
+- [ ] `text` Cancel
+- [ ] `text` Turn off
+- [ ] `text` Other admins
+- [ ] `text` Reset after a lost phone
+- [ ] `title` Connect to the FoodVerse server
+- [ ] `sub` The server holds real contracts, escrow and the money ledger.
+- [ ] `label` Server address
+- [ ] `label` Admin email
+- [ ] `aria-label` Server admin email
+- [ ] `label` Password
+- [ ] `aria-label` Server admin password
+- [ ] `label` Code from your authenticator app
+- [ ] `hint` Or one of your recovery codes
+- [ ] `aria-label` Two-step code
+- [ ] `title` Use the server for the phone apps
+- [ ] `sub` Chef and catering contracts, escrow and the money ledger then live on the server
+- [ ] `title` Restaurants taking orders on the server
+- [ ] `sub` Restaurants without an app are run by admins from Food orders, and every action is signed
+- [ ] `sub` A server account the restaurant uses on its own phone
+- [ ] `label` Email for this login
+- [ ] `aria-label` Restaurant login email
+- [ ] `aria-label` Server address to give the restaurant
+- [ ] `label` Email
+- [ ] `aria-label` Login email
+- [ ] `label` Password (shown once)
+- [ ] `aria-label` Login password
+- [ ] `label` Contracts
+- [ ] `label` Held in escrow
+- [ ] `label` Fees earned
+- [ ] `label` Integrity problems
+- [ ] `title` Approval requests
+- [ ] `empty` No requests.
+- [ ] `title` Escrow ledger
+- [ ] `sub` Every movement the server recorded, newest first
+- [ ] `title` Transfers to customers and providers
+- [ ] `sub` Refunds and payouts are queued, sent once, and retried if the provider fails
+- [ ] `empty` Nothing queued.
+- [ ] `title` Server audit log
+- [ ] `aria-label` Setup QR code
+- [ ] `title` Two-step sign-in
+- [ ] `sub` A 6-digit code from an authenticator app, asked after your password
+- [ ] `label` Setup key
+- [ ] `aria-label` Code to confirm
+- [ ] `title` Turn off two-step sign-in?
+- [ ] `text` Enter a current code, or a recovery code.
+- [ ] `text` They will sign in with their password alone until they set it up again. Only do this after you have checked it is really them. It is recorded in the audit log.
+- [ ] `label` Reset
+- [ ] `message` That account is not an admin.
+- [ ] `message` Login created for
+- [ ] `message` Server mode off
+- [ ] `message` Server mode is on
+
+## `src/apps/admin/simple.jsx` (17)
+
+- [ ] `text` !r.demo && r.st === 'Active' && r.lic && days(r.lic)
+- [ ] `text` All clear.
+- [ ] `text` Nothing needs you right now.
+- [ ] `text` Switch to Advanced
+- [ ] `title` Deadlines and shortages
+- [ ] `label` Orders in progress
+- [ ] `sub` Right now
+- [ ] `label` Need attention
+- [ ] `label` Waiting for approval
+- [ ] `sub` Applications and documents
+- [ ] `label` Open help requests
+- [ ] `sub` From every app
+- [ ] `title` Needs your attention
+- [ ] `title` Need more tools?
+- [ ] `sub` Advanced adds analytics, money controls, governance registers, the live server and the audit log. Your permissions stay the same in both views.
+- [ ] `prop:sub` Profit is overstated until they do
+- [ ] `prop:sub` Tax figures are provisional
+
+## `src/apps/admin/team.jsx` (61)
+
+- [ ] `text` Unassigned
+- [ ] `text` Release
+- [ ] `text` Assign
+- [ ] `text` Choose…
+- [ ] `text` Team chat is off for you.
+- [ ] `text` A super admin can turn on chat and calls for each admin on the Admin team page. Until then you still get urgent alerts.
+- [ ] `text` How this works.
+- [ ] `text` Messages here are kept for the admin team and are in the audit trail.
+- [ ] `text` Push
+- [ ] `text` sends the message to the chosen admins' phones (and email or SMS if they turned those on).
+- [ ] `text` Calls
+- [ ] `text` open a Jitsi Meet room. FoodVerse does not record calls and the link hides the record button. Chat is saved in this browser demo, so it only reaches admins using the same browser until the live server is connected.
+- [ ] `text` Conversations
+- [ ] `text` New group
+- [ ] `text` Start call
+- [ ] `text` No messages yet.
+- [ ] `text` Join call
+- [ ] `text` Also push to phones
+- [ ] `text` Send
+- [ ] `text` Date.now()); return (
+- [ ] `text` Why this page exists.
+- [ ] `text` It shows, for every admin, what they took on, what they handed back, what they snoozed and what they decided, so work is shared fairly and nobody can quietly avoid it. Counts are signals to start a conversation, not a verdict on a person.
+- [ ] `text` x.woke ?
+- [ ] `text` x.signals.length ?
+- [ ] `text` None
+- [ ] `text` All admins
+- [ ] `text` d.verdict ?
+- [ ] `text` : (d.who !== me || sup) ?
+- [ ] `text` Rate
+- [ ] `text` Yours
+- [ ] `title` Hand this over
+- [ ] `label` Release with note
+- [ ] `text` Whoever takes it next reads this first. It is saved on the item and in the audit log.
+- [ ] `title` Assign to an admin
+- [ ] `text` Only super admins can assign work. The admin is told in Team chat and by push.
+- [ ] `label` Admin
+- [ ] `aria-label` Assign to
+- [ ] `title` Notices for you
+- [ ] `sub` Assignments and snooze alerts
+- [ ] `placeholder` Message (Enter sends, Shift+Enter for a new line)
+- [ ] `aria-label` Team message
+- [ ] `label` Create
+- [ ] `text` Pick who is in it. Only members see it.
+- [ ] `label` Group name
+- [ ] `title` Each admin's workload
+- [ ] `sub` From claims, releases, snoozes and decisions in the audit trail
+- [ ] `title` Snoozed right now
+- [ ] `sub` Who put each one to sleep, why, and when it returns. A snoozed item wakes by itself if it becomes more urgent or passes its deadline.
+- [ ] `empty` Nothing is snoozed.
+- [ ] `title` Hand-over notes
+- [ ] `sub` What admins wrote when they let go of a task
+- [ ] `empty` No hand-overs yet.
+- [ ] `title` Judgement log
+- [ ] `sub` Every decision an admin made. A different admin can rate how it was handled; you cannot rate your own.
+- [ ] `empty` No decisions match.
+- [ ] `title` Rate this decision
+- [ ] `label` Save rating
+- [ ] `label` Verdict
+- [ ] `message` Pick an admin
+- [ ] `message` Sent and pushed to
+- [ ] `message` Rating saved
+
+## `src/apps/admin/trust.jsx` (36)
+
+- [ ] `text` Recommend restriction
+- [ ] `text` Note
+- [ ] `text` Clear
+- [ ] `text` Approve
+- [ ] `text` Decline
+- [ ] `text` A flag is a concern, not a finding. Trust staff can recommend a restriction; a different admin who may suspend accounts decides. If no one else can decide, the same person may and it is flagged. Signals below are prompts from your data and may be wrong. Nothing here accuses anyone: record what was seen and why.
+- [ ] `text` Raise a flag
+- [ ] `text` Paid refunds before a customer shows as a signal
+- [ ] `text` Change
+- [ ] `text` 3 is a starting value. 0 turns it off.
+- [ ] `text` Uses of one promotion code by one customer before it shows as a signal
+- [ ] `text` 3 is a starting value. 0 turns it off. This finds heavy use, not proof of abuse: some codes are meant to be reused.
+- [ ] `label` Open flags
+- [ ] `label` Waiting for a decision
+- [ ] `label` Restricted
+- [ ] `label` Signals to look at
+- [ ] `empty` No open flags.
+- [ ] `empty` No flags yet.
+- [ ] `empty` Nothing stands out.
+- [ ] `title` Settings
+- [ ] `sub` Super admin only.
+- [ ] `label` Save flag
+- [ ] `text` A different admin will decide. Leave days blank for no end date.
+- [ ] `label` Send for decision
+- [ ] `label` Save
+- [ ] `title` Promotion reuse threshold
+- [ ] `title` Refund signal threshold
+- [ ] `prop:label` Person or business
+- [ ] `prop:label` Kind of concern
+- [ ] `prop:label` How serious
+- [ ] `prop:label` What was seen
+- [ ] `prop:label` Days (optional)
+- [ ] `prop:label` Why
+- [ ] `prop:label` Your reason
+- [ ] `prop:label` Uses
+- [ ] `prop:label` Paid refunds
+
+## `src/apps/admin/ui.jsx` (8)
+
+- [ ] `text` ; return (
+- [ ] `text` Cancel
+- [ ] `text` d.v), 1), w = 100 / data.length; return (
+- [ ] `text` This section hit a problem
+- [ ] `text` The rest of the console still works. Saved data from an older version can cause this; resetting the demo data fixes it.
+- [ ] `text` Reset demo data
+- [ ] `aria-label` Close
+- [ ] `aria-label` Money split
+
+## `src/apps/admin/welfare.jsx` (30)
+
+- [ ] `text` r.status === 'closed' ? null :
+- [ ] `text` Note
+- [ ] `text` Close
+- [ ] `text` ; return (
+- [ ] `text` If a courier is in danger now, contact emergency services first. This screen records what happened and that someone checked in. Accidents, harassment and high-seriousness reports cannot be closed until a check-in is recorded.
+- [ ] `text` Report
+- [ ] `text` Longest shift:
+- [ ] `text` Most orders at once:
+- [ ] `text` Change
+- [ ] `text` These are written down for your team. The courier app does not yet enforce them.
+- [ ] `label` Open reports
+- [ ] `label` High seriousness
+- [ ] `label` Not yet checked in with
+- [ ] `empty` No reports.
+- [ ] `title` Dispatch rules
+- [ ] `sub` Starting values. Super admin only. 0 turns a rule off.
+- [ ] `title` Report a courier welfare concern
+- [ ] `label` Save report
+- [ ] `label` Record check-in
+- [ ] `label` Save
+- [ ] `label` Close report
+- [ ] `prop:label` Courier
+- [ ] `prop:label` What happened
+- [ ] `prop:label` How serious
+- [ ] `prop:label` Order reference (optional)
+- [ ] `prop:label` Details
+- [ ] `prop:label` How the courier is, and what was said
+- [ ] `prop:label` Outcome
+- [ ] `prop:label` Longest shift (hours)
+- [ ] `prop:label` Most orders at once
+
+## `src/apps/admin/zones.jsx` (25)
+
+- [ ] `text` z.status === 'active').length; return (
+- [ ] `text` Zones start empty: add the areas you serve. A new zone or a fee change needs a second admin to approve when one can. Pausing a zone, for safety or weather, applies at once and is logged with a reason. Checkout now refuses orders to a paused zone, to places listed as not served, and below a zone’s minimum order. Distance limits and peak surcharges are recorded but not yet applied to orders.
+- [ ] `text` Add a zone
+- [ ] `text` standard fee
+- [ ] `text` r[d[0]]).length; return n ?
+- [ ] `text` Change fee
+- [ ] `text` Rules
+- [ ] `text` Pause
+- [ ] `text` Resume
+- [ ] `label` Zones
+- [ ] `label` Active
+- [ ] `label` Paused
+- [ ] `empty` No zones yet.
+- [ ] `label` Add
+- [ ] `label` Request change
+- [ ] `text` Enforced at checkout: paused zone, minimum order and places we will not deliver to. Recorded only for now: boundary, postcodes, furthest distance and peak surcharge.
+- [ ] `label` Pause now
+- [ ] `prop:label` Zone name
+- [ ] `prop:label` Areas, separated by commas
+- [ ] `prop:hint` Matched against the drop-off area on orders
+- [ ] `prop:label` Delivery fee (blank for the standard fee)
+- [ ] `prop:label` Note
+- [ ] `prop:label` New fee (blank for the standard fee)
+- [ ] `prop:label` Why
+- [ ] `prop:label` Kind of pause
+
+## `src/data/accountability.js` (23)
+
+- [ ] `data` Restored
+- [ ] `data` Payouts held
+- [ ] `data` Payouts resumed
+- [ ] `data` Promo paused
+- [ ] `data` Promo resumed
+- [ ] `data` Offer paused
+- [ ] `data` Offer resumed
+- [ ] `data` Flagged for review
+- [ ] `data` Flag cleared
+- [ ] `data` Admin added
+- [ ] `data` Admin removed
+- [ ] `data` Money
+- [ ] `data` Access and team
+- [ ] `data` People and accounts
+- [ ] `data` Documents and legal
+- [ ] `data` Approvals
+- [ ] `data` Operations
+- [ ] `data` Other
+- [ ] `data` Access ended
+- [ ] `data` Time limit passed
+- [ ] `data` Staff record says
+- [ ] `data` No activity in 30 days
+- [ ] `data` No two-step sign-in recorded
+
+## `src/data/docs.js` (265)
+
+- [ ] `prop:label` Customer
+- [ ] `prop:label` Courier
+- [ ] `prop:label` Restaurant
+- [ ] `prop:label` Chef
+- [ ] `prop:label` Caterer
+- [ ] `prop:label` Business partner
+- [ ] `prop:label` Logistics
+- [ ] `prop:label` Payment or financial
+- [ ] `prop:label` Food supplier
+- [ ] `prop:label` Technology or software
+- [ ] `prop:label` Marketing or affiliate
+- [ ] `prop:label` Corporate, investment or strategic
+- [ ] `prop:label` Home-based kitchen
+- [ ] `prop:label` Baker or cake vendor
+- [ ] `prop:label` Juice and smoothie
+- [ ] `prop:label` Meal-prep
+- [ ] `prop:label` Frozen food
+- [ ] `prop:label` Packaged food maker
+- [ ] `prop:label` Street food
+- [ ] `prop:label` Event caterer
+- [ ] `data` s own rule,
+- [ ] `data` = regulator guidance,
+- [ ] `data` Not submitted
+- [ ] `data` Under review
+- [ ] `data` More information required
+- [ ] `data` Verified
+- [ ] `data` Rejected
+- [ ] `data` Expired
+- [ ] `data` Waived with reason
+- [ ] `data` , rejected:
+- [ ] `data` , expired:
+- [ ] `data` , waived:
+- [ ] `data` Checked by a person
+- [ ] `data` Official register looked up by a person
+- [ ] `data` Confirmed with the issuer
+- [ ] `data` Confirmed through a partner service
+- [ ] `data` Core
+- [ ] `data` Conditional
+- [ ] `data` Optional
+- [ ] `data` Risk-based
+- [ ] `data` General
+- [ ] `data` Identity
+- [ ] `data` Financial
+- [ ] `data` Health
+- [ ] `data` Legal
+- [ ] `data` , words: [
+- [ ] `data` bank verification number
+- [ ] `data` Customer BVN is not collected as routine.
+- [ ] `data` customer nin
+- [ ] `data` Customer NIN is not collected as routine.
+- [ ] `data` bank statement
+- [ ] `data` Bank statements are not collected as routine.
+- [ ] `data` debit card pin
+- [ ] `data` atm pin
+- [ ] `data` A card PIN must never be requested.
+- [ ] `data` one time password
+- [ ] `data` one-time password
+- [ ] `data` A transaction OTP must never be requested.
+- [ ] `data` bank login
+- [ ] `data` online banking password
+- [ ] `data` internet banking password
+- [ ] `data` Bank login details must never be requested.
+- [ ] `data` card number
+- [ ] `data` full card
+- [ ] `data` ], why:
+- [ ] `data` family document
+- [ ] `data` relative id
+- [ ] `data` Unrelated family documents are not collected.
+- [ ] `data` test result
+- [ ] `data` lab result
+- [ ] `data` medical history
+- [ ] `data` blood group
+- [ ] `data` Only the fitness decision, issuer and dates are kept for food-handler medicals.
+- [ ] `data` + texts.filter(Boolean).join(
+- [ ] `data` ).toLowerCase().replace(/[^a-z0-9 -]/g,
+- [ ] `data` ) || w.startsWith(
+- [ ] `data` , basis:
+- [ ] `data` , authority:
+- [ ] `data` , expires: false, method:
+- [ ] `data` , access:
+- [ ] `data` NAFDAC / issuing facility
+- [ ] `data` , method:
+- [ ] `data` Tax authority
+- [ ] `data` Where applicable. The Tax ID system changed in 2026: confirm the current rules with your tax adviser.
+- [ ] `data` CAC certificate or business name registration
+- [ ] `data` CAC status report or certified extract
+- [ ] `data` Owner's or director's government ID
+- [ ] `data` Beneficial ownership information
+- [ ] `data` When risk or the size of the relationship justifies it.
+- [ ] `data` Authorisation letter for a representative
+- [ ] `data` If someone other than the owner applies.
+- [ ] `data` Tax ID
+- [ ] `data` Business address evidence
+- [ ] `data` Utility bill, tenancy agreement or similar.
+- [ ] `data` Bank account verification
+- [ ] `data` Prefer account-name verification through the payment partner. Never ask for bank login details.
+- [ ] `data` Food premises registration or operating permit
+- [ ] `data` State or local health authority
+- [ ] `data` Check which permit applies to this business type and place.
+- [ ] `data` Premises hygiene inspection record
+- [ ] `data` NAFDAC / state authority / FoodVerse inspector
+- [ ] `data` Fumigation or pest control certificate
+- [ ] `data` LASEPA (Lagos) / state authority
+- [ ] `data` A Lagos checklist lists this. Not every item applies to every business.
+- [ ] `data` Water quality analysis
+- [ ] `data` Where the premises uses its own water source.
+- [ ] `data` Fire safety evidence
+- [ ] `data` State fire service
+- [ ] `data` Where applicable.
+- [ ] `data` Food safety and hygiene policy
+- [ ] `data` NAFDAC guidance
+- [ ] `data` Food-handler fitness records for kitchen staff
+- [ ] `data` Food hygiene training records
+- [ ] `data` HACCP-based food safety plan
+- [ ] `data` Depends on business size and activity.
+- [ ] `data` NAFDAC registration or listing for packaged products
+- [ ] `data` NAFDAC
+- [ ] `data` Only for pre-packaged or manufactured products. Freshly prepared meals need an assessment, not automatic registration.
+- [ ] `data` Acceptance is recorded in Legal and agreements.
+- [ ] `data` Contact verified
+- [ ] `data` Mobile number verified by one-time code
+- [ ] `data` Verify through the messaging service. The code itself is never stored.
+- [ ] `data` Email address verified
+- [ ] `data` Delivery address
+- [ ] `data` Government ID
+- [ ] `data` Only when there is a justified purpose, such as an age-restricted item or a high-value account.
+- [ ] `data` Date of birth or age check
+- [ ] `data` Only when the order needs it.
+- [ ] `data` Profile photograph
+- [ ] `data` Identity, the right licence for the vehicle, vehicle papers or owner permission, insurance and safety acknowledgement
+- [ ] `data` National ID card or NIN slip
+- [ ] `data` Second official ID (passport, driving licence or other accepted ID)
+- [ ] `data` Live selfie matched to the ID
+- [ ] `data` Recent passport photograph
+- [ ] `data` Residential address
+- [ ] `data` Emergency contact
+- [ ] `data` Proof of residential address
+- [ ] `data` If the address cannot be confirmed another way.
+- [ ] `data` Guarantor details
+- [ ] `data` Risk-based only.
+- [ ] `data` Police clearance or background check
+- [ ] `data` Not a universal requirement. Use for higher-risk cases.
+- [ ] `data` Driving licence of the right class
+- [ ] `data` FRSC
+- [ ] `data` Motorcycle, car or van only. Bicycle and on-foot couriers do not need one.
+- [ ] `data` Vehicle registration and vehicle licence
+- [ ] `data` State vehicle licensing authority
+- [ ] `data` Proof of ownership, or the owner’s authorisation letter
+- [ ] `data` Authorisation letter if the vehicle is not the rider’s own.
+- [ ] `data` Vehicle insurance suitable for delivery use
+- [ ] `data` Insurer
+- [ ] `data` Roadworthiness certificate
+- [ ] `data` State authority
+- [ ] `data` Local commercial transport permit
+- [ ] `data` State or local authority
+- [ ] `data` Depends on place and vehicle.
+- [ ] `data` Rider safety training record and equipment checklist
+- [ ] `data` Helmet and thermal bag checks included for motorbike and bicycle.
+- [ ] `data` Signed courier agreement
+- [ ] `data` Privacy notice acknowledged
+- [ ] `data` Business identity, premises and food safety checks, bank verification
+- [ ] `data` Menu with ingredients and allergen information
+- [ ] `data` Every dish needs its allergens declared.
+- [ ] `data` Signed merchant and settlement agreement
+- [ ] `data` Identity, food-handler fitness and restaurant link
+- [ ] `data` Passport photograph
+- [ ] `data` Food-handler fitness record
+- [ ] `data` Food hygiene training certificate
+- [ ] `data` Allergen-handling training record
+- [ ] `data` Kitchen inspection
+- [ ] `data` Required if the chef cooks in their own kitchen.
+- [ ] `data` Link to an approved restaurant, or independent food-business onboarding
+- [ ] `data` A chef under an approved restaurant does not need a separate CAC document. An independent chef follows the restaurant list.
+- [ ] `data` HACCP training certificate
+- [ ] `data` Depends on the role.
+- [ ] `data` Culinary qualification or portfolio
+- [ ] `data` Chef code of conduct signed
+- [ ] `data` Business, premises, food-handler records and capacity
+- [ ] `data` Preparation capacity statement
+- [ ] `data` Equipment inventory
+- [ ] `data` Food transport plan with temperature control
+- [ ] `data` Staff and chef register
+- [ ] `data` Cancellation and refund policy
+- [ ] `data` Public or product liability insurance
+- [ ] `data` Event venue approval
+- [ ] `data` Per event, where the venue requires it.
+- [ ] `data` NAFDAC registration for packaged products
+- [ ] `data` Signed catering agreement
+- [ ] `data` Legal identity, authorised representative and signed agreement
+- [ ] `data` CAC registration (or ID for an individual)
+- [ ] `data` Company profile
+- [ ] `data` Directors and ownership information
+- [ ] `data` , "Authorised representative
+- [ ] `data` Board resolution or authorisation letter
+- [ ] `data` Signed partnership agreement
+- [ ] `data` Non-disclosure agreement
+- [ ] `data` Where confidential information is shared.
+- [ ] `data` Fleet list and vehicle details
+- [ ] `data` Company insurance
+- [ ] `data` Transport and operating permits
+- [ ] `data` Rider and driver verification records
+- [ ] `data` Delivery service level agreement
+- [ ] `data` Data protection agreement
+- [ ] `data` Evidence of regulatory authorisation
+- [ ] `data` Central bank / regulator
+- [ ] `data` FoodVerse checks this itself and does not rely only on what the partner uploads.
+- [ ] `data` Payment service agreement
+- [ ] `data` Transaction security documentation
+- [ ] `data` Card-data security evidence
+- [ ] `data` Where card data is handled.
+- [ ] `data` Data processing agreement
+- [ ] `data` Security incident notification procedure
+- [ ] `data` Service level agreement
+- [ ] `data` Product catalogue and specifications
+- [ ] `data` NAFDAC registration for regulated products
+- [ ] `data` Certificates of analysis
+- [ ] `data` Recall and traceability procedure
+- [ ] `data` Supplier agreement
+- [ ] `data` Service agreement
+- [ ] `data` Information security policy
+- [ ] `data` Sub-processor list and data locations
+- [ ] `data` Data breach notification procedure
+- [ ] `data` Disaster recovery plan
+- [ ] `data` Security certification (such as ISO 27001 or SOC 2)
+- [ ] `data` Useful assurance. Not a blanket requirement for small partners.
+- [ ] `data` Signed marketing or affiliate agreement
+- [ ] `data` Commission and payment structure
+- [ ] `data` Campaign proposal
+- [ ] `data` Content and brand usage permissions
+- [ ] `data` Advertising disclosure acknowledgement
+- [ ] `data` Board resolution or investment mandate
+- [ ] `data` Financial statements or references
+- [ ] `data` Only when the transaction justifies it.
+- [ ] `data` Partnership, investment or franchise agreement
+- [ ] `data` Due diligence documentation
+- [ ] `data` Conflict of interest declaration
+- [ ] `data` Verified kitchen address
+- [ ] `data` Hygiene assessment
+- [ ] `data` Ingredient sources
+- [ ] `data` Packaging information
+- [ ] `data` Water and ingredient sourcing
+- [ ] `data` Storage and temperature records
+- [ ] `data` Ingredient traceability
+- [ ] `data` Cold-chain handling records
+- [ ] `data` Supplier documents
+- [ ] `data` Approved labels and product specifications
+- [ ] `data` NAFDAC registration or listing
+- [ ] `data` Local food premises approval
+- [ ] `data` Local authority
+- [ ] `data` Catering permit and event contract template
+- [ ] `data` ).toLowerCase(); return /bicy|cycle|bike$|foot|walk/.test(v) && !/motor/.test(v) ?
+- [ ] `data` : /car|van|truck|bus/.test(v) ?
+- [ ] `data` earlier check
+- [ ] `data` No requirements are set for this type, so it stays blocked until they are.
+- [ ] `data` Can operate, but
+- [ ] `data` core document(s) are past their date and inside the grace period.
+- [ ] `data` All core requirements are met.
+- [ ] `data` core requirement
+- [ ] `data` ) + (out.missingCore.length > 3 ?
+- [ ] `data` Expiry must be a real date.
+- [ ] `data` Issue date must be a real date.
+- [ ] `data` Expiry cannot be before the issue date.
+- [ ] `data` This document expires. Enter its expiry date.
+- [ ] `data` Food-handler records keep only the fitness decision, issuer and dates.
+- [ ] `data` Record the fitness decision (fit or not fit). Do not enter test results.
+
+## `src/data/hr.js` (164)
+
+- [ ] `text` h.date)), wk = new Set(hr.cfg.workWeek); let n = 0; for (let d = parse(from); iso(d)
+- [ ] `text` (d.status === 'missing' ? 'missing' : d.exp && daysUntil(d.exp)
+- [ ] `text` l.key === key && ['pending', 'approved'].includes(l.status) && !(r.to
+- [ ] `text` l.key === key && l.status === 'approved' && l.from
+- [ ] `text` = from && a.date
+- [ ] `text` lo) tax += (Math.min(annual, hi) - lo) * (b.pct || 0) / 100; lo = hi; if (annual
+- [ ] `text` l.key === p.key && l.status === 'approved' && !LEAVE_TYPES[l.type].paid && l.from
+- [ ] `text` t + workDays(l.from
+- [ ] `text` = 0 && daysUntil(c.end)
+- [ ] `text` = 0 && daysUntil(p.probationEnd)
+- [ ] `text` !a.out && a.date
+- [ ] `text` String(v == null ? '' : v).replace(/[&
+- [ ] `text` ' + esc(r[0]) + '
+- [ ] `text` '; return '
+- [ ] `text` Payslip ' + esc(run.period) + '
+- [ ] `text` Payslip, ' + esc(run.period) + '
+- [ ] `text` ' + esc(employer) + '
+- [ ] `text` ' + esc(l.name) + '
+- [ ] `text` ' + rows.map(t).join('') + '
+- [ ] `text` Gross pay
+- [ ] `text` ' + N(l.gross) + '
+- [ ] `text` \u2212 ' + esc(r[0]) + '
+- [ ] `text` ').join('') + '
+- [ ] `text` Net pay
+- [ ] `text` ' + N(l.net) + '
+- [ ] `text` Status: ' + esc(run.status) + (run.payRef ? ' \u00b7 payment reference ' + esc(run.payRef) + ' on ' + esc(run.payDate) : '') + '. A record of what is owed, prepared in FoodVerse. Not a tax document.
+- [ ] `prop:name` Good Friday
+- [ ] `prop:name` Easter Monday
+- [ ] `prop:title` Food safety and hygiene
+- [ ] `prop:title` Allergen awareness
+- [ ] `prop:title` Safe riding and delivery
+- [ ] `prop:title` Data protection and privacy
+- [ ] `prop:title` Customer service
+- [ ] `prop:title` Fire safety
+- [ ] `prop:title` Code of conduct
+- [ ] `prop:body` How we treat customers, colleagues and partners. Replace this with your own policy text before you rely on it.
+- [ ] `prop:body` How customer and staff data may be used and kept safe. Replace this with your own policy text before you rely on it.
+- [ ] `prop:title` Health, safety and allergens
+- [ ] `prop:body` Allergy rules, food safety and safe working. Replace this with your own policy text before you rely on it.
+- [ ] `data` FoodVerse staff
+- [ ] `data` Restaurant staff
+- [ ] `data` Courier
+- [ ] `data` Chef
+- [ ] `data` Onboarding
+- [ ] `data` Active
+- [ ] `data` On leave
+- [ ] `data` Suspended
+- [ ] `data` Left
+- [ ] `data` Permanent
+- [ ] `data` Fixed term
+- [ ] `data` Probation
+- [ ] `data` Casual
+- [ ] `data` Self-employed (gig)
+- [ ] `data` Monthly salary
+- [ ] `data` Hourly
+- [ ] `data` Paid per delivery or job
+- [ ] `data` Annual leave
+- [ ] `data` Sick leave
+- [ ] `data` Casual leave
+- [ ] `data` Maternity or paternity
+- [ ] `data` Unpaid leave
+- [ ] `data` Applied
+- [ ] `data` Screening
+- [ ] `data` Interview
+- [ ] `data` Offer
+- [ ] `data` Hired
+- [ ] `data` Rejected
+- [ ] `data` In progress
+- [ ] `data` Done
+- [ ] `data` Dropped
+- [ ] `data` Government ID checked
+- [ ] `data` Contract signed
+- [ ] `data` Bank details received
+- [ ] `data` Emergency contact recorded
+- [ ] `data` Admin account created with the right role
+- [ ] `data` Read and accepted the policies
+- [ ] `data` Mandatory training done
+- [ ] `data` Agreement signed
+- [ ] `data` Food handler certificate seen
+- [ ] `data` Guarantor form received
+- [ ] `data` National ID verified
+- [ ] `data` , "Driver
+- [ ] `data` Vehicle papers verified
+- [ ] `data` Payout account added
+- [ ] `data` Safe riding training done
+- [ ] `data` Food handler certificate verified
+- [ ] `data` Allergen safety certificate verified
+- [ ] `data` Kitchen inspection passed
+- [ ] `data` Allergen training done
+- [ ] `data` Equipment and keys returned
+- [ ] `data` Access removed
+- [ ] `data` Final pay worked out
+- [ ] `data` Exit conversation held
+- [ ] `data` Records kept as required
+- [ ] `data` New Year's Day
+- [ ] `data` Workers' Day
+- [ ] `data` Democracy Day
+- [ ] `data` Independence Day
+- [ ] `data` Christmas Day
+- [ ] `data` Boxing Day
+- [ ] `data` + y + d, date: y +
+- [ ] `data` + d, name: n, fixed: true }))).concat([{ id:
+- [ ] `data` , date:
+- [ ] `data` , name:
+- [ ] `data` , fixed: true }, { id:
+- [ ] `data` , title:
+- [ ] `data` , kinds: [
+- [ ] `data` + String(x.getMonth() + 1).padStart(2,
+- [ ] `data` + String(x.getDate()).padStart(2,
+- [ ] `data` , basis:
+- [ ] `data` , rate: 0 } : { type:
+- [ ] `data` + m.id, kind:
+- [ ] `data` , name: m.name, email: m.email, title: ({ super:
+- [ ] `data` , support:
+- [ ] `data` , lead:
+- [ ] `data` , finance:
+- [ ] `data` })[m.role] || m.role, org:
+- [ ] `data` , orgName:
+- [ ] `data` + rid +
+- [ ] `data` , name: m.name, email: /@/.test(m.contact ||
+- [ ] `data` ) ? m.contact.trim().toLowerCase() :
+- [ ] `data` , phone: /@/.test(m.contact ||
+- [ ] `data` : m.contact ||
+- [ ] `data` + s.courier.vehicle.plate :
+- [ ] `data` , org:
+- [ ] `data` , ref:
+- [ ] `data` + c.id, kind:
+- [ ] `data` , name: c.name, email: c.id ===
+- [ ] `data` , title: (c.cuisine || []).join(
+- [ ] `data` ), org:
+- [ ] `data` , ref: c.id, ...(c.id ===
+- [ ] `data` && p.status !==
+- [ ] `data` Person not found.
+- [ ] `data` Time off is not tracked for self-employed workers. Set availability instead.
+- [ ] `data` Pick a leave type.
+- [ ] `data` Pick the first and last day.
+- [ ] `data` The last day is before the first day.
+- [ ] `data` Those dates have no working days.
+- [ ] `data` You already have leave that overlaps these dates.
+- [ ] `data` has expired
+- [ ] `data` not done
+- [ ] `data` , sev: c.st === 'expired' ? 'high' : 'med' }); }); const c = p.contract; if (c.type === 'fixed' && c.end && daysUntil(c.end) >= 0 && daysUntil(c.end) <= 30) out.push({ k: 'end' + p.key, who: p.key, t:
+- [ ] `data` , sev: 'med' }); if (p.probationEnd && daysUntil(p.probationEnd) >= 0 && daysUntil(p.probationEnd) <= 14) out.push({ k: 'prob' + p.key, who: p.key, t:
+- [ ] `data` : v); return /[",\n]/.test(x) ?
+- [ ] `data` ' + x.replace(/
+- [ ] `data` : x; }).join(
+- [ ] `data` Basic pay
+- [ ] `data` Overtime
+- [ ] `data` Allowances
+- [ ] `data` Pension (your share)
+- [ ] `data` , l.tax], [
+- [ ] `data` </td><td style="text-align:right">
+- [ ] `data` <!doctype html><meta charset="utf-8"><title>Payslip
+- [ ] `data` </title><body style="font:15px system-ui,sans-serif;max-width:520px;margin:32px auto;padding:0 16px;color:#1a1a1a"><h2 style="margin:0">Payslip,
+- [ ] `data` </h2><p style="color:#666;margin:4px 0 18px">
+- [ ] `data` </b></p><table style="width:100%;border-collapse:collapse" cellpadding="6">
+- [ ] `data` border-top:1px solid #ccc
+- [ ] `data` + N(l.gross) +
+- [ ] `data` + esc(r[0]) +
+- [ ] `data` border-top:2px solid #333
+- [ ] `data` + N(l.net) +
+- [ ] `data` + esc(run.status) + (run.payRef ?
+- [ ] `data` + esc(run.payRef) +
+- [ ] `data` + esc(run.payDate) :
+
+## `src/data/opsrec.js` (84)
+
+- [ ] `text` = w.from && now
+- [ ] `prop:label` Supplier or packaging label
+- [ ] `data` Trading name
+- [ ] `data` Restaurant category
+- [ ] `data` Cuisine specialisations
+- [ ] `data` Number of branches
+- [ ] `data` Years of operation (if supplied)
+- [ ] `data` Ownership and management structure
+- [ ] `data` Operating model (for example cloud kitchen, restaurant, caterer)
+- [ ] `data` Customer service contact
+- [ ] `data` Escalation contact
+- [ ] `data` Kitchen opening time
+- [ ] `data` Kitchen closing time
+- [ ] `data` Maximum daily order capacity
+- [ ] `data` Maximum simultaneous orders
+- [ ] `data` Average preparation time (minutes)
+- [ ] `data` Food preparation workflow
+- [ ] `data` Kitchen equipment capacity
+- [ ] `data` Ingredient sourcing arrangements
+- [ ] `data` Food storage arrangements
+- [ ] `data` Packaging procedures
+- [ ] `data` Packaging charge per order (₦, charged to the customer)
+- [ ] `data` Subscription plan
+- [ ] `data` Service charges (percent)
+- [ ] `data` Settlement frequency
+- [ ] `data` Refund responsibility arrangement
+- [ ] `data` Promotional contribution arrangement
+- [ ] `data` Contract start date
+- [ ] `data` Contract renewal date
+- [ ] `data` Branch name
+- [ ] `data` Exact physical address
+- [ ] `data` GPS latitude
+- [ ] `data` GPS longitude
+- [ ] `data` Operating hours
+- [ ] `data` Holiday schedule
+- [ ] `data` Delivery coverage (areas served)
+- [ ] `data` Pickup available
+- [ ] `data` Dine-in available
+- [ ] `data` Branch manager
+- [ ] `data` Branch contact phone
+- [ ] `data` Cuisine and food type
+- [ ] `data` Meal category (breakfast, lunch, dinner, snack)
+- [ ] `data` Portion sizes with extra price, one per line, like Large=500 (customers can pick one)
+- [ ] `data` Serving quantity notes
+- [ ] `data` Allowed substitutions
+- [ ] `data` Cross-contact warnings
+- [ ] `data` Additional photograph links (one per line)
+- [ ] `data` Preparation time (minutes)
+- [ ] `data` Kitchen instructions
+- [ ] `data` Packaging type and special handling
+- [ ] `data` Storage and temperature requirements
+- [ ] `data` Ingredient suppliers and batch details
+- [ ] `data` Seasonal availability (for example Dec to Jan)
+- [ ] `data` Restricted product (age or licence limits)
+- [ ] `data` Recall status
+- [ ] `data` Where the nutrition figures come from
+- [ ] `data` Dietary claims (vegan, halal, gluten-free) checked by someone other than the kitchen
+- [ ] `data` Lab report
+- [ ] `data` Estimate by the restaurant
+- [ ] `data` No recall
+- [ ] `data` Under investigation
+- [ ] `data` Recalled: do not sell
+- [ ] `data` + String(n).padStart(2,
+- [ ] `data` Small=0
+- [ ] `data` Large=+500
+- [ ] `data` ); const add = Number(String(a == null ? 0 : a).replace(/[^0-9.\-]/g,
+- [ ] `data` Placed
+- [ ] `data` Accepted by kitchen
+- [ ] `data` Ready
+- [ ] `data` Courier assigned
+- [ ] `data` Picked up
+- [ ] `data` Delivered
+- [ ] `data` Delivery failed
+- [ ] `data` Courier released:
+- [ ] `data` Africa/Lagos
+- [ ] `data` Ordering is paused for scheduled maintenance. Please try again later.
+- [ ] `data` Dish and restaurant recommendations
+- [ ] `data` Search and ranking
+- [ ] `data` Customer chat assistant
+- [ ] `data` Support reply drafts
+- [ ] `data` Allergy risk hints
+- [ ] `data` Fraud and abuse signals
+- [ ] `data` Review moderation hints
+- [ ] `data` ) : w).join(
+
+## `src/data/recbooks.js` (127)
+
+- [ ] `prop:title` Restaurant inspections
+- [ ] `prop:blurb` Dates, officer and result of each hygiene inspection, with follow-up.
+- [ ] `prop:title` Food safety records
+- [ ] `prop:blurb` Storage, temperature, pest control, cleaning, water tests, training, recalls and follow-up inspections.
+- [ ] `prop:title` Compliance register
+- [ ] `prop:blurb` Obligations, applicability rules, inspections, correspondence, findings, corrective actions, disputes, contracts and insurance. Fill from your adviser or the regulator, not from this app.
+- [ ] `prop:title` Settlement batches
+- [ ] `prop:blurb` Money received from the payment provider, entered by finance, with reference, date, fee and reconciliation status.
+- [ ] `prop:title` Chargebacks
+- [ ] `prop:blurb` Card disputes raised by a customer’s bank, with evidence notes and outcome.
+- [ ] `prop:title` Vehicle inspections
+- [ ] `prop:blurb` Rider vehicle checks and when the next one is due.
+- [ ] `prop:title` Equipment issued
+- [ ] `prop:blurb` Laptops, phones and access items issued to staff, and when they were returned.
+- [ ] `prop:title` Responsibility matrix
+- [ ] `prop:blurb` For each operational activity: who owns it, who reviews it and who approves it.
+- [ ] `prop:title` Data sharing and transfers
+- [ ] `prop:blurb` Who receives each kind of personal data, why, in which country, and under what safeguard.
+- [ ] `prop:title` Partner performance
+- [ ] `prop:blurb` Measured results for chefs, caterers, suppliers, logistics, payment and technology partners, with the evidence behind each figure.
+- [ ] `prop:title` Security incidents
+- [ ] `prop:blurb` Suspected or confirmed security events, what happened, and what was done.
+- [ ] `data` Restaurant
+- [ ] `data` Inspection date
+- [ ] `data` Inspection officer
+- [ ] `data` Result
+- [ ] `data` Pass
+- [ ] `data` Pass with conditions
+- [ ] `data` Fail
+- [ ] `data` Hygiene score (0 to 100)
+- [ ] `data` Follow-up due
+- [ ] `data` Findings and actions
+- [ ] `data` Record type
+- [ ] `data` Food storage inspection
+- [ ] `data` Temperature record
+- [ ] `data` Pest control
+- [ ] `data` Cleaning schedule
+- [ ] `data` Water quality test
+- [ ] `data` Food safety training
+- [ ] `data` Food recall
+- [ ] `data` Follow-up inspection
+- [ ] `data` Food handler compliance
+- [ ] `data` Date
+- [ ] `data` Result or value
+- [ ] `data` Done by
+- [ ] `data` Linked incident reference
+- [ ] `data` Root cause (if an incident)
+- [ ] `data` Preventive action
+- [ ] `data` Notes
+- [ ] `data` Entry type
+- [ ] `data` Regulatory obligation
+- [ ] `data` Applicability rule
+- [ ] `data` Regulator inspection
+- [ ] `data` Regulatory correspondence
+- [ ] `data` Compliance finding
+- [ ] `data` Corrective action
+- [ ] `data` Legal dispute
+- [ ] `data` Contractual obligation
+- [ ] `data` Insurance cover
+- [ ] `data` Regulatory authority
+- [ ] `data` Requirement or subject
+- [ ] `data` Business activity affected
+- [ ] `data` Responsible compliance officer
+- [ ] `data` Status
+- [ ] `data` Open
+- [ ] `data` Overdue
+- [ ] `data` Closed
+- [ ] `data` Effective date
+- [ ] `data` Renewal or deadline
+- [ ] `data` Details
+- [ ] `data` Settlement reference
+- [ ] `data` Provider
+- [ ] `data` Settlement date
+- [ ] `data` Amount received (₦)
+- [ ] `data` Fees taken (₦)
+- [ ] `data` Expected
+- [ ] `data` Received
+- [ ] `data` Reconciled
+- [ ] `data` Disputed
+- [ ] `data` Order ID
+- [ ] `data` Amount (₦)
+- [ ] `data` Reason given
+- [ ] `data` Response due
+- [ ] `data` Evidence sent
+- [ ] `data` Lost
+- [ ] `data` Evidence and outcome
+- [ ] `data` Rider (name or ID)
+- [ ] `data` Vehicle and plate
+- [ ] `data` Fix needed
+- [ ] `data` Next inspection due
+- [ ] `data` , blurb:
+- [ ] `data` , prefix:
+- [ ] `data` Staff member
+- [ ] `data` Item
+- [ ] `data` Serial or tag
+- [ ] `data` Issued on
+- [ ] `data` Returned on
+- [ ] `data` Activity
+- [ ] `data` Owner
+- [ ] `data` Reviewer
+- [ ] `data` Approver
+- [ ] `data` Data category
+- [ ] `data` Recipient
+- [ ] `data` Purpose
+- [ ] `data` Country
+- [ ] `data` Safeguard or contract
+- [ ] `data` Lawful basis (set by you or your adviser)
+- [ ] `data` Deletion or anonymisation date
+- [ ] `data` Partner type
+- [ ] `data` Chef
+- [ ] `data` Caterer
+- [ ] `data` Supplier
+- [ ] `data` Logistics partner
+- [ ] `data` Payment partner
+- [ ] `data` Technology partner
+- [ ] `data` Partner name
+- [ ] `data` Period (for example 2026-10)
+- [ ] `data` Measure (for example on-time rate)
+- [ ] `data` Evidence kept (where it can be found)
+- [ ] `data` When it happened
+- [ ] `data` What happened
+- [ ] `data` Severity
+- [ ] `data` Medium
+- [ ] `data` High
+- [ ] `data` Accounts or systems affected
+- [ ] `data` What was done
+- [ ] `data` Contained
+
+## `src/data/register.js` (721)
+
+- [ ] `prop:name` Customer information and preferences
+- [ ] `prop:note` Optional preferences must stay genuinely optional. Allergy and health information needs extra safeguards. Never infer a medical condition from food choices.
+- [ ] `prop:name` Restaurant information and business operations
+- [ ] `prop:name` Food, menu and product information
+- [ ] `prop:note` Keep verified laboratory or supplier nutrition separate from estimates. Do not present unverified values as guaranteed.
+- [ ] `prop:name` Order and transaction information
+- [ ] `prop:note` Every change should be timestamped and attributable to a person or system.
+- [ ] `prop:name` Payment, finance and accounting information
+- [ ] `prop:note` Use an auditable double-entry approach or a suitable accounting system. Never rely on editable totals alone.
+- [ ] `prop:name` Delivery, logistics and geographical information
+- [ ] `prop:note` Do not collect rider location when off duty or not using a location feature.
+- [ ] `prop:name` Restaurant inventory and supply chain
+- [ ] `prop:note` For launch, build menu availability and stock-out first. Full inventory can follow.
+- [ ] `prop:name` Customer support, complaints and dispute information
+- [ ] `prop:name` Food safety, quality and incident information
+- [ ] `prop:name` Rider, restaurant and partner performance
+- [ ] `prop:note` Do not reduce a person or business to one score. Keep the evidence, explain the method and allow challenges.
+- [ ] `prop:name` Marketing, promotions and customer acquisition
+- [ ] `prop:note` Promotion rules must be transparent. Staff must not be able to alter eligibility or discounts secretly.
+- [ ] `prop:name` AI and FoodVerse intelligence information
+- [ ] `prop:note` The assistant must not place an order, change payment details or commit a customer without confirmation. Do not keep whole conversations indefinitely.
+- [ ] `prop:name` Employee and internal workforce information
+- [ ] `prop:note` Keep a responsibility matrix so each operational activity has an owner, reviewer and approver.
+- [ ] `prop:name` Legal, compliance and regulatory information
+- [ ] `prop:note` Obligations differ by business type, for example a packaged food maker versus a restaurant selling fresh meals. Confirm each with the authority or your adviser.
+- [ ] `prop:name` Security, access and administrative activity
+- [ ] `prop:note` Audit logs must be tamper-resistant and protected from ordinary administrator deletion.
+- [ ] `prop:name` Communication and notification information
+- [ ] `prop:name` Ratings, reviews and feedback
+- [ ] `prop:note` Restaurants and staff must not be able to remove legitimate negative reviews in secret.
+- [ ] `prop:name` Business strategy, revenue and management information
+- [ ] `prop:name` Platform configuration and service management
+- [ ] `prop:note` Every important configuration change needs a version, effective date, responsible administrator and approval history.
+- [ ] `prop:name` Data governance, privacy and information lifecycle
+- [ ] `prop:note` Marketing consent is not consent to unrelated processing. Deleting an account should start the deletion or anonymisation workflow, subject to legal retention duties.
+- [ ] `prop:name` Special circumstances (structured workflows)
+- [ ] `prop:note` Design these as structured workflows, not extra text boxes on registration forms.
+- [ ] `data` built in this app,
+- [ ] `data` Public
+- [ ] `data` Internal business
+- [ ] `data` Confidential
+- [ ] `data` Restricted personal
+- [ ] `data` Highly restricted
+- [ ] `data` Needed for a responsible launch
+- [ ] `data` Basic version at launch
+- [ ] `data` After launch
+- [ ] `data` Later
+- [ ] `data` Built
+- [ ] `data` Partly built
+- [ ] `data` Not built yet
+- [ ] `data` Registration
+- [ ] `data` Transaction
+- [ ] `data` Ongoing operation
+- [ ] `data` System generated
+- [ ] `data` People and identity
+- [ ] `data` Businesses and merchants
+- [ ] `data` Food and catalogue
+- [ ] `data` Orders and transactions
+- [ ] `data` Delivery and logistics
+- [ ] `data` Finance and accounting
+- [ ] `data` Risk and compliance
+- [ ] `data` Customer experience
+- [ ] `data` AI and intelligence
+- [ ] `data` Marketing and growth
+- [ ] `data` Workforce and HR
+- [ ] `data` System configuration
+- [ ] `data` Governance, security and audit
+- [ ] `data` Reporting and decision intelligence
+- [ ] `data` , rest:
+- [ ] `data` , food:
+- [ ] `data` , order:
+- [ ] `data` , fin:
+- [ ] `data` , deliv:
+- [ ] `data` , inv:
+- [ ] `data` , support:
+- [ ] `data` , safety:
+- [ ] `data` , perf:
+- [ ] `data` , mkt:
+- [ ] `data` , legal:
+- [ ] `data` , sec:
+- [ ] `data` , comm:
+- [ ] `data` , rev:
+- [ ] `data` , cfg:
+- [ ] `data` , gov:
+- [ ] `data` , scen:
+- [ ] `data` Customer
+- [ ] `data` , sens: 4, stage:
+- [ ] `data` , rel:
+- [ ] `data` , module:
+- [ ] `data` +Preferred name
+- [ ] `data` +Preferred language
+- [ ] `data` Preferred currency
+- [ ] `data` +Saved delivery addresses
+- [ ] `data` ~Address type (home, office, other)
+- [ ] `data` +Delivery instructions
+- [ ] `data` Preferred delivery method
+- [ ] `data` ~Preferred payment method
+- [ ] `data` Favourite restaurants
+- [ ] `data` Favourite food items
+- [ ] `data` ~Food preferences
+- [ ] `data` Preferred portion sizes
+- [ ] `data` +Dietary preferences and goals
+- [ ] `data` +Allergen avoidance information
+- [ ] `data` ~Preferred notification channels
+- [ ] `data` +Marketing communication preferences
+- [ ] `data` ~Accessibility preferences
+- [ ] `data` +Customer support preferences
+- [ ] `data` Order frequency (derived)
+- [ ] `data` Average order value (derived)
+- [ ] `data` Favourite cuisines (derived)
+- [ ] `data` Reorder frequency (derived)
+- [ ] `data` Order cancellation pattern (derived)
+- [ ] `data` Preferred ordering times (derived)
+- [ ] `data` ~Promotion usage (derived)
+- [ ] `data` Customer inactivity (derived)
+- [ ] `data` +Restaurant preferences (derived)
+- [ ] `data` Loyalty activity (derived)
+- [ ] `data` Restaurant onboarding
+- [ ] `data` Restaurant
+- [ ] `data` , sens: 3, stage:
+- [ ] `data` +Restaurant display name
+- [ ] `data` +Legal business name
+- [ ] `data` +Trading name
+- [ ] `data` +Restaurant description
+- [ ] `data` +Restaurant category
+- [ ] `data` +Cuisine specialisations
+- [ ] `data` +Number of branches
+- [ ] `data` +Years of operation
+- [ ] `data` +Ownership and management structure
+- [ ] `data` +Restaurant operating model
+- [ ] `data` +Customer service contact
+- [ ] `data` +Escalation contact
+- [ ] `data` +Branch ID
+- [ ] `data` +Branch physical address
+- [ ] `data` +Branch GPS coordinates
+- [ ] `data` +Branch operating hours
+- [ ] `data` +Holiday schedules
+- [ ] `data` Service availability
+- [ ] `data` +Delivery coverage
+- [ ] `data` +Pickup availability
+- [ ] `data` +Dine-in availability
+- [ ] `data` +Branch manager
+- [ ] `data` +Branch contact information
+- [ ] `data` +Kitchen opening and closing times
+- [ ] `data` +Maximum daily order capacity
+- [ ] `data` +Maximum simultaneous orders
+- [ ] `data` +Average preparation time
+- [ ] `data` +Food preparation workflow
+- [ ] `data` +Kitchen equipment capacity
+- [ ] `data` +Ingredient sourcing arrangements
+- [ ] `data` +Food storage arrangements
+- [ ] `data` +Packaging procedures
+- [ ] `data` ~Kitchen operating status
+- [ ] `data` +Commission agreement
+- [ ] `data` +Restaurant subscription plan
+- [ ] `data` +Service charges
+- [ ] `data` ~Applicable taxes
+- [ ] `data` +Settlement frequency
+- [ ] `data` ~Settlement account
+- [ ] `data` +Refund responsibility arrangement
+- [ ] `data` +Promotional contribution arrangement
+- [ ] `data` +Contract start and renewal dates
+- [ ] `data` Merchant success
+- [ ] `data` , sens: 2, stage:
+- [ ] `data` +Food ID
+- [ ] `data` +Food name
+- [ ] `data` +Category and subcategory
+- [ ] `data` +Description and ingredients
+- [ ] `data` +Cuisine and food type
+- [ ] `data` +Meal category
+- [ ] `data` +Base price
+- [ ] `data` +Portions (small, medium, large)
+- [ ] `data` +Add-ons and extras
+- [ ] `data` +Cross-contact warnings
+- [ ] `data` ~Dietary claims (vegetarian, vegan)
+- [ ] `data` ~Nutrition values (verified or estimated)
+- [ ] `data` ~Main photograph
+- [ ] `data` +Additional photographs
+- [ ] `data` +Availability (available, sold out)
+- [ ] `data` +Preparation time
+- [ ] `data` +Kitchen instructions
+- [ ] `data` +Packaging type
+- [ ] `data` +Storage and temperature requirements
+- [ ] `data` +Ingredient suppliers and batch details
+- [ ] `data` +Customer ratings and quality complaints
+- [ ] `data` +Menu price change history
+- [ ] `data` +Menu version history
+- [ ] `data` ~Ingredient substitution history
+- [ ] `data` +Seasonal menu schedule
+- [ ] `data` +Food item approval and takedown
+- [ ] `data` ~Duplicate menu detection
+- [ ] `data` ~Restricted product management
+- [ ] `data` ~Food recall management
+- [ ] `data` Operations
+- [ ] `data` System
+- [ ] `data` +Order ID
+- [ ] `data` +Customer ID
+- [ ] `data` +Restaurant ID
+- [ ] `data` +Branch ID (order)
+- [ ] `data` +Assigned rider ID
+- [ ] `data` +Order date and time
+- [ ] `data` ~Order source (web, mobile, AI assistant)
+- [ ] `data` ~Order type (delivery, pickup, scheduled)
+- [ ] `data` +Food items ordered
+- [ ] `data` +Portion size ordered
+- [ ] `data` +Customisation and add-ons
+- [ ] `data` +Special instructions
+- [ ] `data` +Unit prices
+- [ ] `data` +Discounts applied
+- [ ] `data` +Packaging charges
+- [ ] `data` +Food subtotal
+- [ ] `data` +Delivery charge
+- [ ] `data` ~Service fee
+- [ ] `data` +Promotional contributions
+- [ ] `data` +Total payable
+- [ ] `data` ~Amount paid
+- [ ] `data` +Outstanding balance
+- [ ] `data` ~Restaurant acceptance time
+- [ ] `data` ~Preparation start time
+- [ ] `data` ~Preparation completion time
+- [ ] `data` ~Rider assignment time
+- [ ] `data` ~Pickup time
+- [ ] `data` ~Estimated delivery time
+- [ ] `data` ~Actual delivery time
+- [ ] `data` +Delivery confirmation (PIN)
+- [ ] `data` Customer confirmation or proof of delivery
+- [ ] `data` +Cancellation information
+- [ ] `data` +Restaurant rejection
+- [ ] `data` ~Payment failure
+- [ ] `data` +Customer cancellation
+- [ ] `data` +Restaurant cancellation
+- [ ] `data` ~Rider cancellation
+- [ ] `data` ~Delayed preparation
+- [ ] `data` ~Delivery failure
+- [ ] `data` +Missing or incorrect food report
+- [ ] `data` Damaged packaging report
+- [ ] `data` +Change history (who, when)
+- [ ] `data` , n: 5, name:
+- [ ] `data` , dept:
+- [ ] `data` , src:
+- [ ] `data` , prio:
+- [ ] `data` , sens: 5, stage:
+- [ ] `data` +Payment transaction ID
+- [ ] `data` +Order ID (payment)
+- [ ] `data` ~Payment provider
+- [ ] `data` +Payment method
+- [ ] `data` ~Payment reference
+- [ ] `data` +Transaction status
+- [ ] `data` ~Amount authorised
+- [ ] `data` ~Amount captured
+- [ ] `data` ~Amount reversed
+- [ ] `data` +Refund amount
+- [ ] `data` ~Gateway fees
+- [ ] `data` +Restaurant commission
+- [ ] `data` +Delivery fees
+- [ ] `data` +Rider earnings
+- [ ] `data` +Platform revenue
+- [ ] `data` +Promotional subsidy
+- [ ] `data` ~Tax amounts
+- [ ] `data` ~Settlement reference
+- [ ] `data` ~Settlement date
+- [ ] `data` ~Reconciliation status
+- [ ] `data` ~Chargeback information
+- [ ] `data` +Ledger: customer payments
+- [ ] `data` +Ledger: restaurant earnings
+- [ ] `data` +Ledger: rider earnings
+- [ ] `data` +Ledger: platform revenue
+- [ ] `data` +Ledger: promotional expenses
+- [ ] `data` +Ledger: refunds and reversals
+- [ ] `data` ~Ledger: payment gateway charges
+- [ ] `data` ~Ledger: taxes and statutory liabilities
+- [ ] `data` Rider, system
+- [ ] `data` +Delivery zones
+- [ ] `data` +Zone boundaries
+- [ ] `data` +Serviceable postcodes or neighbourhoods
+- [ ] `data` ~Restaurant delivery radius
+- [ ] `data` Distance-based delivery pricing
+- [ ] `data` +Minimum order requirement
+- [ ] `data` ~Delivery time estimates
+- [ ] `data` +Peak-hour surcharges
+- [ ] `data` ~Weather-related delivery restrictions
+- [ ] `data` +Restricted delivery locations
+- [ ] `data` ~Rider availability
+- [ ] `data` +Rider shift start and end
+- [ ] `data` +Current delivery assignment
+- [ ] `data` +Rider GPS during active delivery
+- [ ] `data` +Pickup and delivery timestamps
+- [ ] `data` ~Route information
+- [ ] `data` +Delivery distance
+- [ ] `data` +Failed delivery reason
+- [ ] `data` +Rider earnings (delivery)
+- [ ] `data` +Rider performance
+- [ ] `data` Vehicle inspection history
+- [ ] `data` Order collection confirmation
+- [ ] `data` Collection PIN or QR code
+- [ ] `data` +Delivery confirmation PIN
+- [ ] `data` ~Customer acknowledgement
+- [ ] `data` +Proof-of-delivery photograph
+- [ ] `data` Failed delivery evidence
+- [ ] `data` +Incident report (courier welfare)
+- [ ] `data` , n: 7, name:
+- [ ] `data` ~Menu availability and stock-out
+- [ ] `data` Ingredient names
+- [ ] `data` Ingredient categories
+- [ ] `data` Supplier information
+- [ ] `data` Supplier contact details
+- [ ] `data` Purchase prices
+- [ ] `data` Stock quantities
+- [ ] `data` Reorder levels
+- [ ] `data` Expiry dates
+- [ ] `data` Batch numbers
+- [ ] `data` Storage locations
+- [ ] `data` Storage temperatures
+- [ ] `data` Stock movements
+- [ ] `data` Wastage quantities
+- [ ] `data` Damaged stock
+- [ ] `data` Stock adjustment reasons
+- [ ] `data` Ingredient substitution records
+- [ ] `data` Supplier delivery dates
+- [ ] `data` Customer support
+- [ ] `data` Customer, staff
+- [ ] `data` +Ticket (case) ID
+- [ ] `data` +Customer ID (complaint)
+- [ ] `data` +Order ID (complaint)
+- [ ] `data` +Complaint category
+- [ ] `data` +Complaint description
+- [ ] `data` ~Supporting evidence
+- [ ] `data` +Assigned officer
+- [ ] `data` +Response timestamps
+- [ ] `data` +Refund or compensation
+- [ ] `data` +Customer satisfaction
+- [ ] `data` +Escalation history
+- [ ] `data` ~Appeal information
+- [ ] `data` Category: food quality
+- [ ] `data` Category: food contamination
+- [ ] `data` Category: allergic reaction
+- [ ] `data` Category: missing items
+- [ ] `data` Category: incorrect orders
+- [ ] `data` Category: late delivery
+- [ ] `data` Category: rider misconduct
+- [ ] `data` Category: restaurant misconduct
+- [ ] `data` Category: payment problems
+- [ ] `data` Category: refund disputes
+- [ ] `data` Category: account problems
+- [ ] `data` Category: privacy complaints
+- [ ] `data` Category: fraud allegations
+- [ ] `data` Category: discrimination or harassment
+- [ ] `data` Category: technical problems
+- [ ] `data` ~Urgent escalation for serious food safety allegations
+- [ ] `data` Food safety
+- [ ] `data` Inspector, restaurant, staff
+- [ ] `data` +Restaurant inspection dates
+- [ ] `data` +Inspection officer
+- [ ] `data` +Inspection results
+- [ ] `data` +Hygiene assessment scores
+- [ ] `data` ~Food handler compliance status
+- [ ] `data` +Food storage inspection results
+- [ ] `data` +Temperature records
+- [ ] `data` +Pest control records
+- [ ] `data` Cleaning schedules
+- [ ] `data` Water quality test results
+- [ ] `data` Food safety training records
+- [ ] `data` +Food-related complaints
+- [ ] `data` +Suspected contamination incidents
+- [ ] `data` +Allergen incidents
+- [ ] `data` Food recall records
+- [ ] `data` ~Corrective and preventive actions
+- [ ] `data` Follow-up inspection results
+- [ ] `data` +Incident reference
+- [ ] `data` +Incident date and time
+- [ ] `data` ~Incident location
+- [ ] `data` +People and businesses involved
+- [ ] `data` ~Food items involved
+- [ ] `data` +Description of what happened
+- [ ] `data` +Immediate response (playbook)
+- [ ] `data` ~Investigation findings
+- [ ] `data` Root cause
+- [ ] `data` ~Corrective action
+- [ ] `data` Preventive action
+- [ ] `data` ~Closure approval
+- [ ] `data` System, staff
+- [ ] `data` Customer: order frequency, complaints, payment reliability
+- [ ] `data` ~Restaurant: acceptance rate, preparation time, cancellations, ratings
+- [ ] `data` ~Rider: delivery success, punctuality, complaints, safety incidents
+- [ ] `data` Chef: training compliance, quality, safety
+- [ ] `data` Caterer: fulfilment reliability, bulk orders, quality
+- [ ] `data` Supplier: delivery reliability, quality, traceability
+- [ ] `data` Logistics partner: performance, incidents, SLA
+- [ ] `data` Payment partner: success, downtime, settlement
+- [ ] `data` Technology partner: availability, response, security incidents
+- [ ] `data` Scoring methodology (explained)
+- [ ] `data` Underlying evidence retained
+- [ ] `data` Way to challenge a record
+- [ ] `data` , n: 11, name:
+- [ ] `data` Campaign ID
+- [ ] `data` +Campaign name
+- [ ] `data` Campaign source
+- [ ] `data` Advertising channel
+- [ ] `data` Referral code
+- [ ] `data` Affiliate ID
+- [ ] `data` Customer acquisition source
+- [ ] `data` +Campaign start and end dates
+- [ ] `data` Target audience
+- [ ] `data` +Promotion eligibility
+- [ ] `data` +Discount limits
+- [ ] `data` +Maximum redemption
+- [ ] `data` Promotion funding party
+- [ ] `data` +Redemption history
+- [ ] `data` Marketing expenditure
+- [ ] `data` Conversion rate
+- [ ] `data` Customer acquisition cost
+- [ ] `data` Campaign return on investment
+- [ ] `data` Loyalty account ID
+- [ ] `data` Points earned
+- [ ] `data` Points redeemed
+- [ ] `data` Points expired
+- [ ] `data` Referral source
+- [ ] `data` Referral status
+- [ ] `data` Reward eligibility
+- [ ] `data` Reward issuance
+- [ ] `data` Reward reversal
+- [ ] `data` , n: 12, name:
+- [ ] `data` Conversation reference
+- [ ] `data` Customer reference (AI)
+- [ ] `data` Session date and time
+- [ ] `data` Interaction type
+- [ ] `data` Input category (text, voice, image)
+- [ ] `data` Requested outcome
+- [ ] `data` AI response
+- [ ] `data` Recommended food items
+- [ ] `data` Recommended restaurants
+- [ ] `data` Recommendation accepted or rejected
+- [ ] `data` User feedback on AI
+- [ ] `data` Escalation to human support
+- [ ] `data` +Response time
+- [ ] `data` Token consumption
+- [ ] `data` API cost
+- [ ] `data` Error rate
+- [ ] `data` Hallucination reports
+- [ ] `data` Recommendation relevance
+- [ ] `data` Failed searches
+- [ ] `data` Order conversion from recommendations
+- [ ] `data` Safety policy violations
+- [ ] `data` Model version
+- [ ] `data` Prompt and configuration version
+- [ ] `data` +Approved AI capabilities
+- [ ] `data` Restricted actions
+- [ ] `data` Model provider
+- [ ] `data` Model version history
+- [ ] `data` Human approval requirements
+- [ ] `data` Data handling rules
+- [ ] `data` Evaluation results
+- [ ] `data` AI incident records
+- [ ] `data` Correction history
+- [ ] `data` , n: 13, name:
+- [ ] `data` +Employee ID
+- [ ] `data` +Full name
+- [ ] `data` +Job title
+- [ ] `data` +Employment type
+- [ ] `data` +Employment start date
+- [ ] `data` +Employment status
+- [ ] `data` +Reporting manager
+- [ ] `data` ~Assigned responsibilities
+- [ ] `data` +Work location
+- [ ] `data` +Work schedule
+- [ ] `data` +Leave records
+- [ ] `data` +Training records
+- [ ] `data` +Performance reviews
+- [ ] `data` ~Disciplinary records
+- [ ] `data` Equipment issued
+- [ ] `data` +System access
+- [ ] `data` +Access approval history
+- [ ] `data` +Exit and offboarding records
+- [ ] `data` +Staff responsibility matrix (roles and who holds them)
+- [ ] `data` Compliance
+- [ ] `data` Compliance officer
+- [ ] `data` +Applicable regulatory authority
+- [ ] `data` +Regulatory requirement
+- [ ] `data` ~Business activity affected
+- [ ] `data` Responsible compliance officer
+- [ ] `data` +Compliance status
+- [ ] `data` ~Effective date
+- [ ] `data` ~Renewal deadline
+- [ ] `data` Inspection history
+- [ ] `data` Regulatory correspondence
+- [ ] `data` Compliance findings
+- [ ] `data` Corrective actions (compliance)
+- [ ] `data` +Outstanding obligations
+- [ ] `data` Legal disputes
+- [ ] `data` ~Contractual obligations
+- [ ] `data` ~Contract renewal dates
+- [ ] `data` Insurance coverage
+- [ ] `data` +Policy version accepted
+- [ ] `data` +Date of acceptance
+- [ ] `data` Regulatory applicability register
+- [ ] `data` , n: 15, name:
+- [ ] `data` +Admin user ID
+- [ ] `data` +Login timestamp
+- [ ] `data` +Logout timestamp
+- [ ] `data` +Login success or failure
+- [ ] `data` +Authentication method
+- [ ] `data` +MFA status
+- [ ] `data` ~Session information
+- [ ] `data` ~Device and security signals
+- [ ] `data` IP address (where justified)
+- [ ] `data` +Accessed module
+- [ ] `data` +Action performed
+- [ ] `data` ~Previous value
+- [ ] `data` ~New value
+- [ ] `data` +Reason for change
+- [ ] `data` +Approval reference
+- [ ] `data` +Approving administrator
+- [ ] `data` ~Failed access attempts
+- [ ] `data` +Permission changes
+- [ ] `data` ~Security incidents
+- [ ] `data` +Account lockouts
+- [ ] `data` +Emergency access usage
+- [ ] `data` +Full approval chain for sensitive actions
+- [ ] `data` ~Approval chain: settlement account change
+- [ ] `data` +Approval chain: large refund
+- [ ] `data` +Approval chain: suspending a restaurant
+- [ ] `data` +Approval chain: commission change
+- [ ] `data` ~Approval chain: payment settings change
+- [ ] `data` ~Approval chain: sensitive data export
+- [ ] `data` +Approval chain: another admin’s permissions
+- [ ] `data` +Tamper-resistant audit log (hash chain)
+- [ ] `data` +Communication ID
+- [ ] `data` ~Recipient ID
+- [ ] `data` ~Recipient category
+- [ ] `data` +Communication channel
+- [ ] `data` ~Message category
+- [ ] `data` ~Message content or template reference
+- [ ] `data` ~Triggering event
+- [ ] `data` ~Date and time sent
+- [ ] `data` Delivery status
+- [ ] `data` Read status
+- [ ] `data` Failed delivery reason
+- [ ] `data` Retry history
+- [ ] `data` +Communication preference
+- [ ] `data` ~Consent status
+- [ ] `data` ~Sender or responsible department
+- [ ] `data` Separation of transactional and marketing messages
+- [ ] `data` Category: order confirmation
+- [ ] `data` Category: payment confirmation
+- [ ] `data` Category: preparation updates
+- [ ] `data` Category: rider assignment
+- [ ] `data` Category: delivery updates
+- [ ] `data` Category: refund notifications
+- [ ] `data` Category: account verification
+- [ ] `data` Category: document expiry reminders
+- [ ] `data` Category: restaurant announcements
+- [ ] `data` Category: promotional messages
+- [ ] `data` Category: support updates
+- [ ] `data` Category: security alerts
+- [ ] `data` Category: policy changes
+- [ ] `data` Category: emergency notifications
+- [ ] `data` , n: 17, name:
+- [ ] `data` Rating: food quality
+- [ ] `data` Rating: food quantity
+- [ ] `data` Rating: food presentation
+- [ ] `data` Rating: packaging
+- [ ] `data` Rating: restaurant service
+- [ ] `data` Rating: preparation time
+- [ ] `data` Rating: delivery punctuality
+- [ ] `data` Rating: rider professionalism
+- [ ] `data` ~Rating: overall experience
+- [ ] `data` +Review ID
+- [ ] `data` +Customer ID (review)
+- [ ] `data` +Order ID (review)
+- [ ] `data` +Restaurant ID (review)
+- [ ] `data` Rider ID (review)
+- [ ] `data` +Written review
+- [ ] `data` Review photographs
+- [ ] `data` +Review submission time
+- [ ] `data` +Moderation status
+- [ ] `data` +Reported review reason
+- [ ] `data` +Moderation decision
+- [ ] `data` +Appeal outcome
+- [ ] `data` +Restaurant response
+- [ ] `data` ~Reviews tied to verified orders
+- [ ] `data` , n: 18, name:
+- [ ] `data` ~Gross merchandise value
+- [ ] `data` ~Net platform revenue
+- [ ] `data` +Restaurant commissions
+- [ ] `data` ~Delivery revenue
+- [ ] `data` ~Service fee revenue
+- [ ] `data` +Refund expenditure
+- [ ] `data` Marketing expenditure (report)
+- [ ] `data` Payment processing costs
+- [ ] `data` Operating expenses
+- [ ] `data` Contribution margin
+- [ ] `data` Profitability
+- [ ] `data` ~Total orders
+- [ ] `data` ~Completed orders
+- [ ] `data` ~Cancelled orders
+- [ ] `data` Average fulfilment time
+- [ ] `data` Average preparation time (report)
+- [ ] `data` Average delivery time
+- [ ] `data` ~Orders per restaurant
+- [ ] `data` ~Orders per delivery zone
+- [ ] `data` Delivery success rate
+- [ ] `data` +Customer complaints (count)
+- [ ] `data` ~Refund rate
+- [ ] `data` ~Registered customers
+- [ ] `data` ~Active customers
+- [ ] `data` New customers
+- [ ] `data` Repeat customers
+- [ ] `data` Customer retention
+- [ ] `data` Customer acquisition cost (report)
+- [ ] `data` Customer lifetime value
+- [ ] `data` Restaurant acquisition
+- [ ] `data` ~Active restaurants
+- [ ] `data` Rider acquisition
+- [ ] `data` Geographical expansion
+- [ ] `data` Department budgets
+- [ ] `data` Monthly expenditure
+- [ ] `data` ~Staff headcount
+- [ ] `data` Outstanding liabilities
+- [ ] `data` Cash flow
+- [ ] `data` Revenue forecasts
+- [ ] `data` Business targets
+- [ ] `data` Target achievement
+- [ ] `data` Department performance
+- [ ] `data` , n: 19, name:
+- [ ] `data` ~Geography: countries, states, cities, neighbourhoods
+- [ ] `data` +Delivery zones (configuration)
+- [ ] `data` ~Supported currencies and display rules
+- [ ] `data` +Tax rates
+- [ ] `data` +Pricing: fees, commissions and rules
+- [ ] `data` ~Platform and regional operating hours
+- [ ] `data` +Minimum and maximum order limits
+- [ ] `data` ~Delivery rules
+- [ ] `data` ~Payment methods and provider settings
+- [ ] `data` +Refund eligibility and approval thresholds
+- [ ] `data` ~Account and verification requirements
+- [ ] `data` ~Notification templates and triggers
+- [ ] `data` +Promotion rules and restrictions
+- [ ] `data` ~Authentication and access policies
+- [ ] `data` AI model configuration and permitted capabilities
+- [ ] `data` +Support escalation rules and service hours
+- [ ] `data` +Maintenance schedules and downtime announcements
+- [ ] `data` +Configuration version
+- [ ] `data` +Effective date
+- [ ] `data` +Responsible administrator
+- [ ] `data` +Approval history
+- [ ] `data` , n: 20, name:
+- [ ] `data` +Data category
+- [ ] `data` +Data owner or responsible department
+- [ ] `data` +Purpose of collection
+- [ ] `data` ~Lawful processing basis
+- [ ] `data` ~Collection source
+- [ ] `data` +Consent record
+- [ ] `data` +Access classification
+- [ ] `data` ~Authorised personnel
+- [ ] `data` Sharing recipients
+- [ ] `data` +Retention period
+- [ ] `data` ~Retention start date
+- [ ] `data` +Deletion or anonymisation date
+- [ ] `data` Marketing consent kept separate from other processing
+- [ ] `data` +Data subject requests
+- [ ] `data` +Access and correction requests
+- [ ] `data` +Data breach records
+- [ ] `data` +Third-party processing arrangements
+- [ ] `data` Cross-border transfer information
+- [ ] `data` Customer, restaurant, staff
+- [ ] `data` Scheduled order: date, time, preparation deadline, confirmation
+- [ ] `data` Bulk order: quantity, recipients, delivery, payment responsibility
+- [ ] `data` Group order: organiser, participants, selections, payment split
+- [ ] `data` Corporate order: company account, requester, purchase order, billing
+- [ ] `data` Gift order: sender, recipient, instructions, message
+- [ ] `data` Surprise delivery: contact procedure, confidentiality
+- [ ] `data` Birthday order: occasion date, preferences, instructions
+- [ ] `data` Food substitution: original, replacement, customer approval
+- [ ] `data` Partial fulfilment: items missing and delivered, adjustment
+- [ ] `data` Restaurant closure: reason, affected orders, notification
+- [ ] `data` ~Delivery accident: details, response, insurance
+- [ ] `data` ~Food contamination: food, batch, restaurant, customers, investigation
+- [ ] `data` ~Payment dispute: reference, evidence, outcome
+- [ ] `data` Service outage: services, start, impact, recovery
+- [ ] `data` Lost property: description, order, recovery
+- [ ] `data` Customer account takeover: incident, account, recovery
+- [ ] `data` File
+- [ ] `data` Location
+- [ ] `data` Date or time
+- [ ] `data` Money
+- [ ] `data` Number
+- [ ] `data` Choice
+- [ ] `data` Identifier
+- [ ] `data` Yes or no
+- [ ] `data` Text
+- [ ] `data` || raw[0] ===
+- [ ] `data` ? raw[0] :
+- [ ] `data` + String(a.n).padStart(2,
+- [ ] `data` + String(i + 1).padStart(3,
+- [ ] `data` ), area: a.id, areaName: a.name, name, purpose: purposeOf(a, name), stage: a.stage, type: typeOf(name), source: a.src, dept: a.dept, desc:
+- [ ] `data` , access:
+- [ ] `data` , verify:
+- [ ] `data` , retention:
+- [ ] `data` , related: a.rel, sens: lvl, prio: a.prio, state: mark ===
+- [ ] `data` Optional
+- [ ] `data` ).replace(/^Restaurant /,
+- [ ] `data` Information ID
+- [ ] `data` Information category
+- [ ] `data` Architecture domain
+- [ ] `data` Field name
+- [ ] `data` Description
+- [ ] `data` Collection purpose
+- [ ] `data` Collection stage
+- [ ] `data` Mandatory or optional
+- [ ] `data` Data type
+- [ ] `data` Source
+- [ ] `data` Responsible department
+- [ ] `data` Authorised access
+- [ ] `data` Verification requirement
+- [ ] `data` Retention period
+- [ ] `data` Related records
+- [ ] `data` Sensitivity classification
+- [ ] `data` Priority
+- [ ] `data` Status in this app
+- [ ] `data` Where in this app
+- [ ] `data` ' + String(v == null ? '' : v).replace(/
+
+## `src/data/regs.js` (222)
+
+- [ ] `prop:note` An unapproved restaurant cannot become orderable. Licences within 60 days of expiry are flagged.
+- [ ] `prop:note` Approving here records the decision. Money moves through Payouts.
+- [ ] `prop:note` A failed payment can be retried once: the button disappears after the request, which prevents a double charge.
+- [ ] `prop:note` Cases are never deleted. Serious cases cannot close without evidence.
+- [ ] `prop:note` Automated flags are not verified findings. Reinstating needs a different person from the one who suspended.
+- [ ] `prop:note` Deadlines and holds are entered by you. Real rules differ by jurisdiction; check them with your adviser.
+- [ ] `prop:note` Set the deadline from the rule that applies to you. FoodVerse does not decide it.
+- [ ] `prop:note` Revising makes the next version and records who changed it.
+- [ ] `prop:note` Score is likelihood × impact.
+- [ ] `prop:note` This register records decisions. Change the real value in Fees and settings. Never put keys or secrets here.
+- [ ] `prop:note` Statuses are set by people. A live health probe is not connected, so this does not detect outages by itself.
+- [ ] `prop:note` Recording a test here does not run one. It only logs that your team did.
+- [ ] `prop:note` Disabling one feature leaves the rest of ordering running.
+- [ ] `prop:note` Evidence here is a count. File upload needs secure storage behind it, which is not connected.
+- [ ] `data` + Math.round(n).toLocaleString(
+- [ ] `data` Marketplace
+- [ ] `data` Restaurant verification
+- [ ] `data` Under review
+- [ ] `data` Restaurant
+- [ ] `data` Licence expiry
+- [ ] `data` Documents verified
+- [ ] `data` Settlement account verified
+- [ ] `data` Menu approved
+- [ ] `data` Sahara Suya, Ikorodu
+- [ ] `data` Mama Put Kitchen
+- [ ] `data` Active
+- [ ] `data` Request documents
+- [ ] `data` Documents requested
+- [ ] `data` Activate
+- [ ] `data` documents, settlement account and menu must all be verified first
+- [ ] `data` Suspend
+- [ ] `data` Suspended
+- [ ] `data` Money
+- [ ] `data` Settlements
+- [ ] `data` Draft
+- [ ] `data` Party
+- [ ] `data` Gross (₦)
+- [ ] `data` Commission (₦)
+- [ ] `data` Difference vs provider report (₦)
+- [ ] `data` Ikeja Grill
+- [ ] `data` Resolve difference
+- [ ] `data` there is no difference to resolve
+- [ ] `data` Approve payout
+- [ ] `data` Approved
+- [ ] `data` an unexplained difference of
+- [ ] `data` must be resolved first
+- [ ] `data` Payment review
+- [ ] `data` Settled
+- [ ] `data` Order
+- [ ] `data` Provider reference
+- [ ] `data` Amount (₦)
+- [ ] `data` Method
+- [ ] `data` Note
+- [ ] `data` Card
+- [ ] `data` , ref:
+- [ ] `data` Flag for review
+- [ ] `data` Flagged
+- [ ] `data` Mark reviewed
+- [ ] `data` Request retry
+- [ ] `data` Failed
+- [ ] `data` Retry requested
+- [ ] `data` Open chargeback
+- [ ] `data` Chargeback open
+- [ ] `data` Disputes and cases
+- [ ] `data` Open
+- [ ] `data` Category
+- [ ] `data` Priority
+- [ ] `data` Medium
+- [ ] `data` High
+- [ ] `data` Evidence recorded
+- [ ] `data` Delivery complaint
+- [ ] `data` Customer
+- [ ] `data` Allergen reaction dispute
+- [ ] `data` In progress
+- [ ] `data` Start
+- [ ] `data` Resolve
+- [ ] `data` Resolved
+- [ ] `data` Close
+- [ ] `data` Closed
+- [ ] `data` serious cases need evidence recorded before closure
+- [ ] `data` Account actions
+- [ ] `data` Type
+- [ ] `data` Courier
+- [ ] `data` Chef
+- [ ] `data` Detail
+- [ ] `data` Appeal under review
+- [ ] `data` Fraud flag (automated, unverified)
+- [ ] `data` Reinstate
+- [ ] `data` a different administrator must reinstate
+- [ ] `data` Compliance
+- [ ] `data` Data-rights requests
+- [ ] `data` Received
+- [ ] `data` Access request
+- [ ] `data` Deletion request
+- [ ] `data` Correction request
+- [ ] `data` Deadline
+- [ ] `data` Legal hold applies
+- [ ] `data` Identity verified
+- [ ] `data` Verify identity
+- [ ] `data` Complete
+- [ ] `data` Completed
+- [ ] `data` a legal hold applies, so this cannot be completed
+- [ ] `data` Privacy incidents
+- [ ] `data` Discovered
+- [ ] `data` What happened
+- [ ] `data` Data affected
+- [ ] `data` Notification deadline
+- [ ] `data` Notification assessed
+- [ ] `data` Order export sent to the wrong supplier
+- [ ] `data` Order IDs and delivery areas. No payment data
+- [ ] `data` Contain
+- [ ] `data` Contained
+- [ ] `data` Assess notification
+- [ ] `data` Assessed
+- [ ] `data` Record notification
+- [ ] `data` Notified
+- [ ] `data` a notification assessment must be recorded first
+- [ ] `data` Policies
+- [ ] `data` Policy
+- [ ] `data` Version
+- [ ] `data` Review date
+- [ ] `data` Refund policy
+- [ ] `data` Allergen disclosure
+- [ ] `data` In review
+- [ ] `data` Submit for review
+- [ ] `data` Publish
+- [ ] `data` Published
+- [ ] `data` the author cannot publish their own policy
+- [ ] `data` Revise
+- [ ] `data` Risk register
+- [ ] `data` Risk
+- [ ] `data` Likelihood (1-5)
+- [ ] `data` Impact (1-5)
+- [ ] `data` Owner
+- [ ] `data` Payment provider outage
+- [ ] `data` Finance
+- [ ] `data` Allergen labelling errors
+- [ ] `data` Food safety
+- [ ] `data` Start mitigation
+- [ ] `data` Mitigating
+- [ ] `data` Accept risk
+- [ ] `data` Accepted
+- [ ] `data` Platform
+- [ ] `data` Configuration changes
+- [ ] `data` Proposed
+- [ ] `data` Setting
+- [ ] `data` Old value
+- [ ] `data` New value
+- [ ] `data` Standard
+- [ ] `data` CFG-1
+- [ ] `data` Platform commission
+- [ ] `data` , risk:
+- [ ] `data` Approve
+- [ ] `data` you cannot approve your own change
+- [ ] `data` Rejected
+- [ ] `data` Mark applied
+- [ ] `data` Applied
+- [ ] `data` Roll back
+- [ ] `data` Rolled back
+- [ ] `data` Integration health
+- [ ] `data` Healthy
+- [ ] `data` Integration
+- [ ] `data` Payment provider
+- [ ] `data` SMS notifications
+- [ ] `data` Report down
+- [ ] `data` Degraded
+- [ ] `data` Down
+- [ ] `data` Report degraded
+- [ ] `data` Acknowledge
+- [ ] `data` Acknowledged
+- [ ] `data` Mark recovered
+- [ ] `data` Backups
+- [ ] `data` Test overdue
+- [ ] `data` Backup set
+- [ ] `data` Last backup
+- [ ] `data` Last restore test
+- [ ] `data` Orders database
+- [ ] `data` Record restore test
+- [ ] `data` Verified
+- [ ] `data` Security events
+- [ ] `data` Event
+- [ ] `data` Detected
+- [ ] `data` SEC-1
+- [ ] `data` 7 failed sign-ins on one admin account
+- [ ] `data` Triage
+- [ ] `data` Investigating
+- [ ] `data` , group:
+- [ ] `data` , nav:
+- [ ] `data` , perm: SUPER, start:
+- [ ] `data` Feature
+- [ ] `data` Open incident
+- [ ] `data` Food assistant
+- [ ] `data` Live
+- [ ] `data` Search suggestions
+- [ ] `data` Allergen filter ignored once
+- [ ] `data` Disable feature
+- [ ] `data` Disabled
+- [ ] `data` Re-enable
+- [ ] `data` re-enabling needs Super admin sign-off after testing
+- [ ] `data` Suppliers
+- [ ] `data` Supplier
+- [ ] `data` Contract ends
+- [ ] `data` Agreed uptime
+- [ ] `data` Payment processor
+- [ ] `data` Start renewal review
+- [ ] `data` Renewal review
+- [ ] `data` Log incident
+- [ ] `data` Incident open
+- [ ] `data` Resolve incident
+- [ ] `data` Investigations
+- [ ] `data` Linked records
+- [ ] `data` Evidence items
+- [ ] `data` INV-1
+- [ ] `data` Food-safety incident, order dispute
+- [ ] `data` Add evidence
+- [ ] `data` Record findings
+- [ ] `data` Findings recorded
+- [ ] `data` add at least one piece of evidence first
+- [ ] `data` Unknown action.
+- [ ] `data` Your role cannot act on
+- [ ] `data` Not valid from
+- [ ] `data` Not allowed:
+
+## `src/data/roles.js` (94)
+
+- [ ] `prop:label` Super admin
+- [ ] `prop:blurb` Everything, including fees, team, access and data. Keep this to one or two trusted people.
+- [ ] `prop:label` Executive and governance
+- [ ] `prop:blurb` Oversight: approvals, reports and the full accountability record. Cannot change fees or accounts.
+- [ ] `prop:label` Technical and security
+- [ ] `prop:blurb` System health, integrations and security. No access to money or customer details.
+- [ ] `prop:label` Live operations
+- [ ] `prop:blurb` Orders, delivery problems, restaurant operations and operational incidents.
+- [ ] `prop:label` Restaurant onboarding
+- [ ] `prop:blurb` Reviews and verifies merchants, chefs and caterers, and decides applications.
+- [ ] `prop:label` Merchant success
+- [ ] `prop:blurb` Restaurant performance, retention and merchant complaints.
+- [ ] `prop:label` Courier operations
+- [ ] `prop:blurb` Courier onboarding, dispatch, welfare, suspensions and appeals.
+- [ ] `prop:label` Food safety
+- [ ] `prop:blurb` Hygiene, allergens, food incidents and recalls. The only role besides the Super admin that opens fitness records.
+- [ ] `prop:label` Finance
+- [ ] `prop:blurb` Money views, payouts, refunds, settlements and reports.
+- [ ] `prop:label` Support
+- [ ] `prop:blurb` People, approvals, verification and disputes.
+- [ ] `prop:label` Support lead
+- [ ] `prop:blurb` Everything support does, plus assigning work and overseeing the desk.
+- [ ] `prop:label` Trust and safety
+- [ ] `prop:blurb` Fraud and abuse. Recommends restrictions; a second admin approves suspensions.
+- [ ] `prop:label` Marketing and campaigns
+- [ ] `prop:blurb` Promotions, notices and loyalty. No access to payments or financial records.
+- [ ] `prop:label` Product and analytics
+- [ ] `prop:blurb` Business intelligence and product performance. Read-only.
+- [ ] `prop:label` Compliance and privacy
+- [ ] `prop:blurb` Regulatory and data protection records, document access and audit evidence.
+- [ ] `prop:label` HR manager
+- [ ] `prop:blurb` People records, leave, attendance, hiring, training and performance. Prepares payroll; finance approves it.
+- [ ] `prop:label` Auditor (read-only)
+- [ ] `prop:blurb` Independent review of who did what and why. Cannot change anything. Access ends on its expiry date.
+- [ ] `data` Everything
+- [ ] `data` Suspend and restore accounts
+- [ ] `data` Verify documents
+- [ ] `data` Approve applications
+- [ ] `data` Resolve disputes and refunds
+- [ ] `data` Send notices
+- [ ] `data` Manage promotions
+- [ ] `data` Warn accounts
+- [ ] `data` See personal details
+- [ ] `data` Second approver for team changes
+- [ ] `data` Assign cases and work
+- [ ] `data` Hold and release payouts
+- [ ] `data` Handle refunds
+- [ ] `data` Financial reports
+- [ ] `data` Fees and settings
+- [ ] `data` HR records and payroll
+- [ ] `data` Review documents
+- [ ] `data` Open identity and financial documents
+- [ ] `data` Open food-handler fitness records
+- [ ] `data` Change verification rules
+- [ ] `data` Agreements, policies and obligations
+- [ ] `data` Data protection records
+- [ ] `data` Handle data requests
+- [ ] `data` Read the audit and accountability records
+- [ ] `data` Work shared cases
+- [ ] `data` Review and revoke admin access
+- [ ] `data` System and integrations
+- [ ] `data` Operate orders
+- [ ] `data` Dispatch
+- [ ] `data` Courier management
+- [ ] `data` Delivery zones
+- [ ] `data` Incidents
+- [ ] `data` Fraud and trust
+- [ ] `data` Business analytics
+- [ ] `data` Ask for a refund
+- [ ] `data` Approve a refund
+- [ ] `data` Pay out a refund and close the day
+- [ ] `data` Edit the information register
+- [ ] `data` Edit restaurant profiles, branches and menu detail
+- [ ] `data` Super Admin
+- [ ] `data` ], nav:
+- [ ] `data` Held by the Super Admin
+- [ ] `data` Platform Admin
+- [ ] `data` Operations Admin
+- [ ] `data` Restaurant Admin
+- [ ] `data` Held by an adviser (restricted)
+- [ ] `data` Finance Admin
+- [ ] `data` Customer Support Admin
+- [ ] `data` Held by compliance adviser or Super Admin
+- [ ] `data` Marketing Admin
+- [ ] `data` Held by the Platform Admin
+- [ ] `data` Held by compliance adviser
+- [ ] `data` Held by the Super Admin (limited module)
+- [ ] `data` ], nav: [
+- [ ] `data` External auditor, time-limited
+- [ ] `data` Can request and approve refunds
+- [ ] `data` Holds money and system administration
+- [ ] `data` Changes fees and administers the system
+- [ ] `data` Reviews the record and moves money
+- [ ] `data` Reviews the record and changes outcomes

@@ -1,0 +1,29 @@
+# One-click Render "Blueprint" for the FREE testing stage.
+# Render dashboard -> New -> Blueprint -> pick this repository. Fill the 4 prompts it shows (see docs/SETUP-FREE-TESTING.md).
+# Free plan: sleeps after 15 min idle (about 1 min to wake), disk is wiped on restart.
+# That is why the data lives in Neon Postgres (DATABASE_URL), not on the server's disk.
+services:
+  - type: web
+    name: foodverse-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: echo "server is pre-built, no dependencies"
+    startCommand: node dist/server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: FV_SECRET
+        generateValue: true
+      - key: DATABASE_URL        # Neon connection string
+        sync: false
+      - key: FV_ADMIN_EMAIL
+        sync: false
+      - key: FV_ADMIN_PASSWORD
+        sync: false
+      - key: FV_CORS             # your Cloudflare Pages address, e.g. https://foodverse.pages.dev
+        sync: false
+      - key: PAYSTACK_SECRET_KEY # sk_test_… (leave blank = built-in mock payments)
+        sync: false

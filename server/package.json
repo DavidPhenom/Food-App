@@ -1,0 +1,19 @@
+{
+  "name": "foodverse-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Authoritative backend for FoodVerse contracts and escrow. Zero runtime dependencies.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node dist/server.mjs",
+    "test": "node build.mjs && node --test --test-force-exit test/api.test.mjs",
+    "typecheck": "tsc -p tsconfig.core.json"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.0"
+  }
+}

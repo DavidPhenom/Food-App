@@ -1,0 +1,32 @@
+/* Writes docs/MASTER-REQUIREMENTS-SPECIFICATION.md from the app's own data: node scripts/gen-spec.mjs */
+import { writeFileSync, readFileSync } from 'node:fs';
+import * as R from '../src/data/register.js';
+import { ROLES, PERM_LABELS } from '../src/data/roles.js';
+import { TEMPLATES, LEVELS as DL } from '../src/data/docs.js';
+const list = R.BASE, cov = R.coverage(list), out = [];
+const P = (...x) => out.push(x.join('')); const tbl = (h, rows) => { P('| ', h.join(' | '), ' |'); P('|', h.map(() => '---').join('|'), '|'); rows.forEach(r => P('| ', r.map(c => String(c ?? '').replace(/\|/g, '/')).join(' | '), ' |')); P(''); };
+P('# FoodVerse Master Requirements and Information Capture Specification\n');
+P('Generated from the app\'s own data (`src/data/*`). It combines the 12 parts asked for in the Master Information paper. **Honest scope:** this specification says what the platform should capture and what this app already holds. Items marked *Not built yet* are requirements, not features. Retention periods, lawful bases, mandatory or optional choices, access lists and any statutory rate, fine or deadline are left **blank for you or your adviser to set**.\n');
+P('**Governing principle:** FoodVerse must capture not only what happened, but also who did it, when, why, what evidence supports it, who authorised it and what the outcome was. Information is recorded once, linked to the right records and reused.\n');
+P('## 1. Organisation and staffing\nThe app models staffing as roles and seats. Headcount, reporting lines and the staff responsibility matrix are set by you.\n');
+tbl(['Role', 'Seat', 'Purpose'], Object.values(ROLES).map(r => [r.label, r.seat, r.blurb]));
+P('## 2. Administrative roles and permissions\n'); const perms = Object.keys(PERM_LABELS).filter(p => p !== '*');
+tbl(['Power', ...Object.entries(ROLES).map(([k, r]) => r.label)], perms.map(p => [PERM_LABELS[p], ...Object.values(ROLES).map(r => r.can.includes('*') || r.can.includes(p) ? 'yes' : '')]));
+P('## 3. Registration questions and document requirements\nLevels: ', Object.values(DL).join(', '), '. The app lists requirements; whether each is mandatory for a given business type is for you or your adviser to confirm with the relevant authority.\n');
+for (const [k, t] of Object.entries(TEMPLATES)) { P('### ', t.label, '\nActivation: ', t.activation || 'set by you', '\n'); tbl(['Requirement', 'Level'], t.reqs.map(r => [r.label || r.name || r.key, DL[r.level] || r.level])); }
+P('## 4. Information and data fields\n', list.length, ' fields in ', R.AREAS.length, ' areas. Full detail: `MASTER-INFORMATION-REGISTER.csv`. Summary:\n');
+tbl(['#', 'Area', 'Domain', 'Priority', 'Class', 'Fields', 'Built', 'Partly', 'Not yet'], cov.map(c => { const a = R.AREAS.find(x => x.n === c.n); return [c.n, c.name, R.domainName(R.DOMAIN_OF[a.id]), c.prio, R.LEVELS[a.sens], c.total, c.built, c.partly, c.none]; }));
+P('### Sensitivity classes\n'); Object.entries(R.LEVELS).forEach(([k, v]) => P(k, '. ', v)); P('');
+P('## 5. Business and operational workflows\nStructured workflows, not extra text boxes (area 21):\n'); R.AREAS.find(a => a.id === 'scen').fields.forEach(f => P('- ', f.replace(/^[+~]/, ''))); P('\nOrder life cycle and exceptions are fields of area 4. Food-safety incident playbooks exist for allergen, illness, hygiene and foreign-object incidents (editable steps).\n');
+P('## 6. Financial and transaction records\n'); for (const id of ['order', 'fin']) { const a = R.AREAS.find(x => x.id === id); P('### ', a.name, '\n', a.note || '', '\n'); tbl(['Field', 'Status'], list.filter(x => x.area === id).map(x => [x.name, R.STATE[x.state]])); }
+P('Ledgers the paper asks for: customer payments, restaurant earnings, rider earnings, platform revenue, promotional expenses, refunds and reversals, gateway charges, taxes and statutory liabilities. An auditable double-entry approach or a suitable accounting system is required; **tax rules are for an accountant**.\n');
+P('## 7. Governance, compliance and security\n'); for (const id of ['sec', 'legal', 'gov', 'cfg']) { const a = R.AREAS.find(x => x.id === id); P('### ', a.name, '\n', a.note || '', '\n'); tbl(['Field', 'Class', 'Status'], list.filter(x => x.area === id).map(x => [x.name, R.LEVELS[x.sens], R.STATE[x.state]])); }
+P('## 8. Food safety and quality management\n'); for (const id of ['safety', 'food']) { const a = R.AREAS.find(x => x.id === id); P('### ', a.name, '\n', a.note || '', '\n'); tbl(['Field', 'Status'], list.filter(x => x.area === id).map(x => [x.name, R.STATE[x.state]])); }
+P('## 9. AI and intelligence requirements\n', R.AREAS.find(a => a.id === 'ai').note, '\n'); tbl(['Field', 'Priority'], list.filter(x => x.area === 'ai').map(x => [x.name, x.prio]));
+P('## 10. Admin dashboard modules\n'); const nav = readFileSync(new URL('../src/apps/admin/index.jsx', import.meta.url), 'utf8').match(/\['([a-z0-9]+)', '([^']+)', '[a-z]+'\]/g) || []; const mods = [...new Set(nav)].map(x => x.match(/'[a-z0-9]+', '([^']+)'/)[1]); mods.forEach(m => P('- ', m)); P('');
+P('## 11. Database entities and relationships\nEach area names the records it connects to (record once, link everywhere):\n'); tbl(['Area', 'Related records', 'Domain'], R.AREAS.map(a => [a.n + '. ' + a.name, a.rel, R.domainName(R.DOMAIN_OF[a.id])]));
+P('Worked example: a complaint about an incorrect order links the customer, restaurant and branch, order, food items, rider, payment transaction, evidence, support ticket, investigation, refund or compensation and final resolution.\n');
+P('## 12. MVP versus future phases\n'); tbl(['Priority', 'Meaning', 'Areas'], Object.entries(R.PRIORITY).map(([k, v]) => [k, v, R.AREAS.filter(a => a.prio === k).map(a => a.n + '. ' + a.name).join('; ') || 'none assigned yet']));
+P('Priorities for areas follow the paper\'s section 23 where it maps and are otherwise a proposal for you to confirm.\n');
+P('## Gaps and open decisions for you or your adviser\n- Retention periods, lawful processing bases and cross-border transfer rules.\n- Which documents are mandatory for each business type (for example packaged food versus fresh meals), confirmed with the authority.\n- Staff responsibility matrix: owner, reviewer and approver for each activity.\n- Ledger design or accounting system choice.\n- Which fields are mandatory versus optional.\n');
+writeFileSync(new URL('../docs/MASTER-REQUIREMENTS-SPECIFICATION.md', import.meta.url), out.join('\n')); console.log('lines', out.length);
