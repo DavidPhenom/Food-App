@@ -1,5 +1,4 @@
 node_modules
-dist
 dist-single
 _t.mjs
 *.tmp.mjs
