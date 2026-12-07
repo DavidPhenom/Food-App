@@ -1,0 +1,96 @@
+/* Governance registers. Pure rules, no screens: the store enforces them, the console only displays them.
+   Each action is [label, allowed-from statuses, to-status, check(row, ctx) -> error text | '', effect(row, ctx) -> patch]. */
+const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+const M = n => '₦' + (r => r.toLocaleString('en-NG', { minimumFractionDigits: Number.isInteger(r) ? 0 : 2, maximumFractionDigits: 2 }))(+Number(n).toFixed(2));
+export const fmtM = M;
+const SUPER = 'registers'; /* only the Super admin role holds this */
+
+export const REGS = [
+  { id: 'restaurants', group: 'Marketplace', nav: 'Restaurant verification', perm: 'verify', start: 'Under review',
+    fields: [['n', 'Restaurant', 'text'], ['lic', 'Licence expiry', 'date'], ['docs', 'Documents verified', 'bool'], ['bank', 'Settlement account verified', 'bool'], ['menu', 'Menu approved', 'bool']],
+    seed: () => [{ id: 'RV-1', n: 'Sahara Suya, Ikorodu', lic: day(130), docs: 1, bank: 0, menu: 1, st: 'Under review' }, { id: 'RV-2', n: 'Mama Put Kitchen', lic: day(24), docs: 1, bank: 1, menu: 1, st: 'Active' }],
+    acts: [['Request documents', ['Under review'], 'Documents requested'], ['Activate', ['Under review', 'Documents requested'], 'Active', r => (r.docs && r.bank && r.menu ? '' : 'documents, settlement account and menu must all be verified first')], ['Suspend', ['Active'], 'Suspended']],
+    note: 'An unapproved restaurant cannot become orderable. Licences within 60 days of expiry are flagged.' },
+  { id: 'settlements', group: 'Money', nav: 'Settlements', perm: 'payouts', start: 'Draft',
+    fields: [['n', 'Party', 'text'], ['g', 'Gross (₦)', 'num'], ['c', 'Commission (₦)', 'num'], ['diff', 'Difference vs provider report (₦)', 'num']],
+    seed: () => [{ id: 'ST-1', n: 'Mama Put Kitchen', g: 120000, c: 12000, diff: 0, st: 'Draft' }, { id: 'ST-2', n: 'Ikeja Grill', g: 98000, c: 9800, diff: 2500, st: 'Draft' }],
+    acts: [['Resolve difference', ['Draft'], 'Draft', r => (r.diff ? '' : 'there is no difference to resolve'), () => ({ diff: 0 })], ['Approve payout', ['Draft'], 'Approved', r => (r.diff ? 'an unexplained difference of ' + M(r.diff) + ' must be resolved first' : '')]],
+    note: 'Approving here records the decision. Money moves through Payouts.' },
+  { id: 'ledger', group: 'Money', nav: 'Payment review', perm: 'payouts', start: 'Settled',
+    fields: [['o', 'Order', 'text'], ['ref', 'Provider reference', 'text'], ['a', 'Amount (₦)', 'num'], ['m', 'Method', 'text'], ['n', 'Note', 'text']],
+    seed: () => [{ id: 'TX-1', o: 'O-1042', ref: 'T-9001', a: 8400, m: 'Card', n: '', st: 'Settled' }, { id: 'TX-2', o: 'O-1043', ref: 'T-9002', a: 15200, m: 'Transfer', n: 'Provider declined', st: 'Failed' }],
+    acts: [['Flag for review', ['Settled'], 'Flagged'], ['Mark reviewed', ['Flagged'], 'Settled'], ['Request retry', ['Failed'], 'Retry requested'], ['Open chargeback', ['Settled'], 'Chargeback open']],
+    note: 'A failed payment can be retried once: the button disappears after the request, which prevents a double charge.' },
+  { id: 'cases', group: 'Marketplace', nav: 'Disputes and cases', perm: 'resolve', start: 'Open',
+    fields: [['cat', 'Category', 'text'], ['p', 'Party', 'text'], ['pri', 'Priority', 'sel', ['Low', 'Medium', 'High']], ['ev', 'Evidence recorded', 'bool'], ['due', 'Due', 'date']],
+    seed: () => [{ id: 'CS-501', cat: 'Delivery complaint', p: 'Customer', pri: 'Medium', ev: 1, due: day(3), st: 'Open' }, { id: 'CS-502', cat: 'Allergen reaction dispute', p: 'Customer', pri: 'High', ev: 0, due: day(-2), st: 'In progress' }],
+    acts: [['Start', ['Open'], 'In progress'], ['Resolve', ['In progress'], 'Resolved'], ['Close', ['Resolved'], 'Closed', r => (r.pri === 'High' && !r.ev ? 'serious cases need evidence recorded before closure' : '')], ['Reopen', ['Resolved', 'Closed'], 'Open']],
+    note: 'Cases are never deleted. Serious cases cannot close without evidence.' },
+  { id: 'people', group: 'Marketplace', nav: 'Account actions', perm: 'suspend', start: 'Active',
+    fields: [['t', 'Type', 'sel', ['Customer', 'Courier', 'Restaurant', 'Chef']], ['d', 'Detail', 'text']],
+    seed: () => [{ id: 'AC-1', t: 'Customer', d: 'Appeal under review', st: 'Active' }, { id: 'AC-2', t: 'Customer', d: 'Fraud flag (automated, unverified)', by: 'seed', st: 'Suspended' }],
+    acts: [['Suspend', ['Active'], 'Suspended', null, (r, c) => ({ by: c.me })], ['Reinstate', ['Suspended'], 'Active', (r, c) => (r.by === c.me ? 'a different administrator must reinstate' : '')]],
+    note: 'Automated flags are not verified findings. Reinstating needs a different person from the one who suspended.' },
+  { id: 'datarights', group: 'Compliance', nav: 'Data-rights requests', perm: SUPER, start: 'Received',
+    fields: [['t', 'Type', 'sel', ['Access request', 'Deletion request', 'Correction request']], ['due', 'Deadline', 'date'], ['hold', 'Legal hold applies', 'bool']],
+    seed: () => [{ id: 'DR-12', t: 'Access request', due: day(12), hold: 0, st: 'Received' }, { id: 'DR-13', t: 'Deletion request', due: day(-3), hold: 1, st: 'Identity verified' }],
+    acts: [['Verify identity', ['Received'], 'Identity verified'], ['Complete', ['Identity verified'], 'Completed', r => (r.hold ? 'a legal hold applies, so this cannot be completed' : '')]],
+    note: 'Deadlines and holds are entered by you. Real rules differ by jurisdiction; check them with your adviser.' },
+  { id: 'privacy', group: 'Compliance', nav: 'Privacy incidents', perm: SUPER, start: 'Discovered',
+    fields: [['n', 'What happened', 'text'], ['found', 'Discovered', 'date'], ['data', 'Data affected', 'text'], ['dl', 'Notification deadline', 'date'], ['assess', 'Notification assessed', 'bool']],
+    seed: () => [{ id: 'PI-1', n: 'Order export sent to the wrong supplier', found: day(-2), data: 'Order IDs and delivery areas. No payment data', dl: day(1), assess: 0, st: 'Discovered' }],
+    acts: [['Contain', ['Discovered'], 'Contained'], ['Assess notification', ['Contained'], 'Assessed', null, () => ({ assess: 1 })], ['Record notification', ['Assessed'], 'Notified'], ['Close', ['Assessed', 'Notified'], 'Closed', r => (r.assess ? '' : 'a notification assessment must be recorded first')]],
+    note: 'Set the deadline from the rule that applies to you. FoodVerse does not decide it.' },
+  { id: 'policies', group: 'Compliance', nav: 'Policies', perm: SUPER, start: 'Draft',
+    fields: [['n', 'Policy', 'text'], ['v', 'Version', 'num'], ['rev', 'Review date', 'date']],
+    seed: () => [{ id: 'PL-1', n: 'Refund policy', v: 3, rev: day(80), by: 'seed', st: 'Draft' }, { id: 'PL-2', n: 'Allergen disclosure', v: 2, rev: day(30), by: 'seed', st: 'In review' }],
+    acts: [['Submit for review', ['Draft'], 'In review', null, (r, c) => ({ by: c.me })], ['Publish', ['In review'], 'Published', (r, c) => (r.by === c.me ? 'the author cannot publish their own policy' : '')], ['Suspend', ['Published'], 'Suspended'], ['Revise', ['Published', 'Suspended'], 'Draft', null, (r, c) => ({ v: (+r.v || 1) + 1, by: c.me })]],
+    note: 'Revising makes the next version and records who changed it.' },
+  { id: 'risk', group: 'Compliance', nav: 'Risk register', perm: SUPER, start: 'Open',
+    fields: [['n', 'Risk', 'text'], ['l', 'Likelihood (1-5)', 'num'], ['i', 'Impact (1-5)', 'num'], ['o', 'Owner', 'text']],
+    seed: () => [{ id: 'RK-1', n: 'Payment provider outage', l: 4, i: 4, o: 'Finance', st: 'Open' }, { id: 'RK-2', n: 'Allergen labelling errors', l: 3, i: 5, o: 'Food safety', st: 'Open' }],
+    acts: [['Start mitigation', ['Open'], 'Mitigating'], ['Accept risk', ['Open', 'Mitigating'], 'Accepted'], ['Close', ['Mitigating'], 'Closed']],
+    note: 'Score is likelihood × impact.' },
+  { id: 'config', group: 'Platform', nav: 'Configuration changes', perm: SUPER, start: 'Proposed',
+    fields: [['n', 'Setting', 'text'], ['ov', 'Old value', 'text'], ['nv', 'New value', 'text'], ['risk', 'Risk', 'sel', ['Standard', 'High']]],
+    seed: () => [{ id: 'CFG-1', n: 'Platform commission', ov: '10%', nv: '12%', risk: 'High', by: 'seed', st: 'Proposed' }, { id: 'CFG-2', n: 'Delivery radius', ov: '6 km', nv: '7 km', risk: 'Standard', by: 'seed', st: 'Proposed' }],
+    acts: [['Approve', ['Proposed'], 'Approved', (r, c) => (r.by === c.me ? 'you cannot approve your own change' : '')], ['Reject', ['Proposed'], 'Rejected'], ['Mark applied', ['Approved'], 'Applied'], ['Roll back', ['Applied'], 'Rolled back']],
+    note: 'This register records decisions. Change the real value in Fees and settings. Never put keys or secrets here.' },
+  { id: 'integrations', group: 'Platform', nav: 'Integration health', perm: SUPER, start: 'Healthy',
+    fields: [['n', 'Integration', 'text']],
+    seed: () => [{ id: 'IN-1', n: 'Payment provider', st: 'Healthy' }, { id: 'IN-2', n: 'SMS notifications', st: 'Healthy' }],
+    acts: [['Report down', ['Healthy', 'Degraded'], 'Down'], ['Report degraded', ['Healthy'], 'Degraded'], ['Acknowledge', ['Down', 'Degraded'], 'Acknowledged'], ['Mark recovered', ['Acknowledged', 'Down', 'Degraded'], 'Healthy']],
+    note: 'Statuses are set by people. A live health probe is not connected, so this does not detect outages by itself.' },
+  { id: 'backups', group: 'Platform', nav: 'Backups', perm: SUPER, start: 'Test overdue',
+    fields: [['n', 'Backup set', 'text'], ['last', 'Last backup', 'date'], ['test', 'Last restore test', 'date']],
+    seed: () => [{ id: 'BK-1', n: 'Orders database', last: day(-1), test: day(-140), st: 'Test overdue' }],
+    acts: [['Record restore test', ['Test overdue', 'Verified'], 'Verified', null, () => ({ test: day(0) })]],
+    note: 'Recording a test here does not run one. It only logs that your team did.' },
+  { id: 'security', group: 'Platform', nav: 'Security events', perm: SUPER, start: 'New',
+    fields: [['n', 'Event', 'text'], ['at', 'Detected', 'date']],
+    seed: () => [{ id: 'SEC-1', n: '7 failed sign-ins on one admin account', at: day(-1), st: 'New' }],
+    acts: [['Triage', ['New'], 'Investigating'], ['Contain', ['Investigating'], 'Contained'], ['Close', ['Contained'], 'Closed']] },
+  { id: 'ai', group: 'Platform', nav: 'AI features', perm: SUPER, start: 'Live',
+    fields: [['n', 'Feature', 'text'], ['inc', 'Open incident', 'text']],
+    seed: () => [{ id: 'AI-1', n: 'Food assistant', st: 'Live' }, { id: 'AI-2', n: 'Search suggestions', inc: 'Allergen filter ignored once', st: 'Live' }],
+    acts: [['Disable feature', ['Live'], 'Disabled'], ['Re-enable', ['Disabled'], 'Live', (r, c) => (c.high ? '' : 're-enabling needs Super admin sign-off after testing')]],
+    note: 'Disabling one feature leaves the rest of ordering running.' },
+  { id: 'suppliers', group: 'Platform', nav: 'Suppliers', perm: SUPER, start: 'Active',
+    fields: [['n', 'Supplier', 'text'], ['end', 'Contract ends', 'date'], ['sla', 'Agreed uptime', 'text']],
+    seed: () => [{ id: 'SP-1', n: 'Payment processor', end: day(50), sla: '99.9%', st: 'Active' }],
+    acts: [['Start renewal review', ['Active'], 'Renewal review'], ['Log incident', ['Active'], 'Incident open'], ['Resolve incident', ['Incident open'], 'Active']] },
+  { id: 'investigations', group: 'Platform', nav: 'Investigations', perm: 'resolve', start: 'Open',
+    fields: [['l', 'Linked records', 'text'], ['ev', 'Evidence items', 'num']],
+    seed: () => [{ id: 'INV-1', l: 'Food-safety incident, order dispute', ev: 2, f: '', st: 'Open' }],
+    acts: [['Add evidence', ['Open'], 'Open', null, r => ({ ev: (+r.ev || 0) + 1 })], ['Record findings', ['Open'], 'Findings recorded', r => ((+r.ev || 0) < 1 ? 'add at least one piece of evidence first' : ''), () => ({ f: 'Recorded' })], ['Close', ['Findings recorded'], 'Closed']],
+    note: 'Evidence here is a count. File upload needs secure storage behind it, which is not connected.' },
+];
+export const regOf = id => REGS.find(r => r.id === id);
+export const regsOf = s => (s.admin && s.admin.regs) || Object.fromEntries(REGS.map(g => [g.id, g.seed().map(r => ({ ...r, demo: 1 }))]));
+/* Returns '' when allowed, otherwise the reason it is not. Used by the store, so a hidden button is never the only guard. */
+export function regCheck(g, row, i, ctx) {
+  const a = g.acts[i]; if (!a) return 'Unknown action.';
+  if (!ctx.can(g.perm)) return 'Your role cannot act on ' + g.nav.toLowerCase() + '.';
+  if (!a[1].includes(row.st)) return 'Not valid from ' + row.st + '.';
+  const e = a[3] && a[3](row, ctx); return e ? 'Not allowed: ' + e + '.' : '';
+}

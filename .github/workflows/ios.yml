@@ -1,0 +1,18 @@
+# Builds the iOS project (Capacitor) on a Mac runner. You still need an Apple Developer account ($99/year) to sign and publish;
+# this job produces the Xcode project and an unsigned simulator build to prove it compiles. Run by hand.
+name: ios
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci || npm install
+      - run: node build.mjs
+      - run: npm i --no-save @capacitor/core @capacitor/cli @capacitor/ios @capacitor/push-notifications @capacitor/splash-screen
+      - run: npx cap add ios && npx cap sync ios
+      - run: cd ios/App && xcodebuild -workspace App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with: { name: foodverse-ios-project, path: ios/ }

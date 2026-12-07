@@ -1,0 +1,15 @@
+# Automatic attack scan of your STAGING server with OWASP ZAP (free). Set the repository variable FV_STAGING_URL, e.g. https://foodverse-api.onrender.com
+# Only scan a server you own. It is a scan, not an independent penetration test.
+name: security-scan
+on: { workflow_dispatch: {}, schedule: [{ cron: '0 3 * * 1' }] }
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    if: ${{ vars.FV_STAGING_URL != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/selfscan.mjs "${{ vars.FV_STAGING_URL }}"
+      - uses: zaproxy/action-baseline@v0.12.0
+        with: { target: '${{ vars.FV_STAGING_URL }}/health', allow_issue_writing: false }

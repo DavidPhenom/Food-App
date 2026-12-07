@@ -1,0 +1,25 @@
+export const naira = n => '₦' + Math.round(Number(n) || 0).toLocaleString('en-NG');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export const DAYS = DAY;
+const p2 = n => String(n).padStart(2, '0');
+export const isoDay = (d = new Date()) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+export const addDays = (n, from = new Date()) => { const d = new Date(from); d.setDate(d.getDate() + n); return d; };
+export const parseDay = s => new Date(s + 'T12:00:00');
+export const fmtDate = s => { const d = parseDay(s); return `${DAY[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`; };
+export const fmtDateLong = s => { const d = parseDay(s); return `${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
+export const fmtTime = t => { const [h, m] = t.split(':').map(Number); return `${((h + 11) % 12) + 1}:${p2(m)} ${h < 12 ? 'AM' : 'PM'}`; };
+export const serviceTs = (date, time) => new Date(`${date}T${time}:00`).getTime();
+export const clock = ts => { const d = new Date(ts); return fmtTime(`${p2(d.getHours())}:${p2(d.getMinutes())}`); };
+export const ago = (ts, now = Date.now()) => {
+  const s = Math.max(0, Math.round((now - ts) / 1000));
+  if (s < 45) return 'Just now'; if (s < 3600) return `${Math.round(s / 60)}m ago`;
+  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
+  if (s < 172800) return 'Yesterday'; return `${DAY[new Date(ts).getDay()]} ${new Date(ts).getDate()} ${MON[new Date(ts).getMonth()]}`;
+};
+export const countdown = ms => { const s = Math.max(0, Math.floor(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h ? `${h}h ${p2(m)}m` : `${p2(m)}:${p2(s % 60)}`; };
+export const uid = (p = '', n = 5) => p + Math.random().toString(36).slice(2, 2 + n).toUpperCase();
+export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+export const luhn = num => { const d = String(num).replace(/\D/g, ''); if (d.length < 13) return false; let s = 0, alt = false; for (let i = d.length - 1; i >= 0; i--) { let n = +d[i]; if (alt) { n *= 2; if (n > 9) n -= 9; } s += n; alt = !alt; } return s % 10 === 0; };
+export const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e).trim());
+export const canon = o => Array.isArray(o) ? '[' + o.map(canon).join(',') + ']' : o && typeof o === 'object' ? '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + canon(o[k])).join(',') + '}' : JSON.stringify(o);

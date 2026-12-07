@@ -1,0 +1,25 @@
+import React, { useState } from 'react';
+import { A } from '../../store';
+import { toast } from '../../core/ui';
+import * as ZN from '../../data/zones';
+import { useAdmin, Badge, Btn, Card, Kpi, Table } from './ui';
+import { FormAsk } from './docs';
+import { naira } from '../../core/ui';
+
+const run = (r, ok) => { if (r && r.error) { toast(r.error, 'error'); return false; } toast(r && r.pending ? 'Sent to a second admin for approval.' : r && r.solo ? ok + ' No other admin could approve, so it applied at once and is recorded.' : ok); return true; };
+export default function Zones() {
+  const { s } = useAdmin(), [ask, setAsk] = useState(null), Z = ZN.zonesOf(s), act = Z.list.filter(z => z.status === 'active').length;
+  return (<>
+    <div className="av-kpis"><Kpi icon="bolt" label="Zones" value={Z.list.length} /><Kpi icon="check" label="Active" value={act} /><Kpi icon="alert" label="Paused" value={Z.list.length - act} tone={Z.list.length - act ? 'amber' : ''} /></div>
+    <div className="av-note">Zones start empty: add the areas you serve. A new zone or a fee change needs a second admin to approve when one can. Pausing a zone, for safety or weather, applies at once and is logged with a reason. Checkout now refuses orders to a paused zone, to places listed as not served, and below a zone’s minimum order. Distance limits and peak surcharges are recorded but not yet applied to orders.</div>
+    <div className="row" style={{ margin: '8px 0' }}><div className="grow" /><Btn kind="pri" icon="bolt" onClick={() => setAsk({ t: 'add' })}>Add a zone</Btn></div>
+    <Card pad={false}><Table rows={Z.list} empty="No zones yet." cols={[{ k: 'n', h: 'Zone', r: z => <><b>{z.name}</b><div className="sub">{z.id}</div></> }, { k: 'a', h: 'Areas', r: z => z.areas.join(', ') }, { k: 'f', h: 'Delivery fee', r: z => <>{naira(ZN.feeOf(s, z))}{z.fee == null && <div className="sub">standard fee</div>}</> }, { k: 'o', h: 'Orders', r: z => ZN.ordersIn(s, z) },
+      { k: 'r', h: 'Rules', r: z => { const r = z.rules || {}, n = ZN.RULES.filter(d => r[d[0]]).length; return n ? <>{n} set<div className="sub">{r.minOrder ? 'min ' + naira(Number(r.minOrder)) : ''}{r.maxKm ? ' · ' + r.maxKm + ' km' : ''}</div></> : <span className="sub">none</span>; } }, { k: 's', h: 'Status', r: z => <><Badge kind={z.status === 'active' ? 'ok' : 'amber'}>{ZN.STATUS[z.status]}</Badge>{z.pauseReason && <div className="sub">{z.pauseReason} ({z.pausedBy})</div>}</> },
+      { k: 'x', h: '', r: z => <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}><Btn onClick={() => setAsk({ t: 'fee', z })}>Change fee</Btn><Btn onClick={() => setAsk({ t: 'rules', z })}>Rules</Btn>{z.status === 'active' ? <Btn onClick={() => setAsk({ t: 'pause', z })}>Pause</Btn> : <Btn kind="pri" onClick={() => setAsk({ t: 'resume', z })}>Resume</Btn>}</div> }]} /></Card>
+    {ask && ask.t === 'add' && <FormAsk title="Add a zone" label="Add" onNo={() => setAsk(null)} onYes={v => { if (run(A.zones.add(v), 'Zone added.')) setAsk(null); }} fields={[{ k: 'name', label: 'Zone name', required: true }, { k: 'areas', label: 'Areas, separated by commas', required: true, hint: 'Matched against the drop-off area on orders' }, { k: 'fee', label: 'Delivery fee (blank for the standard fee)', type: 'number' }, { k: 'note', label: 'Note' }]} />}
+    {ask && ask.t === 'fee' && <FormAsk title={'Fee for ' + ask.z.name} label="Request change" onNo={() => setAsk(null)} init={{ fee: ask.z.fee == null ? '' : String(ask.z.fee) }} onYes={v => { if (run(A.zones.setFee(ask.z.id, v.fee, v.reason), 'Fee changed.')) setAsk(null); }} fields={[{ k: 'fee', label: 'New fee (blank for the standard fee)', type: 'number' }, { k: 'reason', label: 'Why', type: 'area', required: true }]} />}
+    {ask && ask.t === 'rules' && <FormAsk title={'Rules for ' + ask.z.name} text="Enforced at checkout: paused zone, minimum order and places we will not deliver to. Recorded only for now: boundary, postcodes, furthest distance and peak surcharge." label="Request change" onNo={() => setAsk(null)} init={ask.z.rules || {}} onYes={v => { const { reason, ...p } = v; if (run(A.zones.setRules(ask.z.id, p, reason), 'Rules changed.')) setAsk(null); }} fields={[...ZN.RULES.map(d => ({ k: d[0], label: d[1], type: d[2] === 'area' ? 'area' : d[2] || 'text' })), { k: 'reason', label: 'Why', type: 'area', required: true }]} />}
+    {ask && ask.t === 'pause' && <FormAsk title={'Pause ' + ask.z.name} label="Pause now" onNo={() => setAsk(null)} onYes={v => { if (run(A.zones.pause(ask.z.id, v.reason, v.kind), 'Paused.')) setAsk(null); }} fields={[{ k: 'kind', label: 'Kind of pause', type: 'select', options: [['weather', 'Weather'], ['safety', 'Safety'], ['capacity', 'Not enough couriers'], ['other', 'Other']] }, { k: 'reason', label: 'Why', type: 'area', required: true }]} init={{ kind: 'other' }} />}
+    {ask && ask.t === 'resume' && <FormAsk title={'Resume ' + ask.z.name} label="Resume" onNo={() => setAsk(null)} onYes={v => { if (run(A.zones.resume(ask.z.id, v.reason), 'Resumed.')) setAsk(null); }} fields={[{ k: 'reason', label: 'Why', type: 'area', required: true }]} />}
+  </>);
+}
