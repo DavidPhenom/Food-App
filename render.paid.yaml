@@ -1,0 +1,36 @@
+# For when real customer money is held: copy this over render.yaml (or create it as a second Blueprint).
+# Paid always-on server (no sleeping, no wipe on restart), same environment variables as the free blueprint.
+# Also move the database to a paid Postgres plan with point-in-time backups (Neon Launch, or Render Postgres), keep the encrypted off-site backups on, and use live Paystack keys.
+services:
+  - type: web
+    name: foodverse-api
+    runtime: node
+    plan: starter
+    region: frankfurt
+    rootDir: server
+    buildCommand: echo "server is pre-built, no dependencies"
+    startCommand: node dist/server.mjs
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - { key: NODE_VERSION, value: 20 }
+      - { key: FV_SECRET, generateValue: true }
+      - { key: FV_TRUST_PROXY, value: 1 }
+      - { key: DATABASE_URL, sync: false }
+      - { key: DATABASE_URL_2, sync: false }
+      - { key: FV_ADMIN_EMAIL, sync: false }
+      - { key: FV_ADMIN_PASSWORD, sync: false }
+      - { key: FV_CORS, sync: false }
+      - { key: FV_APP_URL, sync: false }
+      - { key: PAYSTACK_SECRET_KEY, sync: false }
+      - { key: FV_BACKUP_KEY, generateValue: true }
+      - { key: FV_BACKUP_PULL_TOKEN, generateValue: true }
+      - { key: GITHUB_BACKUP_REPO, sync: false }
+      - { key: GITHUB_BACKUP_TOKEN, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: FV_ALERT_FROM, sync: false }
+      - { key: TERMII_API_KEY, sync: false }
+      - { key: DOJAH_APP_ID, sync: false }
+      - { key: DOJAH_SECRET, sync: false }
+      - { key: DIDIT_API_KEY, sync: false }
+      - { key: FCM_SERVICE_ACCOUNT, sync: false }

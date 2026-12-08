@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+/* Safe self-check of a running server: `node scripts/selfscan.mjs https://your-api`. Sends ordinary requests only (no damage, no flooding)
+   and reports what an outsider can see. It is NOT an independent penetration test; it catches the common mistakes cheaply and often. */
+const base = (process.argv[2] || '').replace(/\/$/, ''); if (!base) { console.error('usage: node scripts/selfscan.mjs https://api-address'); process.exit(2); }
+let bad = 0; const ok = (n, c, why = '') => { if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + n + (c ? '' : ' -> ' + why)); };
+const call = async (m, p, o = {}) => { try { const r = await fetch(base + p, { method: m, redirect: 'manual', signal: AbortSignal.timeout(60000), ...o }); const t = await r.text(); return { s: r.status, h: r.headers, t }; } catch (e) { return { s: 0, h: new Headers(), t: String(e.message) }; } };
+const h = await call('GET', '/health'); ok('server answers /health', h.s === 200, 'status ' + h.s);
+ok('security headers present', /nosniff/.test(h.h.get('x-content-type-options') || '') && /DENY/i.test(h.h.get('x-frame-options') || '') && !!h.h.get('strict-transport-security'), 'missing nosniff / frame / HSTS');
+ok('no server software banner', !h.h.get('x-powered-by'), h.h.get('x-powered-by'));
+ok('health does not leak secrets', !/secret|password|token|key/i.test(h.t.replace(/"(storage|provider|version|instance|active|db|primary|generation|mirrorOk|pendingChanges)"/g, '')), 'health text mentions a secret-like word');
+for (const p of ['/admin/overview', '/admin/ledger', '/admin/audit', '/admin/approvals', '/admin/backups', '/admin/mail', '/me', '/me/wallet', '/orders', '/admin/partners/applications']) { const r = await call('GET', p); ok('needs sign-in: ' + p, r.s === 401 || r.s === 403, 'status ' + r.s); }
+const w = await call('POST', '/webhooks/paystack', { headers: { 'content-type': 'application/json' }, body: '{"event":"charge.success","data":{"reference":"x","amount":1}}' }); ok('payment webhook refuses an unsigned call', w.s >= 400 && w.s < 500, 'status ' + w.s);
+const t = await call('GET', '/..%2f..%2fetc%2fpasswd'); ok('path traversal refused', t.s !== 200 && !/root:/.test(t.t), 'status ' + t.s);
+const big = await call('POST', '/auth/login', { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'a'.repeat(400000) }) }); ok('oversized body refused', big.s === 413 || big.s === 400 || big.s === 0, 'status ' + big.s);
+const sq = await call('POST', '/auth/login', { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: "x' OR '1'='1", password: "x' OR '1'='1" }) }); ok('injection text is just a wrong password', sq.s === 400 || sq.s === 401, 'status ' + sq.s);
+const err = await call('POST', '/auth/login', { headers: { 'content-type': 'application/json' }, body: '{broken' }); ok('bad JSON gives a plain message, no stack trace', err.s === 400 && !/at \w+.*\.mjs|node:internal/.test(err.t), err.t.slice(0, 80));
+const cors = await call('OPTIONS', '/auth/login', { headers: { origin: 'https://evil.example', 'access-control-request-method': 'POST' } }); ok('another website is not allowed by CORS', (cors.h.get('access-control-allow-origin') || '') !== 'https://evil.example' && (cors.h.get('access-control-allow-origin') || '') !== '*', cors.h.get('access-control-allow-origin'));
+let limited = false; for (let i = 0; i < 14 && !limited; i++) { const r = await call('POST', '/auth/login', { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'scan@example.invalid', password: 'wrong-wrong-' + i }) }); if (r.s === 429) limited = true; } ok('repeated wrong sign-ins get slowed down (429)', limited, 'no 429 after 14 tries');
+console.log(bad ? `\n${bad} check(s) failed.` : '\nAll checks passed. (This is a self-check, not an independent test.)'); process.exit(bad ? 1 : 0);

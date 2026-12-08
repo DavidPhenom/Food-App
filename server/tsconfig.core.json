@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/groups.mjs", "src/paypw.mjs", "src/wallet.mjs", "src/escrow.mjs", "src/auth.mjs", "src/util.mjs", "src/db.mjs", "src/contracts.mjs", "src/types.d.ts"]
+}

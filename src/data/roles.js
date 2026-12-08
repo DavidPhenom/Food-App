@@ -1,0 +1,58 @@
+/* One table of admin roles, used by the browser store, the admin screens and the server, so they can never disagree.
+   Fifteen logical roles. At launch they collapse into seven seats (who actually signs in). Permissions are the
+   building blocks; `nav` is the workspace each role sees (the console shows only these sections).
+   These are starting points. The owner can reassign roles on the Admin team page. */
+
+export const PERM_LABELS = {
+  '*': 'Everything', suspend: 'Suspend and restore accounts', verify: 'Verify documents', approve: 'Approve applications', resolve: 'Resolve disputes and refunds',
+  broadcast: 'Send notices', promos: 'Manage promotions', warn: 'Warn accounts', pii: 'See personal details', team2: 'Second approver for team changes', assign: 'Assign cases and work',
+  payouts: 'Hold and release payouts', refund: 'Handle refunds', reports: 'Financial reports', fees: 'Fees and settings', hr: 'HR records and payroll',
+  docs: 'Review documents', 'docs.identity': 'Open identity and financial documents', 'docs.health': 'Open food-handler fitness records', 'docs.config': 'Change verification rules',
+  legal: 'Agreements, policies and obligations', privacy: 'Data protection records', 'privacy.requests': 'Handle data requests',
+  'audit.view': 'Read the audit and accountability records', cases: 'Work shared cases', access: 'Review and revoke admin access', sys: 'System and integrations',
+  orders: 'Operate orders', dispatch: 'Dispatch', fleet: 'Courier management', zones: 'Delivery zones', incident: 'Incidents', foodsafety: 'Food safety', merchant: 'Merchant success',
+  risk: 'Fraud and trust', analytics: 'Business analytics',
+  'refunds.request': 'Ask for a refund', 'refunds.approve': 'Approve a refund', 'refunds.execute': 'Pay out a refund and close the day', register: 'Edit the information register', restprofile: 'Edit restaurant profiles, branches and menu detail',
+};
+
+export const ROLES = {
+  super: { label: 'Super admin', seat: 'Super Admin', blurb: 'Everything, including fees, team, access and data. Keep this to one or two trusted people.', can: ['*'], nav: '*' },
+  exec: { label: 'Executive and governance', seat: 'Held by the Super Admin', blurb: 'Oversight: approvals, reports and the full accountability record. Cannot change fees or accounts.', can: ['approve', 'reports', 'audit.view', 'cases'], nav: ['recbooks', 'profiles', 'grades', 'commlog', 'overview', 'mywork', 'security', 'approvals', 'gov', 'checks', 'accountability', 'audit', 'reports', 'lab', 'activity', 'cases', 'chat', 'meet', 'inforeg', 'ledger', 'restops', 'refunds', 'trustdesk', 'moderation', 'comp', 'zones', 'welfare', 'courierops', 'places', 'autooffer', 'shifts', 'menumod', 'pricing'] },
+  tech: { label: 'Technical and security', seat: 'Platform Admin', blurb: 'System health, integrations and security. No access to money or customer details.', can: ['sys', 'access', 'audit.view'], nav: ['recbooks', 'profiles', 'commlog', 'overview', 'mywork', 'security', 'server', 'audit', 'accountability', 'access', 'data', 'activity', 'chat', 'meet'] },
+  ops: { label: 'Live operations', seat: 'Operations Admin', blurb: 'Orders, delivery problems, restaurant operations and operational incidents.', can: ['resolve', 'assign', 'orders', 'dispatch', 'incident', 'zones', 'cases', 'warn', 'refunds.request'], nav: ['recbooks', 'profiles', 'grades', 'commlog', 'overview', 'mywork', 'security', 'exceptions', 'riderlive', 'monitor', 'orders', 'kitchen', 'disputes', 'messages', 'partners', 'restops', 'cases', 'activity', 'chat', 'meet', 'assist', 'refunds', 'comp', 'zones', 'welfare', 'courierops', 'places', 'autooffer', 'shifts', 'fleets'] },
+  onboard: { label: 'Restaurant onboarding', seat: 'Restaurant Admin', blurb: 'Reviews and verifies merchants, chefs and caterers, and decides applications.', can: ['verify', 'approve', 'docs', 'docs.identity', 'warn', 'cases', 'restprofile'], nav: ['recbooks', 'profiles', 'grades', 'commlog', 'overview', 'mywork', 'security', 'docs', 'people', 'partners', 'restops', 'chef', 'cater', 'approvals', 'cases', 'messages', 'chat', 'meet'] },
+  success: { label: 'Merchant success', seat: 'Restaurant Admin', blurb: 'Restaurant performance, retention and merchant complaints.', can: ['merchant', 'warn', 'cases', 'restprofile'], nav: ['recbooks', 'profiles', 'grades', 'commlog', 'overview', 'mywork', 'security', 'people', 'partners', 'restops', 'orders', 'kitchen', 'stock', 'cases', 'messages', 'chat', 'meet', 'lab', 'moderation', 'menumod'] },
+  fleet: { label: 'Courier operations', seat: 'Operations Admin', blurb: 'Courier onboarding, dispatch, welfare, suspensions and appeals.', can: ['verify', 'docs', 'docs.identity', 'fleet', 'dispatch', 'zones', 'suspend', 'warn', 'cases'], nav: ['recbooks', 'profiles', 'grades', 'commlog', 'overview', 'mywork', 'security', 'docs', 'people', 'riderlive', 'monitor', 'orders', 'exceptions', 'cases', 'messages', 'chat', 'meet', 'zones', 'welfare', 'courierops', 'places', 'autooffer', 'shifts'] },
+  foodsafety: { label: 'Food safety', seat: 'Held by an adviser (restricted)', blurb: 'Hygiene, allergens, food incidents and recalls. The only role besides the Super admin that opens fitness records.', can: ['foodsafety', 'incident', 'docs', 'docs.health', 'warn', 'cases'], nav: ['recbooks', 'profiles', 'commlog', 'overview', 'mywork', 'security', 'docs', 'people', 'partners', 'gov', 'checks', 'registers', 'cases', 'chat', 'meet', 'menumod'] },
+  finance: { label: 'Finance', seat: 'Finance Admin', blurb: 'Money views, payouts, refunds, settlements and reports.', can: ['payouts', 'resolve', 'refund', 'reports', 'fees', 'cases', 'refunds.request', 'refunds.approve', 'refunds.execute'], nav: ['recbooks', 'profiles', 'commlog', 'overview', 'mywork', 'security', 'tx', 'payouts', 'reports', 'ledger', 'books', 'stock', 'disputes', 'approvals', 'gov', 'checks', 'settings', 'cases', 'chat', 'meet', 'refunds', 'comp', 'pricing'] },
+  support: { label: 'Support', seat: 'Customer Support Admin', blurb: 'People, approvals, verification and disputes.', can: ['suspend', 'verify', 'approve', 'resolve', 'broadcast', 'promos', 'warn', 'pii', 'team2', 'docs', 'docs.identity', 'cases', 'refunds.request'], nav: ['overview', 'mywork', 'security', 'exceptions', 'desk', 'csrm', 'kpis', 'rewards', 'lastcall', 'messages', 'people', 'orders', 'disputes', 'approvals', 'gov', 'checks', 'docs', 'broadcast', 'promos', 'cases', 'activity', 'chat', 'meet', 'assist', 'refunds', 'trustdesk', 'moderation', 'comp', 'menumod'] },
+  lead: { label: 'Support lead', seat: 'Customer Support Admin', blurb: 'Everything support does, plus assigning work and overseeing the desk.', can: ['suspend', 'verify', 'approve', 'resolve', 'broadcast', 'promos', 'warn', 'pii', 'team2', 'assign', 'docs', 'docs.identity', 'cases', 'refunds.request'], nav: ['overview', 'mywork', 'security', 'exceptions', 'monitor', 'desk', 'csrm', 'kpis', 'rewards', 'lastcall', 'messages', 'people', 'orders', 'disputes', 'approvals', 'gov', 'checks', 'docs', 'broadcast', 'promos', 'cases', 'activity', 'chat', 'meet', 'assist', 'refunds', 'trustdesk', 'moderation', 'comp', 'menumod'] },
+  trust: { label: 'Trust and safety', seat: 'Held by compliance adviser or Super Admin', blurb: 'Fraud and abuse. Recommends restrictions; a second admin approves suspensions.', can: ['risk', 'warn', 'pii', 'docs', 'cases'], nav: ['overview', 'mywork', 'security', 'exceptions', 'monitor', 'people', 'disputes', 'docs', 'registers', 'cases', 'chat', 'meet', 'trustdesk', 'moderation', 'welfare', 'menumod'] },
+  marketing: { label: 'Marketing and campaigns', seat: 'Marketing Admin', blurb: 'Promotions, notices and loyalty. No access to payments or financial records.', can: ['promos', 'broadcast'], nav: ['overview', 'mywork', 'security', 'promos', 'broadcast', 'lab', 'chat', 'meet'] },
+  product: { label: 'Product and analytics', seat: 'Held by the Platform Admin', blurb: 'Business intelligence and product performance. Read-only.', can: ['analytics', 'reports'], nav: ['recbooks', 'profiles', 'commlog', 'overview', 'mywork', 'security', 'reports', 'lab', 'activity', 'chat', 'meet'] },
+  compliance: { label: 'Compliance and privacy', seat: 'Held by compliance adviser', blurb: 'Regulatory and data protection records, document access and audit evidence.', can: ['docs', 'docs.identity', 'docs.health', 'legal', 'privacy', 'privacy.requests', 'audit.view', 'cases', 'register'], nav: ['recbooks', 'profiles', 'commlog', 'overview', 'mywork', 'security', 'docs', 'legal', 'privacy', 'inforeg', 'registers', 'gov', 'checks', 'accountability', 'audit', 'cases', 'chat', 'meet'] },
+  hr: { label: 'HR manager', seat: 'Held by the Super Admin (limited module)', blurb: 'People records, leave, attendance, hiring, training and performance. Prepares payroll; finance approves it.', can: ['hr', 'pii'], nav: ['recbooks', 'profiles', 'commlog', 'overview', 'mywork', 'security', 'hr', 'chat', 'meet'] },
+  audit: { label: 'Auditor (read-only)', seat: 'External auditor, time-limited', blurb: 'Independent review of who did what and why. Cannot change anything. Access ends on its expiry date.', can: ['audit.view'], nav: ['recbooks', 'profiles', 'commlog', 'overview', 'accountability', 'audit', 'gov', 'checks', 'inforeg', 'ledger', 'restops', 'refunds', 'trustdesk', 'moderation', 'comp', 'zones', 'welfare', 'menumod', 'pricing'] },
+};
+
+export const SEATS = ['Super Admin', 'Platform Admin', 'Operations Admin', 'Restaurant Admin', 'Finance Admin', 'Customer Support Admin', 'Marketing Admin'];
+export const PERMS = Object.fromEntries(Object.entries(ROLES).map(([k, r]) => [k, r.can]));
+export const hasRolePerm = (role, perm) => { const p = PERMS[role || 'super'] || []; return p.includes('*') || p.includes(perm); };
+/* may this role see this section? */
+export const seesNav = (role, id) => { const r = ROLES[role || 'super']; return !!r && (r.nav === '*' || r.nav.includes(id)); };
+/* Roles that must never be held by the same person (separation of duties). Pairs of permissions. */
+export const CONFLICTS = [
+  ['refund', 'approve', 'Can request and approve refunds'],
+  ['payouts', 'sys', 'Holds money and system administration'],
+  ['fees', 'sys', 'Changes fees and administers the system'],
+  ['audit.view', 'payouts', 'Reviews the record and moves money'],
+  ['audit.view', 'resolve', 'Reviews the record and changes outcomes'],
+];
+/* everything a role effectively holds, as a plain list for the matrix */
+export const holds = (role, perm) => hasRolePerm(role, perm);
+
+/* Sign-in requirements for each role, worked out from what the role can do. A role that can see personal details, move money,
+   change access or open identity and health records needs two-step sign-in, a shorter session and a shorter idle timeout.
+   A role limited to its own narrow work signs in with a password, with a longer session; two-step stays available. */
+const SENSITIVE = ['*', 'pii', 'payouts', 'refund', 'refunds.approve', 'refunds.execute', 'fees', 'sys', 'access', 'docs.identity', 'docs.health', 'hr', 'privacy', 'privacy.requests', 'audit.view', 'risk', 'suspend', 'approve'];
+export const LOGIN = role => { const r = ROLES[role || 'super'] || ROLES.super, sens = r.can.some(p => SENSITIVE.includes(p)); return { mfa: sens, sessionHours: sens ? 4 : 12, idleMin: sens ? 10 : 20, level: sens ? 'High' : 'Standard', why: sens ? 'Can see personal details, move money or change access: two-step sign-in, 4 hour session, 10 minute idle timeout.' : 'Limited to its own work: password sign-in, 12 hour session, 20 minute idle timeout. Two-step is optional.' }; };
