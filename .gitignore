@@ -5,3 +5,5 @@ _t.mjs
 *.tmp.mjs
 .env
 server/data
+node_modules/
+.env
