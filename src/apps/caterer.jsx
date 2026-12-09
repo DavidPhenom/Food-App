@@ -7,7 +7,7 @@ import { Home, Slots } from './caterhome';
 import { RunSheet, PaySheet, Debrief } from './cateringops';
 import React, { useState } from 'react';
 import StandingCard from './standing';
-import { AppearanceRow, ThemeStrip } from '../core/themes';
+import { AppearanceRow } from '../core/themes';
 import { useNow } from '../core/now';
 import { useStore, A, myCaterings, catIdOf } from '../store';
 import { Box, Note, Page, Pill, List, ListRow, Banner, Confirm, Avatar, Stars, Ic, useNav, naira, NotificationsScreen, HelpScreen, Bell } from '../core/ui';
@@ -40,7 +40,7 @@ function CatTeam() {
   return (<Page title="My team" sub="Cooks, servers and drivers who work your events" back><div className="pad col" style={{ gap: 12 }} data-testid="cat-team">
     <Banner kind="info">Helpers listed here are recorded in FoodVerse HR under your business, so their work and any incident can be traced to a named person.</Banner>
     <button type="button" className="card row between" data-testid="team-to-slots" style={{ padding: 12, textAlign: 'left' }} onClick={() => nav.go('cslots')}><span><b>Need more hands?</b><span className="xs muted" style={{ display: 'block' }}>Open a slot. Helpers who are available see it, and the first to accept fill it.</span></span><Ic n="right" s={17} c="var(--ink3)" /></button>
-    {srvOn() && A.srv.url() && <div className="xs muted" data-testid="helper-server">When you give someone a login, tell them to open the app, tap Log in, and use this server address: <b style={{ wordBreak: 'break-all' }}>{A.srv.url()}</b></div>}
+    {srvOn() && <div className="xs muted" data-testid="helper-server">When you give someone a login, tell them to open FoodVerse, tap Log in, and use their email and password.</div>}
     <Box title="Your helpers" hint="People who work your events.">{list.length === 0 ? <div className="sm muted">No helpers listed yet.</div> : list.map(m => <CrewRow key={m.id} m={m} />)}</Box>
       <MentorCard />
     <Box title="Add a helper" hint="They are recorded in FoodVerse HR under your business."><div className="col" style={{ gap: 8 }}>
@@ -82,7 +82,6 @@ function Profile() {
   return (
     <Page title="Profile">
       <div className="pad col" style={{ gap: 14 }}>
-        <ThemeStrip />
         <div className="card row" style={{ padding: 16, gap: 14 }}><Avatar init={c.init} hue={c.hue} s={60} /><div className="grow"><b style={{ fontSize: 17 }}>{c.name}</b><div className="xs muted">{c.tagline}</div><div className="row" style={{ gap: 6, marginTop: 4 }}><Stars v={c.rating} s={12} /><span className="xs muted">{c.rating} · {c.events} events</span></div></div></div>
         <div className="card col" style={{ padding: 16, gap: 10 }}><b style={{ fontSize: 17 }}>Your catering terms</b><CateringSetup sv={{ catSetup: ((s.extraCaterers || []).find(e => e.id === catIdOf(s)) || {}).setup }} /></div>
         <EmergencyCard />

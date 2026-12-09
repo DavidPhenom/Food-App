@@ -9,6 +9,7 @@ import * as OP from '../data/opsrec';
 import * as GEO from '../data/geo';
 import * as SC from '../data/sched';
 import * as AD from '../data/autodispatch';
+import * as VH from '../data/vehicle';
 import { uid, isoDay, addDays, DAYS, serviceTs, naira, setDisplay, VAT } from '../core/format';
 import { MIN, S, T, sub } from './core';
 import { hours, notif, seed } from './seed';
@@ -111,7 +112,7 @@ const royalOrders = s => s.orders.filter(o => o.rest === restId(s));
 /* A job is shown to a rider only when it is theirs to answer or open to everyone. */
 const SHjob = (s, o) => SH.jobOk(s, o, 'me', Date.now());
 const offerOk = (s, o) => { const on = AD.cfgOf(s.admin && s.admin.dispatch).on; if (o.server) return o.offer ? (o.offer.state === 'pool' || !!o.offer.mine) : true; return AD.visibleTo(o, 'me', Date.now(), on); };
-const courierJobs = s => s.orders.filter(o => offerOk(s, o) && SHjob(s, o) && (!o.mode || o.mode === 'delivery') && !(o.sched && Date.now() < o.sched - SC.COURIER_WINDOW) && ['prep', 'ready'].includes(o.status) && !o.courier && !s.courier.declined.includes(o.id)).sort((a, b) => (a.dist || 0) - (b.dist || 0));
+const courierJobs = s => s.orders.filter(o => VH.canCarry((s.courier.vehicle || {}).type, VH.needOf(o)) && offerOk(s, o) && SHjob(s, o) && (!o.mode || o.mode === 'delivery') && !(o.sched && Date.now() < o.sched - SC.COURIER_WINDOW) && ['prep', 'ready'].includes(o.status) && !o.courier && !s.courier.declined.includes(o.id)).sort((a, b) => (a.dist || 0) - (b.dist || 0));
 const custBookings = s => s.session.guest ? [] : s.bookings.filter(b => b.mine).sort((a, b) => b.createdAt - a.createdAt);
 const chefBookings = (s, id = 'amaka') => s.bookings.filter(b => b.chefId === id).sort((a, b) => b.createdAt - a.createdAt);
 const custCaterings = s => s.session.guest ? [] : (s.caterings || []).filter(b => b.mine).sort((a, b) => b.createdAt - a.createdAt);

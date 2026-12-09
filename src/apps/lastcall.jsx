@@ -31,7 +31,7 @@ function BagCard({ b, user, onReserve }) {
 
 function ReserveSheet({ b, onClose }) {
   const s = useStore(), bal = (s.wallet && s.wallet.balance) || 0, max = Math.max(1, Math.min(LC.MAX_PER_CLAIM, b.left)), [q, setQ] = useState(1), [err, setErr] = useState(''), total = Math.round(b.price * q * 100) / 100;
-  const go = () => { const r = A.lastcall.reserve(b.id, q); if (r.error) return setErr(r.error); toast('Reserved. Show your code at pickup.'); onClose(); };
+  const go = async () => { const r = await A.lastcall.reserve(b.id, q); if (r.error) return setErr(r.error); toast('Reserved. Show your code at pickup.'); onClose(); };
   return (
     <Sheet close={onClose} label={'Reserve ' + b.title}>
       <div className="row between" style={{ marginBottom: 8 }}><h2 className="d">Reserve a bag</h2><button type="button" className="link" onClick={onClose}>Close</button></div>
@@ -58,7 +58,7 @@ function MyClaim({ c, b }) {
       {!done && <div className="col" style={{ gap: 2, alignItems: 'flex-start' }}><span className="xs muted">Show this code at pickup</span><b className="num" data-testid="lc-code" style={{ fontSize: 32, letterSpacing: '0.2em' }}>{c.code}</b></div>}
       {c.why && <div className="xs muted">{c.why}</div>}
       {!done && (can ? <button type="button" className="btn ghost" onClick={() => setAsk(true)}>Cancel for a full refund</button> : <div className="xs muted">Free cancelling ended {LC.CANCEL_BEFORE_MIN} minutes before pickup opened.</div>)}
-      {ask && <Confirm title="Cancel this reservation?" text={money(c.total) + ' goes back to your wallet.'} confirm="Cancel reservation" cancel="Keep it" onClose={() => setAsk(false)} onConfirm={() => { setAsk(false); const r = A.lastcall.cancel(c.id); if (r.error) toast(r.error, 'error'); else toast('Cancelled. Refunded.'); }} />}
+      {ask && <Confirm title="Cancel this reservation?" text={money(c.total) + ' goes back to your wallet.'} confirm="Cancel reservation" cancel="Keep it" onClose={() => setAsk(false)} onConfirm={async () => { setAsk(false); const r = await A.lastcall.cancel(c.id); if (r.error) toast(r.error, 'error'); else toast('Cancelled. Refunded.'); }} />}
     </div>
   );
 }
@@ -85,7 +85,7 @@ function PostSheet({ onClose }) {
   const [f, setF] = useState({ ...DEF, from: LC.hhmm(Date.now() + 36e5), to: LC.hhmm(Math.min(Date.now() + 3 * 36e5, LC.dayEnd(Date.now()))) }), [err, setErr] = useState('');
   const up = k => e => { setErr(''); setF({ ...f, [k]: e.target.value }); };
   const tog = a => { setErr(''); setF({ ...f, allergens: f.allergens.includes(a) ? f.allergens.filter(x => x !== a) : [...f.allergens, a], allergensDone: false }); };
-  const go = () => { const r = A.lastcall.post({ ...f, qty: Number(f.qty), price: Number(f.price), value: Number(f.value) }); if (r.error) return setErr(r.error); toast('Bag posted'); onClose(); };
+  const go = async () => { const r = await A.lastcall.post({ ...f, qty: Number(f.qty), price: Number(f.price), value: Number(f.value) }); if (r.error) return setErr(r.error); toast('Bag posted'); onClose(); };
   return (
     <Sheet close={onClose} label="Post a bag" tall>
       <div className="row between" style={{ marginBottom: 8 }}><h2 className="d">Post a bag</h2><button type="button" className="link" onClick={onClose}>Close</button></div>
@@ -109,7 +109,7 @@ function PostSheet({ onClose }) {
 
 export function RestLastCall() {
   useTick(); const s = useStore(), [post, setPost] = useState(false), [code, setCode] = useState(''), [msg, setMsg] = useState(null), [shut, setShut] = useState(null), lc = s.lastcall || LC.empty(), rid = (s.rest && s.rest.id) || 'royal', now = Date.now();
-  const mine = lc.bags.filter(b => b.rest === rid), give = () => { const r = A.lastcall.handOver(code); if (r.error) return setMsg({ bad: true, t: r.error }); setMsg({ t: 'Handed over. ' + money(r.claim.total - (r.claim.fee || 0)) + ' added to your balance' + (r.claim.fee ? ' (' + money(r.claim.fee) + ' FoodVerse fee).' : '.') }); setCode(''); };
+  const mine = lc.bags.filter(b => b.rest === rid), give = async () => { const r = await A.lastcall.handOver(code); if (r.error) return setMsg({ bad: true, t: r.error }); setMsg({ t: 'Handed over. ' + money(r.claim.total - (r.claim.fee || 0)) + ' added to your balance' + (r.claim.fee ? ' (' + money(r.claim.fee) + ' FoodVerse fee).' : '.') }); setCode(''); };
   return (
     <Page title="Last Call" sub="Sell today's leftover food" back>
       <div className="pad col" style={{ gap: 14 }} data-testid="rlastcall">
@@ -133,7 +133,7 @@ export function RestLastCall() {
         </Section>
       </div>
       {post && <PostSheet onClose={() => setPost(false)} />}
-      {shut && <Confirm danger title="Close this bag?" text="Nothing more is sold. Anyone holding a reservation is refunded in full." confirm="Close and refund" cancel="Keep selling" onClose={() => setShut(null)} onConfirm={() => { const r = A.lastcall.close(shut.id); setShut(null); if (r.error) toast(r.error, 'error'); else toast('Closed'); }} />}
+      {shut && <Confirm danger title="Close this bag?" text="Nothing more is sold. Anyone holding a reservation is refunded in full." confirm="Close and refund" cancel="Keep selling" onClose={() => setShut(null)} onConfirm={async () => { const r = await A.lastcall.close(shut.id); setShut(null); if (r.error) toast(r.error, 'error'); else toast('Closed'); }} />}
     </Page>
   );
 }

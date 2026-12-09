@@ -3,7 +3,9 @@ import { useNow } from '../core/now';
 import * as GEO from '../data/geo';
 import { payCode } from './admin/data';
 import * as FLC from '../data/fleets';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { say, announce, Spell, useAccess, useVoice } from '../core/access';
+import { voiceIntent, spellOut } from '../core/voicecmd';
 import { toSignup } from './auth';
 import { JoinGroup } from './customer2';
 import { Reserve, MyTables } from './creserve';
@@ -20,7 +22,7 @@ import { HIRE_SCREENS, HIRE_NOTES, HIRE_MENU } from './hire';
 import { CATER_SCREENS, CATER_NOTES, CATER_MENU } from './cater';
 import { CUSTOMER2_SCREENS, AskFab } from './customer2';
 import { restPaused } from './foodkit';
-import { AllergyNote, FD, Text, DishRow, MatchPill, conflictsOf, restOpen, ORDER_STATUS } from './foodkit';
+import { AllergyNote, FD, Text, DishRow, MatchPill, conflictsOf, restOpen, ORDER_STATUS, restSay, dishSay } from './foodkit';
 
 const CATS = ['All', 'Mains', 'Grills', 'Snacks', 'Sides', 'Bowls', 'Drinks'];
 
@@ -97,14 +99,14 @@ function Home() {
       </><>
       <Section title="Restaurants" action="Browse all" onAction={() => nav.go('browse')} style={{ margin: '24px 20px 12px' }}>{null}</Section>
       <div className="chips" style={{ gap: 12 }}>
-        {RESTAURANTS.filter(r => listed(s, r) && !isSuspended(s, 'rest:' + r.id)).map(r => <button key={r.id} type="button" className="card col" style={{ width: 200, flex: 'none', overflow: 'hidden', textAlign: 'left' }} onClick={() => nav.go('restaurant', { id: r.id })} aria-label={`Open ${r.name}`}>
+        {RESTAURANTS.filter(r => listed(s, r) && !isSuspended(s, 'rest:' + r.id)).map(r => <button key={r.id} type="button" className="card col" style={{ width: 200, flex: 'none', overflow: 'hidden', textAlign: 'left' }} onClick={() => nav.go('restaurant', { id: r.id })} aria-label={`Open ${r.name}`} aria-description={restSay(r, s)}>
           <div style={{ height: 96 }}><Art k={r.art} h={96} /></div>
           <div style={{ padding: '10px 12px' }}><b>{r.short}</b>{offersFor(s, 'food', r.id).some(o => o.target === r.id) && <Pill kind="ok" style={{ marginLeft: 6 }}>{offersFor(s, 'food', r.id).filter(o => o.target === r.id).reduce((x, o) => x + o.pct, 0)}% off</Pill>}{r.id === 'royal' && !s.rest.open && <Pill kind="danger" style={{ marginLeft: 6 }}>Closed</Pill>}<div className="xs muted" style={{ marginTop: 2 }}>★ {r.rating} · {r.time} min · {r.dist}</div></div></button>)}
       </div>
       </></> : <><>
       <Section title="Restaurants" action="Browse all" onAction={() => nav.go('browse')} style={{ margin: '24px 20px 12px' }}>{null}</Section>
       <div className="chips" style={{ gap: 12 }}>
-        {RESTAURANTS.filter(r => listed(s, r) && !isSuspended(s, 'rest:' + r.id)).map(r => <button key={r.id} type="button" className="card col" style={{ width: 200, flex: 'none', overflow: 'hidden', textAlign: 'left' }} onClick={() => nav.go('restaurant', { id: r.id })} aria-label={`Open ${r.name}`}>
+        {RESTAURANTS.filter(r => listed(s, r) && !isSuspended(s, 'rest:' + r.id)).map(r => <button key={r.id} type="button" className="card col" style={{ width: 200, flex: 'none', overflow: 'hidden', textAlign: 'left' }} onClick={() => nav.go('restaurant', { id: r.id })} aria-label={`Open ${r.name}`} aria-description={restSay(r, s)}>
           <div style={{ height: 96 }}><Art k={r.art} h={96} /></div>
           <div style={{ padding: '10px 12px' }}><b>{r.short}</b>{offersFor(s, 'food', r.id).some(o => o.target === r.id) && <Pill kind="ok" style={{ marginLeft: 6 }}>{offersFor(s, 'food', r.id).filter(o => o.target === r.id).reduce((x, o) => x + o.pct, 0)}% off</Pill>}{r.id === 'royal' && !s.rest.open && <Pill kind="danger" style={{ marginLeft: 6 }}>Closed</Pill>}<div className="xs muted" style={{ marginTop: 2 }}>★ {r.rating} · {r.time} min · {r.dist}</div></div></button>)}
       </div>
@@ -124,12 +126,21 @@ function Home() {
 /* ---------------- search ---------------- */
 const IDEAS = ['High protein lunch, no shellfish', 'Low carb dinner under 8000', 'Vegetarian snacks', 'Gluten free'];
 function Search() {
-  const nav = useNav(), s = useStore(), [q, setQ] = useState(s.ui.query || '');
+  const nav = useNav(), s = useStore(), acc = useAccess(), [q, setQ] = useState(s.ui.query || '');
   const r = q.trim() ? searchDishes(s.menu, q, s.user) : null;
+  const n = r ? r.results.length : -1;
+  useEffect(() => { if (n < 0) return undefined; const t = setTimeout(() => announce(n ? `${n} ${n === 1 ? 'dish' : 'dishes'} found.` : 'No dishes match.'), 700); return () => clearTimeout(t); }, [n, q]);
+  const voice = useVoice(text => {
+    const v = voiceIntent(text);
+    if (v.type === 'usual') { const last = myOrders(s)[0]; if (!last) return say('You have no past orders yet.'); A.reorder(last.id); say('Your last order was added to the cart. Review it before paying.'); nav.reset('cart'); }
+    else if (v.type === 'cart') nav.reset('cart');
+    else if (v.type === 'back') nav.canBack ? nav.back() : nav.reset('home');
+    else if (v.type === 'search') { setQ(v.q); A.ui({ query: v.q }); }
+  });
   return (
     <Page title="Search" sub="Describe what you want in plain words">
       <div className="pad col" style={{ gap: 12 }}>
-        <TextInput icon="search" value={q} onChange={e => { setQ(e.target.value); A.ui({ query: e.target.value }); }} placeholder="High protein lunch, no shellfish" aria-label="Search" right={q && <button type="button" aria-label="Clear search" onClick={() => { setQ(''); A.ui({ query: '' }); }}><Ic n="x" s={17} /></button>} />
+        <TextInput icon="search" value={q} onChange={e => { setQ(e.target.value); A.ui({ query: e.target.value }); }} placeholder="High protein lunch, no shellfish"  aria-label="Search" right={<>{(voice.supported || acc.sr) && <button type="button" data-testid="voice-search" aria-pressed={voice.listening} aria-label={voice.listening ? 'Stop listening' : 'Search by voice'} onClick={voice.listening ? voice.stop : voice.start}><Ic n="mic" /></button>}{q && <button type="button" aria-label="Clear search" onClick={() => { setQ(''); A.ui({ query: '' }); }}><Ic n="x" s={17} /></button>}</>} />
         {!r && <><div className="xs muted" style={{ fontWeight: 600 }}>Try</div><div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>{IDEAS.map(i => <Chip key={i} on={false} onClick={() => setQ(i)}>{i}</Chip>)}</div></>}
         {r && <>
           <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{r.chips.map(c => <Pill key={c} kind="leaf">{c}</Pill>)}</div>
@@ -169,7 +180,7 @@ function Restaurant() {
 /* ---------------- dish detail ---------------- */
 const SPICE = ['Mild', 'Medium', 'Hot'];
 function Detail() {
-  const nav = useNav(), s = useStore(), d = dishOf(s, nav.params.id || s.ui.dish);
+  const nav = useNav(), s = useStore(), acc = useAccess(), d = dishOf(s, nav.params.id || s.ui.dish);
   const [size, setSize] = useState(''), [extras, setExtras] = useState([]), [spice, setSpice] = useState('Medium'), [q, setQ] = useState(1), [note, setNote] = useState(''), [warn, setWarn] = useState(false), [swap, setSwap] = useState(false);
   if (!d) return <Page title="Dish" back><Empty icon="utensils" title="Dish not found" /></Page>;
   const m = matchDish(d, s.user), cf = conflictsOf(d, s.user), r = restOf(d.rest), open = restOpen(s, d.rest);
@@ -187,6 +198,7 @@ function Detail() {
       <div style={{ position: 'relative', height: 260 }}><BackDock onClick={nav.back} /><Art k={d.art} photo={d.photo} h={260} />
         <button type="button" className="iconbtn glass" style={{ position: 'absolute', top: 52, right: 20 }} aria-pressed={fav} aria-label={fav ? 'Remove from favourites' : 'Save to favourites'} onClick={() => A.toggleFav(d.id)}><Ic n="heart" fill={fav ? 'var(--spice)' : 'none'} c={fav ? 'var(--spice)' : 'currentColor'} /></button>
       </div>
+      {(acc.sr || acc.speak) && <div className="pad" style={{ paddingTop: 12 }}><button type="button" className="btn sec sm" data-testid="hear-dish" onClick={() => say(`${dishSay(d, s).replace(' Double tap to open.', '')} ${d.desc || d.blurb || ''} ${(d.al || []).length ? 'Allergens: ' + d.al.join(', ') + '.' : 'No listed allergens.'} Total for ${q}: ${naira(total).replace('₦', '')} naira.`)}>Hear this dish</button></div>}
       <div className="pad col" style={{ gap: 16, marginTop: 18 }}>
         <div><div className="row between" style={{ alignItems: 'flex-start' }}><h1 className="d" style={{ fontSize: 26, lineHeight: 1.1 }}>{d.name}</h1><b className="num" style={{ fontSize: 20 }}>{naira(d.price)}</b></div><div className="sm muted" style={{ marginTop: 4 }}>{r.name} · ★ {d.rating}</div></div>
         <p className="muted" style={{ lineHeight: 1.5 }}>{d.desc}</p>
@@ -218,7 +230,9 @@ function Cart() {
   const bad = c.lines.filter(l => conflictsOf(dishOf(s, l.id) || { al: [] }, s.user).length);
   const apply = () => { const x = A.promo(code); if (x.error) return setErr(x.error); setErr(''); setCode(''); toast(`${x.code} applied`); };
   const [join, setJoin] = useState(false), joinBtn = <button type="button" className="btn ghost" onClick={() => (s.session.guest ? toSignup() : setJoin(true))}><Ic n="users" s={18} />Join a group order</button>, joinSheet = join && <JoinGroup onClose={() => setJoin(false)} onJoined={() => { setJoin(false); nav.go('group'); }} />;
-  if (!c.lines.length) return <Page title="Cart"><Empty icon="bag" title="Your cart is empty" text="Add dishes you love and they show up here." action="Browse food" onAction={() => nav.reset('home')} /><div className="pad col">{s.group ? <button type="button" className="btn" onClick={() => nav.go('group')}><Ic n="users" s={18} />Open group order</button> : joinBtn}</div>{joinSheet}</Page>;
+  const [undo, setUndo] = useState(null);
+  const undoBtn = undo && <button type="button" className="btn sec" data-testid="cart-undo" onClick={() => { A.restoreLine(undo); say(`${undo.name} put back.`); setUndo(null); }}>Undo: put {undo.name} back</button>;
+  if (!c.lines.length) return <Page title="Cart"><Empty icon="bag" title="Your cart is empty" text="Add dishes you love and they show up here." action="Browse food" onAction={() => nav.reset('home')} /><div className="pad col">{undoBtn}{s.group ? <button type="button" className="btn" onClick={() => nav.go('group')}><Ic n="users" s={18} />Open group order</button> : joinBtn}</div>{joinSheet}</Page>;
   return (
     <Page title="Cart" sub={r && r.name} footer={<button type="button" className="btn" disabled={!open} onClick={() => nav.go('checkout')}>{open ? `Checkout · ${naira(t.total)}` : 'Restaurant closed'}</button>}>
       <div className="pad col" style={{ gap: 12 }}>
@@ -229,7 +243,7 @@ function Cart() {
           <div key={l.key} className="card row" style={{ padding: 10, gap: 12 }}>
             <div style={{ width: 66, height: 66, borderRadius: 14, overflow: 'hidden', flex: 'none' }}><Art k={d.art} photo={d.photo} h={66} /></div>
             <div className="grow" style={{ minWidth: 0 }}><b>{d.name}</b>{(l.extras.length > 0 || l.note) && <div className="xs muted">{[...l.extras, l.note].filter(Boolean).join(', ')}</div>}{cf.length > 0 && <Pill kind="danger" icon="alert" style={{ marginTop: 3 }}>{cf.join(', ')}</Pill>}<div className="num sm" style={{ marginTop: 3, fontWeight: 700 }}>{naira(linePrice(s, l))}</div></div>
-            <Stepper value={l.q} min={0} onChange={v => A.setQty(l.key, v)} label={`Quantity of ${d.name}`} />
+            <Stepper value={l.q} min={0} onChange={v => { if (v <= 0) { setUndo({ ...l, name: d.name }); say(`${d.name} removed. Undo is at the top of the cart.`); } else announce(`${d.name}, quantity ${v}, ${naira(linePrice(s, l) * v / Math.max(1, l.q))}.`); A.setQty(l.key, v); }} label={`Quantity of ${d.name}`} />
           </div>); })}
         <div className="card" style={{ padding: 14 }}>
           {c.promo ? <div className="row between"><span className="row" style={{ gap: 8 }}><Ic n="tag" s={18} c="var(--ok)" /><b>{c.promo}</b><span className="xs muted">applied</span></span><button type="button" className="link" onClick={() => A.clearPromo()}>Remove</button></div>
@@ -243,6 +257,7 @@ function Cart() {
         </div>
         <button type="button" className="btn ghost" onClick={() => { if (!s.group) A.group.start(); nav.go('group'); }}><Ic n="users" s={18} />{s.group ? 'Open group order' : 'Start a group order'}</button>
         {!s.group && joinBtn}{joinSheet}
+        {undoBtn}
         <button type="button" className="link" style={{ alignSelf: 'center' }} onClick={() => { A.clearCart(); toast('Cart cleared'); }}>Clear cart</button>
       </div>
     </Page>
@@ -253,6 +268,7 @@ function Cart() {
 const TIPS = [0, 200, 500, 1000];
 function Checkout() {
   const nav = useNav(), s = useStore(), u = s.user, c = s.cart;
+  const acc = useAccess();
   const [addrId, setAddr] = useState((u.addresses.find(a => a.def) || u.addresses[0] || {}).id), [mode, setMode] = useState('delivery'), dinein = mode === 'dinein', pickup = mode === 'pickup' || dinein, [party, setParty] = useState(2), [at, setAt] = useState(null), [offs, setOffs] = useState(15), [branch, setBranch] = useState(''), t = cartTotals(s, addrId, pickup), [payId, setPay] = useState((u.payments.find(p => p.def) || u.payments[0] || {}).id);
   const [tip, setTip] = useState(0), gp = s.ui && s.ui.groupPending, potPay = !!(gp && gp.pot), [when, setWhen] = useState('now'), [sched, setSched] = useState(null), [dayPick, setDayPick] = useState(''), [ack, setAck] = useState(false), [busy, setBusy] = useState(false);
   const bad = c.lines.filter(l => conflictsOf(dishOf(s, l.id) || { al: [] }, u).length);
@@ -289,6 +305,7 @@ function Checkout() {
         {u.allergens.length > 0 && <Banner kind={bad.length ? 'danger' : 'ok'} icon={bad.length ? 'alert' : 'shield'}>{bad.length ? <>Your cart has {bad.length} item{bad.length > 1 ? 's' : ''} with your allergens.</> : <>No dishes in your cart contain {u.allergens.join(', ').toLowerCase()}. The restaurant also receives your allergy note.</>}</Banner>}
         <AllergyNote user={u} />
         {bad.length > 0 && <button type="button" role="checkbox" aria-checked={ack} className="card row" style={{ padding: 14, gap: 12, textAlign: 'left', alignItems: 'flex-start' }} onClick={() => setAck(!ack)}><div style={{ width: 24, height: 24, borderRadius: 8, flex: 'none', display: 'grid', placeItems: 'center', background: ack ? 'var(--btn)' : 'var(--surface2)', color: 'var(--btn-ink)' }}>{ack && <Ic n="check" s={15} w={3} />}</div><span className="sm">I understand and want to order these items anyway.</span></button>}
+        {(acc.readback || acc.sr) && <button type="button" className="btn sec" data-testid="readback" onClick={() => { const a = u.addresses.find(x => x.id === addrId), pm = payId === 'wallet' ? 'your wallet' : (u.payments.find(x => x.id === payId) || {}).label || 'the payment method you chose'; say(`Your order from ${restOf(c.rest).name}: ${c.lines.map(l => { const d = dishOf(s, l.id); return d ? `${l.q} ${d.name}` : ''; }).filter(Boolean).join(', ')}. ${pickup ? 'You collect it.' : `Delivery to ${a ? (a.line || a.street || a.label || 'your saved address') : 'no address chosen yet'}.`} Total ${naira(t.total + (pickup ? 0 : tip))}. Paying with ${pm}. Nothing is charged until you press the button at the bottom.`); }}>Read my order back</button>}
         <div className="card col sm" style={{ padding: 16, gap: 8 }}>
           <div className="row between"><span className="muted">Subtotal</span><span className="num">{naira(t.sub)}</span></div><div className="row between"><span className="muted">{dinein ? 'Dine in' : pickup ? 'Pickup' : 'Delivery'}</span><span className="num">{pickup ? 'Free' : naira(t.fee)}</span></div>{t.pack > 0 && <div className="row between"><span className="muted">Packaging</span><span className="num">{naira(t.pack)}</span></div>}{t.peak > 0 && <div className="row between"><span className="muted">Peak-hour delivery</span><span className="num">{naira(t.peak)}</span></div>}
           {(t.offers || []).map(o => <div key={o.id} className="row between"><span className="muted">{o.name}</span><span className="num">-{naira(o.amount)}</span></div>)}{t.promoDisc > 0 && <div className="row between"><span className="muted">Promo code</span><span className="num">-{naira(t.promoDisc)}</span></div>}<div className="row between"><span className="muted">Tip</span><span className="num">{naira(tip)}</span></div>
@@ -316,8 +333,8 @@ function Confirmed() {
   return (
     <Page title={null} footer={<div className="col" style={{ gap: 8 }}><button type="button" className="btn" onClick={() => nav.replace('tracking', { order: o && o.id })}>Track order</button><button type="button" className="btn ghost" onClick={() => nav.reset('home')}>Back to home</button></div>}>
       <div className="pad col" style={{ alignItems: 'center', textAlign: 'center', gap: 12, paddingTop: 80 }}>
-        <SuccessMark /><h1 className="d" style={{ fontSize: 28 }}>Order placed</h1>
-        {o && <><div className="muted">#{o.id} · {restOf(o.rest).name}</div><div className="card col sm" style={{ padding: 16, width: '100%', gap: 8, textAlign: 'left' }}><div className="row between"><span className="muted">{o.mode === 'pickup' ? (o.sched ? 'Pickup' : 'Ready in about') : o.sched ? 'Delivery' : 'Arrives in about'}</span><b>{o.sched ? SC.whenText(o.sched, Date.now()) : etaOf(o) + ' min'}</b></div><div className="row between"><span className="muted">Paid</span><b className="num">{naira(o.total)}</b></div>{o.allergy && <div className="row between"><span className="muted">Allergy note sent</span><b>{o.allergy}</b></div>}</div></>}
+        <SuccessMark /><h1 className="d" style={{ fontSize: 28 }}>{o && o.confirming ? 'Confirming your order…' : 'Order placed'}</h1>
+        {o && <><div className="muted"><Spell v={'#' + o.id} /> · {restOf(o.rest).name}</div><div className="card col sm" style={{ padding: 16, width: '100%', gap: 8, textAlign: 'left' }}><div className="row between"><span className="muted">{o.mode === 'pickup' ? (o.sched ? 'Pickup' : 'Ready in about') : o.sched ? 'Delivery' : 'Arrives in about'}</span><b>{o.sched ? SC.whenText(o.sched, Date.now()) : etaOf(o) + ' min'}</b></div><div className="row between"><span className="muted">Paid</span><b className="num">{naira(o.total)}</b></div>{o.allergy && <div className="row between"><span className="muted">Allergy note sent</span><b>{o.allergy}</b></div>}</div></>}
       </div>
     </Page>
   );
@@ -329,6 +346,8 @@ function Tracking() {
   useNow();
   const nav = useNav(), s = useStore(), o = s.orders.find(x => x.id === (nav.params.order || s.ui.order)) || activeOrder(s) || myOrders(s)[0];
   const [chat, setChat] = useState(false), [cancel, setCancel] = useState(false);
+  const lastStatus = useRef(o && o.status);
+  useEffect(() => { if (!o) return; if (lastStatus.current !== o.status) { lastStatus.current = o.status; const e = !['declined', 'cancelled', 'rejected', 'delivered'].includes(o.status) ? etaOf(o) : 0; say(`${ORDER_STATUS[o.status] ? ORDER_STATUS[o.status][0] : o.status}${e ? '. About ' + e + ' minutes' : ''}.`, { buzz: o.status === 'delivered' ? 2 : 1 }); } }, [o && o.status]);
   if (!o) return <Page title="Tracking" back><Empty icon="bike" title="No orders to track" action="Browse food" onAction={() => nav.reset('home')} /></Page>;
   const st = stageOf(o), fin = ['declined', 'cancelled', 'rejected'].includes(o.status), eta = etaOf(o);
   const [x, y] = routePoint(o.status === 'pickedup' ? .7 : o.status === 'delivered' ? 1 : o.status === 'ready' ? .2 : .05);
@@ -341,10 +360,12 @@ function Tracking() {
       </div>
       <div className="pad col" style={{ gap: 14, marginTop: -20, position: 'relative' }}>
         <div className="card" style={{ padding: 16, boxShadow: 'var(--e2)' }}>
-          <div className="row between"><Pill kind={ORDER_STATUS[o.status][1]}>{ORDER_STATUS[o.status][0]}</Pill><span className="num xs muted">#{o.id}</span></div>
+          <div className="row between"><Pill kind={ORDER_STATUS[o.status][1]}>{ORDER_STATUS[o.status][0]}</Pill><span className="num xs muted"><Spell v={'#' + o.id} /></span></div>
+          {o.confirming && <div className="av-note" role="status" data-testid="confirming" style={{ margin: '8px 0', padding: 10, borderRadius: 12, background: 'var(--surface2)' }}><b>Confirming with the server…</b> <span className="sm muted">Nothing is charged and the kitchen sees nothing until it confirms.</span></div>}
           {o.payPending && <div className="av-note" role="status" style={{ margin: '8px 0', padding: 10, borderRadius: 12, background: 'var(--surface2)' }}><b>Waiting for your payment to clear.</b> <span className="sm muted">The kitchen sees your order once it does.</span>{o.payUrl && <div style={{ marginTop: 6 }}><a className="btn sm" href={o.payUrl} target="_blank" rel="noopener noreferrer">Open the payment page</a></div>}</div>}
           {o.notSent && <div className="av-note warn" role="alert" style={{ margin: '8px 0', padding: 10, borderRadius: 12, background: 'var(--surface2)' }}><b>Not sent to the restaurant.</b> <span className="sm">This order is saved on this device only, so the kitchen cannot see it yet.</span><div style={{ marginTop: 8 }}><button className="btn sm" onClick={() => { const r = A.resendOrder(o.id); toast(r.error || 'Sending again…', r.error ? 'error' : undefined); }}>Try again</button></div></div>}
-          {payCode(s, o.id) && <div className="xs muted">Payment code <b className="num">{payCode(s, o.id)}</b> (quote this to support)</div>}
+          <button type="button" className="btn sec sm" data-testid="hear-status" style={{ marginTop: 8 }} onClick={() => { const e = !fin && o.status !== 'delivered' ? etaOf(o) : 0; say(`Order ${spellOut(o.id)}. ${ORDER_STATUS[o.status] ? ORDER_STATUS[o.status][0] : o.status}${e ? '. About ' + e + ' minutes.' : '.'}`); }}>Hear current status</button>
+          {payCode(s, o.id) && <div className="xs muted">Payment code <b className="num"><Spell v={payCode(s, o.id)} /></b> (quote this to support)</div>}
           {!fin && o.status !== 'delivered' && (o.sched && Date.now() < o.sched - 5 * 60000 ? <><div className="d" style={{ fontSize: 24, fontWeight: 800, margin: '8px 0 2px' }}>{o.mode === 'pickup' ? 'Pickup' : 'Delivery'} {SC.whenText(o.sched, Date.now()).toLowerCase()}</div><div className="sm muted">from {restOf(o.rest).name}</div></> : o.mode === 'pickup' ? <div className="sm muted" style={{ marginTop: 8 }}>Collect from {restOf(o.rest).name}</div> : <><div className="d" style={{ fontSize: 30, fontWeight: 800, margin: '8px 0 2px' }}>{eta} min</div><div className="sm muted">from {restOf(o.rest).name}</div></>)}
           {!fin && (o.mode === 'pickup' || o.mode === 'dinein') && o.status !== 'delivered' && <div className="card col" role="status" style={{ padding: 14, gap: 4, marginTop: 10, background: 'var(--info-bg)', boxShadow: 'none', alignItems: 'center' }}><div className="xs muted">{o.status === 'ready' ? 'Your order is ready. Show this code at the counter' : 'Your pickup code (show it when you collect)'}</div><b className="num" style={{ fontSize: 30, letterSpacing: 6 }} data-testid="pickup-code">{o.pin}</b></div>}
           {!fin && o.status === 'pickedup' && o.courierLoc && (() => { const age = Math.round((Date.now() - o.courierLoc.ts) / 1000), e = A.live.etaMin(o); return <div className="card col sm" style={{ padding: 12, gap: 4, marginTop: 10, background: 'var(--surface2)' }} role="status"><div className="row between"><b>{o.courier ? o.courier.name : 'Your courier'} is on the way</b><span className="xs muted">{age < 60 ? 'just now' : Math.round(age / 60) + ' min ago'}</span></div>{e && <div className="sm">About {e.km} km from you · roughly {e.min} min {e.road ? 'by road (from a routing service, not counting live traffic)' : '(an estimate from distance, allowing for roads, not a live route)'}</div>}{age > 180 && <div className="xs" style={{ color: 'var(--danger)' }}>Location is out of date. The courier may be in a poor signal area.</div>}<a className="link xs" href={GEO.mapLink(o.courierLoc)} target="_blank" rel="noreferrer">Open on a map</a></div>; })()}
@@ -353,7 +374,7 @@ function Tracking() {
           {fin && <div className="sm muted" style={{ marginTop: 8 }}>{o.status === 'cancelled' ? 'You cancelled this order. Your refund is on its way.' : `${restOf(o.rest).short} could not take this order${o.declineReason ? ` (${o.declineReason.toLowerCase()})` : ''}. You were refunded in full.`}</div>}
           {!fin && (!o.mode || o.mode === 'delivery') && <div className="col" style={{ marginTop: 14, gap: 0 }}>{STAGES.map((l, i) => <div key={l} className="row" style={{ gap: 10, padding: '5px 0' }}><div style={{ width: 20, height: 20, borderRadius: 10, display: 'grid', placeItems: 'center', background: i <= cur ? 'var(--ok)' : 'var(--surface2)', color: '#fff' }}>{i <= cur && <Ic n="check" s={12} w={3} />}</div><span className="sm" style={{ fontWeight: i === cur ? 700 : 500, color: i <= cur ? 'var(--ink)' : 'var(--ink3)' }}>{l}</span></div>)}</div>}
         </div>
-        {o.status === 'pickedup' && <div className="card row between" style={{ padding: 16, background: 'var(--info-bg)', boxShadow: 'none' }}><div><b>Delivery code</b><div className="xs muted">Tell the courier when they arrive.</div></div><b className="num" style={{ fontSize: 28, letterSpacing: 5 }}>{o.pin}</b></div>}
+        {o.status === 'pickedup' && <div className="card row between" style={{ padding: 16, background: 'var(--info-bg)', boxShadow: 'none' }}><div><b>Delivery code</b><div className="xs muted">Tell the courier when they arrive.</div></div><b className="num" style={{ fontSize: 28, letterSpacing: 5 }}><Spell v={o.pin} /></b></div>}
         {!o.courier && !fin && o.status !== 'delivered' && o.status !== 'unpaid' && <div className="card row" style={{ padding: 14, gap: 12 }}><div className="ico-tile"><Ic n="phone" s={20} /></div><div className="grow"><b>Need to reach the restaurant?</b><div className="xs muted">Message or call about this order.</div></div><button type="button" className="btn sm" data-testid="contact-rest" onClick={() => setChat(true)}><Ic n="msg" s={16} />Contact</button></div>}
         {o.courier && !fin && o.status !== 'delivered' && <div className="card row" style={{ padding: 14, gap: 12 }}><div className="ico-tile"><Ic n="bike" s={20} /></div><div className="grow"><b>{o.courier.sub ? o.courier.sub.name : o.courier.name}</b><div className="xs muted" data-testid="courier-id">{o.courier.sub ? 'Delivering for ' + o.courier.name + (o.courier.riderId ? ' (' + o.courier.riderId + ')' : '') + (o.courier.fleet ? ' · ' + o.courier.fleet + ' fleet' : '') : 'Your courier' + (FLC.courierIdLine(o.courier) ? ' · ' + FLC.courierIdLine(o.courier) : '')}</div>{o.courier.sub && !o.courier.sub.registered && <div className="xs" style={{ color: 'var(--danger)' }}>This person is not on the fleet list. Check their name when they arrive.</div>}</div><button type="button" className="btn sm" onClick={() => setChat(true)}><Ic n="msg" s={16} />Message</button></div>}
         {o.allergy && <Banner kind="info" icon="shield">Allergy note shared with the kitchen: <b>{o.allergy}</b>.</Banner>}

@@ -31,6 +31,7 @@ import { install_merge } from './merge';
 import { install_dispatch } from './dispatch';
 import { install_shifts } from './shifts';
 import { install_shifttrack } from './shifttrack';
+import { install_account } from './account';
 import { install_lastcall } from './lastcall';
 import { install_evidence } from './evidence';
 import { install_hrops } from './hrops';
@@ -86,6 +87,7 @@ install_events();
 install_crew();
 install_server_2();
 install_server_3();
+install_account();
 
 /* Test hook: only present when a test sets window.__FV_TEST__ before the page loads. It gives automated tests the same store the screens use. */
 try { if (typeof window !== 'undefined' && window.__FV_TEST__ === 1) window.__fv = { get A() { return _A; }, get getState() { return _getState; }, get set() { return _set; }, liveOn }; } catch (e) { /* no storage */ }

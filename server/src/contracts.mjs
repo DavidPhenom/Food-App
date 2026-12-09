@@ -80,11 +80,26 @@ export function act(c0, action, p, actor, now) {
   let c = c0;
   const E = (t, who, data) => { c = C.addEvent(c, t, who, data || {}, now); };
   const esc = patch => { const e = { ...c.escrow, ...patch }; for (const k of Object.keys(e)) if (typeof e[k] === 'number') e[k] = r2(e[k]); c = { ...c, escrow: e }; }; /* every escrow figure stays exact to the kobo */
+  /* While a bank chargeback is open the held money is frozen: nothing may release or refund it (that would pay it out twice). */
+  if (c.chargeback && c.chargeback.state === 'open' && ['confirm', 'autoRelease', 'cancel', 'decline', 'expire', 'resolve', 'noShow', 'teamNoShow'].includes(action)) throw conflict('A bank chargeback is open on this, so the money stays frozen until it is decided.');
   if (action === 'resolve' && p.outcome === 'split') {
     need(actor.role === 'admin', 'Only an admin can resolve a dispute.'); inStatus(c, ['disputed']);
     const h = c.escrow.held, amt = p.amount; if (!isMoney(amt, 1, h - 1)) throw bad('A split refund must be between ₦1 and the held amount less ₦1, in naira and kobo.');
     const pk = paidKey(c); c = { ...c, status: 'completed', dispute: { ...c.dispute, state: 'split', refundAmount: amt, by: actor.sub, at: now } };
     esc({ frozen: false, held: 0, refunded: c.escrow.refunded + amt, [pk]: (c.escrow[pk] || 0) + (h - amt) }); E('DISPUTE_RESOLVED', 'admin', { outcome: 'split', refund: amt, note: clean(p.note) }); return { c };
+  }
+  /* A chargeback is the customer's bank taking a payment back. Opening it freezes whatever is still held; the admin then records that the bank sided with us (the freeze lifts) or with the customer (the held money goes back, and anything already paid out is a recorded loss). */
+  if (action === 'chargebackOpen') {
+    need(actor.role === 'admin', 'Only an admin can record a chargeback.'); if (c.chargeback && c.chargeback.state === 'open') throw conflict('A chargeback is already open on this.');
+    const reason = clean(p.reason); if (!reason) throw bad('Record the reason the bank gave.'); const amount = r2((c.price && c.price.total) || 0); if (!(amount > 0)) throw bad('Nothing to charge back.');
+    const id = 'CB-' + Date.now().toString(36).toUpperCase(); c = { ...c, chargeback: { id, reason: reason.slice(0, 300), amount, ts: now, state: 'open', by: actor.email || actor.sub, frozen: c.escrow.held > 0 } };
+    if (c.escrow.held > 0) esc({ frozen: true }); E('CHARGEBACK_OPENED', 'admin', { id, amount }); return { c };
+  }
+  if (action === 'chargebackWon' || action === 'chargebackLost') {
+    need(actor.role === 'admin', 'Only an admin can decide a chargeback.'); const cb = c.chargeback; if (!cb || cb.state !== 'open') throw conflict('There is no open chargeback on this.'); const note = clean(p.note); if (!note) throw bad('A decision needs a note.');
+    if (action === 'chargebackWon') { c = { ...c, chargeback: { ...cb, state: 'won', note, at: now, by2: actor.email || actor.sub } }; esc({ frozen: c.status === 'disputed' }); E('CHARGEBACK_WON', 'admin', { id: cb.id }); return { c }; }
+    const held = c.escrow.held || 0, loss = Math.max(0, r2(cb.amount - held)); c = { ...c, status: c.status === 'completed' ? c.status : 'cancelled', chargeback: { ...cb, state: 'lost', note, at: now, by2: actor.email || actor.sub, recovered: held, loss } };
+    esc({ frozen: false, held: 0, refunded: c.escrow.refunded + held }); E('CHARGEBACK_LOST', 'admin', { id: cb.id, recovered: held, loss }); return { c };
   }
   if (action === 'evidence') {
     need(isProvider(c, actor) || isCustomer(c, actor), 'Only the customer or the provider can add photos.');
@@ -228,7 +243,7 @@ export const respondMs = c => (c.kind === 'chef' ? C.RESPOND_HOURS : K.RESPOND_H
 export const autoMs = c => (c.kind === 'chef' ? C.AUTO_RELEASE_HOURS : K.AUTO_HOURS) * 36e5;
 /* Scheduled work: unanswered requests expire with a full refund, delivered work auto-releases. */
 export function dueActions(c, now) {
-  const out = [];
+  const out = []; if (c.chargeback && c.chargeback.state === 'open') return out;
   if (c.payment.status === 'paid' && ['requested', 'quoted'].includes(c.status) && now - c.createdAt > respondMs(c)) out.push('expire');
   if (c.kind === 'chef' && c.status === 'delivered' && now - (c.tDelivered || now) > autoMs(c)) out.push('autoRelease');
   if (c.kind === 'chef' && c.resched && c.resched.state === 'proposed' && now - c.resched.ts > C.lateRule(c).answerHrs * 36e5) out.push('windowExpired');

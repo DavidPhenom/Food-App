@@ -4,6 +4,7 @@ import { DENY, allow } from './gov';
 import { A } from './actions';
 import { srvOn, tokenOf, req, extraSync } from './server';
 import * as AD from '../data/autodispatch';
+import * as VH from '../data/vehicle';
 import * as SH from '../data/shifts';
 import * as K from '../data/courierkpi';
 import * as DZ from '../data/dispatchzones';
@@ -35,6 +36,10 @@ export function install_dispatch() {
     setCfg: c => { if (!allow('*') && !allow('orders')) return DENY; const r = AD.checkCfg(c); if (r.error) return { error: r.error };
       set(s => admLog({ ...s, admin: { ...s.admin, dispatch: r.cfg } }, 'dispatch.settings', 'auto-offer', (r.cfg.on ? 'on' : 'off') + ', ' + r.cfg.secs + 's, ' + r.cfg.maxOffers + ' riders'));
       if (live()) Promise.resolve(req('POST', '/admin/dispatch', { cfg: r.cfg }, 'admin')).catch(() => {}); return { ok: true }; },
+    vehLimits: () => VH.limitsOf(S.admin.cfg),
+    setVehLimits: l => { if (!allow('*') && !allow('orders')) return DENY; const r = VH.checkLimits(l); if (r.error) return { error: r.error };
+      set(s => admLog({ ...s, admin: { ...s.admin, cfg: { ...s.admin.cfg, vehLimits: r.limits } } }, 'vehicle.limits', 'size limits', JSON.stringify(r.limits)));
+      if (live()) Promise.resolve(req('POST', '/admin/vehicle-limits', { limits: r.limits }, 'admin')).catch(() => {}); return { ok: true }; },
     board: () => (S.dispatchBoard && srvOn()) ? S.dispatchBoard : S.orders.filter(o => !o.server && o.offer && ['offering', 'pool', 'escalated'].includes(o.offer.state)).map(o => ({ id: o.id, rest: o.rest, status: o.status, state: o.offer.state, to: o.offer.to, until: o.offer.until, n: o.offer.n, tried: o.offer.tried || [] })),
     responses: () => (srvOn() && S.dispatchResp) ? S.dispatchResp : AD.responseRates(S.orders),
     openPool: id => { if (!allow('*') && !allow('orders')) return DENY; const o = S.orders.find(x => x.id === id); if (!o) return { error: 'Order not found.' };
@@ -53,7 +58,7 @@ export function install_dispatch() {
       }
       if (fns.length) set(s => fns.reduce((t, f) => f(t), s)); },
   };
-  { const aj = A.acceptJob; A.acceptJob = id => { const o = S.orders.find(x => x.id === id); if (o && o.mine !== undefined && !require_ok(o)) return { error: 'This delivery is being offered to another rider first.' };
+  { const aj = A.acceptJob; A.acceptJob = id => { const o = S.orders.find(x => x.id === id); if (o && !VH.canCarry((S.courier.vehicle || {}).type, VH.needOf(o))) return { error: VH.whyNot((S.courier.vehicle || {}).type, VH.needOf(o)) + ' Your vehicle is ' + ((S.courier.vehicle || {}).type || 'not set') + '.' }; if (o && o.mine !== undefined && !require_ok(o)) return { error: 'This delivery is being offered to another rider first.' };
     const r = aj(id); if (o && !o.server) set(s => patchOrder(s, id, x => x.courier && x.offer && x.offer.state !== 'taken' ? { ...x, offer: { ...x.offer, state: 'taken', takenBy: 'me', to: null, takenAt: Date.now() } } : x)); return r; }; }
   { const dj = A.declineJob; A.declineJob = id => { const o = S.orders.find(x => x.id === id); if (o && !o.server && o.offer && o.offer.state === 'offering' && o.offer.to && o.offer.to.id === 'me') { set(s => step(s, o, Date.now(), { kind: 'refuse', id: 'me' })); return { ok: true }; } return dj(id); }; }
   extraSync.push(async role => { if (role !== 'admin' || !live()) return; try { const r = await req('GET', '/admin/dispatch', null, 'admin'); if (r && r.cfg) set(s => ({ ...s, admin: { ...s.admin, dispatch: r.cfg }, dispatchBoard: r.board, dispatchResp: r.response })); } catch (e) { /* offline */ } });

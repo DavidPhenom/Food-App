@@ -13,13 +13,24 @@ import { ThemeSheet, themeOf } from './core/themes';
 import { APPS, NOTES, DEMO, loadApp } from './apps';
 import { startPwa } from './core/pwa';
 import { seedApi } from './core/config';
+import { ScreenWatcher } from './core/access';
 const AdminConsole = React.lazy(() => import('./apps/admin').then(m => ({ default: m.AdminConsole })));
 import { Guard } from './apps/admin/ui';
+import { AdminSignIn, isAdminPage } from './apps/adminlogin';
+import { isProduction } from './core/config';
+import { approve } from './core/biometric';
+import { announce, registerVoice } from './core/access';
+import { doVoice } from './apps/voiceaction';
+import { TourHost } from './core/tour';
+import { AlertCenter } from './core/voicealert';
 
 seedApi();
 startPwa();
 srvHooks.error = m => { if (/payment password/i.test(String(m))) A.payPw.ask(); toast(m, 'error'); };
 srvHooks.info = m => toast(m);
+/* a payment needs a fingerprint or face: say so (for screen readers too), let the phone approve this exact request, then it is sent again */
+registerVoice(doVoice);
+srvHooks.bio = async (method, path, body, call) => { announce('Approve this payment with your fingerprint or face.', { urgent: true }); return approve(call, method, path, body); };
 
 class Boundary extends React.Component {
   state = { err: null };
@@ -64,12 +75,15 @@ function Stage({ app, role, dark, navRef, onScreen }) {
   const badges = app.badges ? app.badges(s) : {};
   return (
     <Phone dark={dark || th.dark} theme={th.id} light={nav.light}>
+      <ScreenWatcher />
       <Boundary key={nav.rev + nav.screen} onReset={() => nav.reset(app.root)}><Screen key={nav.screen + JSON.stringify(nav.params)} /></Boundary>
       {['restaurant', 'courier', 'chef', 'caterer'].includes(role) && <AttentionWatcher role={role} />}
+      {['customer', 'restaurant', 'courier', 'chef', 'caterer'].includes(role) && <AlertCenter role={role} />}
       {['customer', 'restaurant', 'courier'].includes(role) && <CallHost role={role} />}
       {role === 'courier' && s.courier.online && <RiderBeacon />}
       {role === 'courier' && <ShiftWatch />}
       {['customer', 'restaurant', 'courier', 'chef', 'caterer', 'partner'].includes(role) && <CustomerAlertWatcher role={role} />}
+      {['customer', 'restaurant', 'courier', 'chef', 'caterer', 'partner', 'crew'].includes(role) && <TourHost role={role} hasTabs={!!nav.tab} />}
       {nav.tab && <Tabbar tabs={app.tabs.filter(t => !t.show || t.show(s))} cur={nav.tab} go={id => nav.reset(id)} badges={badges} />}
     </Phone>
   );
@@ -89,7 +103,7 @@ function Studio() {
   return <StudioInner />;
 }
 function StudioInner() {
-  const [cur, setCur] = useState(null);
+  const [cur, setCur] = useState(null), [wantAdmin] = useState(isAdminPage);
   const s = useStore(), role = s.session.role, navRef = useRef(null), [dark, setDark] = useState(false), [themeOpen, setThemeOpen] = useState(false);
   const key = role || 'auth', app = APPS[key];
   if (role && !s.session.guest) hadSession = true;
@@ -103,13 +117,14 @@ function StudioInner() {
   const [mob, setMob] = useState(() => typeof matchMedia !== 'undefined' && matchMedia('(max-width:720px)').matches), [panel, setPanel] = useState(false);
   useEffect(() => { const m = matchMedia('(max-width:720px)'), f = () => setMob(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
   const label = (menu.find(m => m[0] === cur) || [])[1] || cur;
+  if (wantAdmin && role !== 'admin') return <AdminSignIn />;
   if (role === 'admin') {
     return (<><Guard onReset={() => A.reset()}><React.Suspense fallback={<LoadingApp what="the admin console" />}><AdminConsole dark={dark || !!s.ui.dark} /></React.Suspense></Guard><AdminHealth />
-      <div className="adm-demo" role="group" aria-label="Open as">{Object.keys(ROLE_LABEL).map(r => <button key={r} type="button" aria-pressed={role === r} onClick={() => loginAs(r)}>{ROLE_LABEL[r]}</button>)}<button type="button" onClick={() => setDark(!dark)} aria-pressed={dark} aria-label="Toggle dark mode"><Ic n={dark ? 'sun' : 'moon'} s={14} /></button></div></>);
+      {!isProduction() && <div className="adm-demo" role="group" aria-label="Open as">{Object.keys(ROLE_LABEL).map(r => <button key={r} type="button" aria-pressed={role === r} onClick={() => loginAs(r)}>{ROLE_LABEL[r]}</button>)}<button type="button" onClick={() => setDark(!dark)} aria-pressed={dark} aria-label="Toggle dark mode"><Ic n={dark ? 'sun' : 'moon'} s={14} /></button></div>}</>);
   }
   return (
-    <div className={'shell' + (mob ? ' mob' : '') + (mob && panel ? ' open' : '')}>
-      {mob && <button type="button" className="demo-fab" onClick={() => setPanel(!panel)} aria-label={panel ? 'Back to the app' : 'Demo controls'}>{panel ? 'Back to app' : 'Switch app'}</button>}
+    <div className={'shell' + (mob ? ' mob' : '') + (mob && panel ? ' open' : '') + (isProduction() ? ' prod' : '')}>
+      {mob && !isProduction() && <button type="button" className="demo-fab" onClick={() => setPanel(!panel)} aria-label={panel ? 'Back to the app' : 'Demo controls'}>{panel ? 'Back to app' : 'Switch app'}</button>}
       <header className="topbar">
         <div className="logo"><i><Ic n="utensils" s={19} c="#fff" w={2} /></i>FoodVerse <span style={{ fontWeight: 500, fontSize: 14, color: 'var(--page-ink2)' }}>working prototype</span></div>
         <div className="seg" role="group" aria-label="Open as">{Object.keys(ROLE_LABEL).map(r => <button key={r} type="button" aria-pressed={role === r} onClick={() => loginAs(r)}>{ROLE_LABEL[r]}</button>)}</div>

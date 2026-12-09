@@ -6,7 +6,7 @@ import * as CR from '../data/crew';
 import * as E from '../data/events';
 import * as O from '../data/cateringops';
 import * as X from '../data/extras';
-import { AppearanceRow, ThemeStrip } from '../core/themes';
+import { AppearanceRow } from '../core/themes';
 import { List, Page, Pill, Box, Banner, Empty, Ic, Progress, Chip, Toggle, TextInput, Confirm, useNav, toast, NotificationsScreen, HelpScreen } from '../core/ui';
 import { RosterCard, NoteRow } from './eventsafety';
 import { ago } from '../core/format';
@@ -196,7 +196,6 @@ function Me() {
   return (
     <Page title="Me" sub={me.name}>
       <div className="pad col" style={{ gap: 12 }} data-testid="crew-me">
-        <ThemeStrip />
         <Card><b>{me.name}</b><div className="sm muted">{me.role || 'Crew'}{me.head ? ' · Head chef' : ''}</div><div className="sm muted">{me.email}</div></Card>
         <Card data-testid="crew-share">
           <div className="row between"><b>Share my number with the crew</b><Toggle on={on} set={v => { const r = A.crew.setShare(v, ph); if (r.error) setE(r.error); else setE(''); }} label="Share my number" /></div>

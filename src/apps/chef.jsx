@@ -1,7 +1,9 @@
 import { useEditLock, EditBar, LockFields } from '../core/editlock';
+import { VehiclePick } from '../core/vehiclepick';
+import * as VH from '../data/vehicle';
 import { MoreHub } from './morehub';
 import EmergencyCard from './emergency';
-import { AppearanceRow, ThemeStrip } from '../core/themes';
+import { AppearanceRow } from '../core/themes';
 import StandingCard from './standing';
 import { useNow } from '../core/now';
 import { ChefOffers } from './offers';
@@ -197,6 +199,7 @@ function CourierJob({ b, s, run }) {
       {!picked && !has && <Banner kind="gold" icon="clock">{j.offer === 'pool' ? 'Offered to every courier on shift. Waiting for one to accept.' : 'Looking for a courier. Riders are offered the job one at a time, best match first.'}</Banner>}
       {!picked && has && j.cpin && <div className="card" style={{ padding: 14, background: 'var(--info-bg)', boxShadow: 'none' }}><b>Collection code</b><div className="sm muted" style={{ margin: '4px 0 6px' }}>Say this to the courier when they arrive. Check the seals match before you hand over.</div><div className="num" data-testid="chef-cpin" style={{ fontWeight: 800, fontSize: 30, letterSpacing: 6 }}>{j.cpin}</div></div>}
       <div className="xs muted">To hear about this when the app is closed, switch on notifications for this device in Account.</div>
+      {!picked && !has && <VehiclePick value={VH.needOf(j)} units={b.portions || 1} testId="chef-job-vehicle" onChange={v => run(A.setChefOrderVehicle(j.id, v))} />}
       {!picked && !has && <button type="button" className="btn ghost" data-testid="chef-recall" onClick={() => run(A.recallCourier(b.id))}><Ic n="bike" s={18} />Call a courier again</button>}
     </Box>
   );
@@ -268,6 +271,7 @@ function Job() {
               <span className="sm grow">{c.label}</span>{c.hard && <Pill kind="danger">Must</Pill>}</button>)}
           </div>
           {b.rules.ingredients.labels && <div className="card row" style={{ padding: 14, gap: 12 }}><div className="ico-tile"><Ic n="camera" s={19} /></div><div className="grow"><b>Label photos</b><div className="xs muted">{b.labels} of {Math.max(1, packaged)} required</div></div><button type="button" className="btn sm" onClick={() => { A.uploadLabel(b.id); toast('Photo added to the contract'); }}>Add photo</button></div>}
+          {on && <VehiclePick value={VH.isNeed((s.ui.vehNeed || {})[b.id]) ? s.ui.vehNeed[b.id] : VH.suggestNeed(b.portions || 1, VH.limitsOf(s.admin.cfg))} units={b.portions || 1} testId="chef-vehicle" onChange={v => A.setBookingVehicle(b.id, v)} />}
           {on ? <button type="button" className="btn" onClick={() => run(A.dispatch(b.id))}><Ic n="bike" s={19} />Seal and call a courier</button> : <button type="button" className="btn" onClick={() => run(A.finishOnsite(b.id))}><Ic n="check" s={19} />Finish service</button>}
           <Note>Every tick is written to the contract log with a timestamp.</Note>
         </>}
@@ -378,7 +382,6 @@ function Profile() {
   return (
     <Page title="Profile">
       <div className="pad col" style={{ gap: 14 }}>
-        <ThemeStrip />
         <AllergenCourse />
         <div className="card row" style={{ padding: 16, gap: 14 }}><Avatar init={chef.init} hue={chef.hue} s={60} /><div className="grow"><b style={{ fontSize: 17 }}>{chef.name}</b><div className="xs muted">{chef.tagline}</div><div className="row xs" style={{ gap: 6, marginTop: 4 }}><Stars v={chef.rating} s={12} />{chef.rating} · {chef.jobs} jobs</div></div></div>
         <EmergencyCard />

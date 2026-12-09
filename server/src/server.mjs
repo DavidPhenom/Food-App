@@ -151,14 +151,26 @@ export { decrypt, verifyVapid } from './webpush.mjs';
 import http from 'node:http';
 import net from 'node:net';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { openDb, emptyData } from './db.mjs';
 import { openPgDb, resetPg, rawPg } from './pgdb.mjs';
-export { openPgDb, resetPg, rawPg, emptyData };
+import { openPgPair } from './pgpair.mjs';
+import { startKeepAlive } from './keepalive.mjs';
+import { copyDb, writeChecked } from './dbcopy.mjs';
+import { faceFromEnv } from './faceid.mjs';
+import { smsFromEnv } from './sms.mjs';
+import { SERVICES, GROUPS, seal, validate, synthEnv } from './svcaccounts.mjs';
+import { idFromEnv } from './idcheck.mjs';
+import { fcmFromEnv } from './fcm.mjs';
+import { makeAiGateway, aiFromEnv, mockModel, anthropicModel, TOOLS as AI_TOOLS } from './aihelper.mjs';
+import { offsiteFromEnv, pushOffsite, encryptBackup, decryptBackup, clean as cleanErr } from './offsite.mjs';
+export { startKeepAlive, openPgPair, openPgDb, resetPg, rawPg, emptyData, copyDb, openDb, encryptBackup, decryptBackup, pushOffsite, offsiteFromEnv };
 import * as T from './totp.mjs';
 import { makeAuth, hashPassword, checkPassword, limiter } from './auth.mjs';
 import { mockProvider, paystackProvider } from './providers.mjs';
-import { HttpError, bad, forbid, notFound, conflict, uid, isStr, isInt, isMoney } from './util.mjs';
+import { HttpError, bad, forbid, notFound, conflict, uid, isStr, isInt, isMoney, safeEq } from './util.mjs';
 import * as K from './contracts.mjs';
 import * as E from './escrow.mjs';
 import * as C from '../../src/engine/contract.js';
@@ -173,6 +185,7 @@ import * as DN from '../../src/data/dine.js';
 import * as SCH from '../../src/data/sched.js';
 import * as GRP from './groups.mjs';
 import * as PP from './paypw.mjs';
+import * as PK from './passkey.mjs';
 import * as RL from '../../src/data/roles.js';
 import * as PF from '../../src/data/profiles.js';
 import { CHEFS } from '../../src/data/seed.js';
@@ -181,25 +194,47 @@ import { CATERERS } from '../../src/data/catering.js';
 /* FoodVerse API. Zero runtime dependencies. The contract engine is the same code the browser app uses
    (src/engine), but here it is the only place where contracts are created, advanced and paid. */
 
-import { emailNotifier as _en } from './notify.mjs';
+import { emailNotifier as _en, chainNotifier as _cn, notifierFromEnv as _nfe } from './notify.mjs';
 export * as KE from '../../src/engine/catering.js';
-export { CATERERS, C, CHEFS, paystackProvider, mockProvider, _en as emailNotifier };
+export { CATERERS, C, CHEFS, paystackProvider, mockProvider, _en as emailNotifier, _cn as chainNotifier, _nfe as notifierFromEnv, faceFromEnv, aiFromEnv, mockModel, anthropicModel, AI_TOOLS, smsFromEnv, idFromEnv, fcmFromEnv };
 const pub = u => ({ id: u.id, email: u.email, name: u.name, role: u.role, adminRole: u.adminRole || null, providerId: u.providerId || null, ...(u.fleet ? { fleet: u.fleet, riderId: u.riderId, fleetStatus: u.fleetStatus || 'active' } : {}), ...(u.role === 'admin' ? { mfa: !!(u.mfa && u.mfa.on) } : {}) });
 import * as AD from '../../src/data/autodispatch.js';
 import * as ORD from './orders.mjs';
 import * as WL from './wallet.mjs';
+import * as LCS from './lastcall.mjs';
 import * as RS from './rshifts.mjs';
 import * as RC from '../../src/data/ratecard.js';
+import * as VH from '../../src/data/vehicle.js';
 import * as CP from '../../src/data/courierpay.js';
 import * as RT from './route.mjs';
 import * as OPS from './ops.mjs';
 import fs from 'node:fs';
 const ROLES = ['customer', 'chef', 'restaurant', 'courier', 'caterer', 'fleet', 'admin'];
 
-export function createApp({ db: injectedDb, dir = './data', copyDir = process.env.FV_BACKUP_COPY_DIR || '', secret = process.env.FV_SECRET, provider = mockProvider(), notifier = noopNotifier(), clock = () => Date.now(), corsOrigin = process.env.FV_CORS || '', quiet = false, pushFetch = fetch, routeFetch = fetch } = {}) {
+const VERSION = process.env.FV_VERSION || process.env.RENDER_GIT_COMMIT?.slice(0, 7) || '1.0.0';
+export function createApp({ failover = false, leaseSec = +process.env.FV_LEASE_SEC || 120, instance = process.env.FV_INSTANCE || '', db: injectedDb, dir = './data', copyDir = process.env.FV_BACKUP_COPY_DIR || '', secret = process.env.FV_SECRET, provider = mockProvider(), notifier = noopNotifier(), clock = () => Date.now(), corsOrigin = process.env.FV_CORS || '', quiet = false, pushFetch = fetch, routeFetch = fetch, offsite = offsiteFromEnv(), face = faceFromEnv(), sms = smsFromEnv(), ai = aiFromEnv(), aiOfferAll = false, idc = idFromEnv(), fcm = fcmFromEnv(), rateLimit = +process.env.FV_RATE_LIMIT || 0, trustProxy = +process.env.FV_TRUST_PROXY || 0 } = {}) {
   const router = makeRouter({ fetchImpl: routeFetch });
-  if (!secret || secret.length < 16) throw new Error('Set FV_SECRET to a random string of at least 16 characters.');
-  const db = injectedDb || openDb(dir), auth = makeAuth(secret), loginLimit = limiter(8, 60e3), REQUIRE_MFA = process.env.FV_REQUIRE_2FA === '1', mfaReq = () => REQUIRE_MFA || !!((db.read().policy || {}).requireMfa), roleOn = d => process.env.FV_ROLE_LOGIN === 'on' || !!((d.policy || {}).roleLogin), mfaFor = (d, a) => mfaReq() || (a && a.role === 'admin' && roleOn(d) && RL.LOGIN(((d.users.find(x => x.id === a.sub) || {}).adminRole) || 'super').mfa);
+  if (!secret || secret.length < 16) throw new Error('Set FV_SECRET to a random string of at least 16 characters.'); if (/^(change[-_ ]?me|your[-_ ]?secret|secret|password|default|example)$/i.test(secret)) throw new Error('FV_SECRET is a placeholder. Set it to a long random string.');
+  const db = injectedDb || openDb(dir);
+  /* ---- one active copy at a time ----
+     With `failover`, several copies of this server may share one database. Only the holder of the database lease answers; the others reply "standing by" until the
+     holder stops (or its lease runs out), then the first request to a standby takes over, after loading what the old holder saved. The lease is renewed by real requests
+     only, so an idle server does not keep the database awake. The version check on every save is a second guard against two copies writing. */
+  const LEASE_MS = Math.max(1, leaseSec) * 1000, ME = instance || (os.hostname() + '-' + process.pid + '-' + crypto.randomBytes(3).toString('hex')), leaseOn = !!(failover && db.lease);
+  let leader = !leaseOn, lastOk = 0, lastTry = 0, epochSeen = 0, inflight = null;
+  const fresh = () => !leaseOn || (leader && Date.now() - lastOk < LEASE_MS - Math.min(5000, LEASE_MS / 4));
+  const ensureLeader = async () => {
+    if (!leaseOn) return true; const now = Date.now(); if (leader && now - lastOk < LEASE_MS / 2) return true; if (!leader && now - lastTry < 1000) return false;
+    if (inflight) return inflight;
+    inflight = (async () => { lastTry = Date.now();
+      try { if (!leader && db.reselect) await db.reselect();   // a standby first finds out which database the active copy is using
+        const ep = await db.lease.acquire(ME, LEASE_MS); if (!ep) { if (leader) log('lease', 'another copy took over; standing by'); leader = false; return false; }
+        if (!leader || ep !== epochSeen) { await db.reload(); log('lease', 'this copy is now active'); epochSeen = ep; leader = true; setImmediate(() => { sweep().catch(() => {}); }); } lastOk = Date.now(); return true;
+      } catch (e) { if (leader && Date.now() - lastOk < LEASE_MS - Math.min(5000, LEASE_MS / 4)) return true; leader = false; return false; }
+      finally { inflight = null; } })();
+    return inflight;
+  };
+  const auth = makeAuth(secret), loginLimit = limiter(8, 60e3), REQUIRE_MFA = process.env.FV_REQUIRE_2FA === '1', mfaReq = () => REQUIRE_MFA || !!((db.read().policy || {}).requireMfa), roleOn = d => process.env.FV_ROLE_LOGIN === 'on' || !!((d.policy || {}).roleLogin), mfaFor = (d, a) => mfaReq() || (a && a.role === 'admin' && roleOn(d) && RL.LOGIN(((d.users.find(x => x.id === a.sub) || {}).adminRole) || 'super').mfa);
   K.applyConfig(db.read().config); K.setChefRates(db.read().dishRates || {}); K.setChefListings(db.read().chefListings || {});
   const log = (...a) => { if (!quiet) console.log(new Date().toISOString(), ...a); };
 
@@ -237,9 +272,37 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
   };
   const clean = s => String(s || '').trim().slice(0, 600);
   const offerOwner = a => (a.role === 'admin' ? 'admin' : a.role === 'chef' ? 'chef:' + a.pid : a.role === 'restaurant' || a.role === 'caterer' ? 'cat:' + a.pid : null);
-  const actorOf = req => { const h = req.headers.authorization || ''; if (!h.startsWith('Bearer ')) throw new HttpError(401, 'Sign in first.'); const t = auth.verify(h.slice(7)); if (t.kind) throw new HttpError(401, 'Sign in again.'); if (t.role === 'guest') return { sub: 'GUEST', role: 'guest', pid: null, email: 'guest', name: 'Guest', mfa: false }; const u = db.read().users.find(x => x.id === t.sub); if (!u || u.disabled) throw new HttpError(401, 'This account is not active.'); return { sub: u.id, role: u.role, pid: u.providerId || null, email: u.email, name: u.name, mfa: !!t.mfa }; };
+  /* The caller's address. Behind a host's proxy every request seems to come from the proxy, so FV_TRUST_PROXY=<number of proxies in front> reads the address
+     the nearest trusted proxy recorded (counting from the right, which a caller cannot forge). With 0 the socket address is used. */
+  const clientIp = req => { const sock = req.socket.remoteAddress || ''; if (!trustProxy) return sock; const parts = String(req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean); return parts[parts.length - trustProxy] || sock; };
+  /* Web Push is sent to an address the caller supplies, so only the real browser push services are allowed (otherwise the server could be aimed at internal addresses). */
+  const PUSH_HOSTS = ['fcm.googleapis.com', 'android.googleapis.com', 'push.services.mozilla.com', 'notify.windows.com', 'push.apple.com', ...String(process.env.FV_PUSH_HOSTS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean)];
+  const pushUrlOk = u => { try { const x = new URL(u); if (x.protocol !== 'https:' || x.username || x.password || (x.port && x.port !== '443')) return false; const h = x.hostname.toLowerCase(); if (/^[\d.]+$/.test(h) || h.includes(':') || h === 'localhost') return false; return PUSH_HOSTS.some(a => h === a || h.endsWith('.' + a)); } catch { return false; } };
+  const rl = rateLimit ? limiter(rateLimit, 60e3) : null, rlPost = rateLimit ? limiter(Math.max(20, Math.floor(rateLimit / 3)), 60e3) : null;
+  const actorOf = req => { const h = req.headers.authorization || ''; if (!h.startsWith('Bearer ')) throw new HttpError(401, 'Sign in first.'); const t = auth.verify(h.slice(7)); if (t.kind) throw new HttpError(401, 'Sign in again.'); if (t.role === 'guest') return { sub: 'GUEST', role: 'guest', pid: null, email: 'guest', name: 'Guest', mfa: false }; const u = db.read().users.find(x => x.id === t.sub); if (!u || u.disabled) throw new HttpError(401, 'This account is not active.'); if (u.tokensFrom && !(t.iat >= u.tokensFrom)) throw new HttpError(401, 'Sign in again.'); return { sub: u.id, role: u.role, pid: u.providerId || null, email: u.email, name: u.name, mfa: !!t.mfa }; };
+  /* ---- admin sessions: signed out after a period with no activity (FV_ADMIN_IDLE_MIN, default 30, 0 = off). Only actions count (anything but a plain read, and the page's own "I am here" call), not the automatic background refresh, so a tab left open on a shared screen does not keep the session alive. The token cannot be reused afterwards. ---- */
+  const ADMIN_IDLE = (process.env.FV_ADMIN_IDLE_MIN === undefined ? 30 : Math.max(0, +process.env.FV_ADMIN_IDLE_MIN || 0)) * 60e3;
+  const adminIdle = async (actor, active) => {
+    const now = clock(), u = db.read().users.find(x => x.id === actor.sub); if (!u) return;
+    if (u.lastSeen && now - u.lastSeen > ADMIN_IDLE) { await db.tx(d => { const x = d.users.find(y => y.id === actor.sub); if (x) { x.lastSeen = 0; x.tokensFrom = Date.now(); audit(d, x.email, 'auth:idle-signout', x.id, ''); } }); throw new HttpError(401, 'You were signed out after a period of inactivity. Sign in again.'); }
+    if ((active || !u.lastSeen) && now - (u.lastSeen || 0) > 60e3) await db.tx(d => { const x = d.users.find(y => y.id === actor.sub); if (x) x.lastSeen = now; });
+  };
+  /* ---- a refused request from someone who is signed in is written to the audit trail (at most one line a minute for the same person and place, and 20 an hour), so a wrongly refused person can be traced and probing shows up ---- */
+  const denySeen = new Map(), denyHour = new Map();
+  const auditDenied = async (actor, method, pathname, why) => {
+    const now = clock(), k = actor.sub + '|' + method + ' ' + pathname; if (now - (denySeen.get(k) || 0) < 60e3) return; const h = (denyHour.get(actor.sub) || []).filter(t => now - t < 3600e3); if (h.length >= 20) return;
+    denySeen.set(k, now); h.push(now); denyHour.set(actor.sub, h); if (denySeen.size > 5000) denySeen.delete(denySeen.keys().next().value); if (denyHour.size > 5000) denyHour.delete(denyHour.keys().next().value);
+    await db.tx(d => { audit(d, actor.email, 'auth:denied', method + ' ' + pathname.slice(0, 120), String(why || '').slice(0, 120)); });
+  };
+  /* ---- reading personal data in bulk: opening documents is limited per person (30 in 10 minutes is flagged, 60 is refused); lists only flag (120 in 10 minutes). The flag is one audit line per 10 minutes. ---- */
+  const readHits = new Map();
+  const sensitiveRead = async (actor, what, { flag, stop }) => {
+    const now = clock(), k = actor.email + '|' + what, h = (readHits.get(k) || { t: [], flagged: 0 }); h.t = h.t.filter(t => now - t < 600e3); h.t.push(now); readHits.set(k, h); if (readHits.size > 2000) readHits.delete(readHits.keys().next().value);
+    if (h.t.length >= flag && now - h.flagged > 600e3) { h.flagged = now; await db.tx(d => { audit(d, actor.email, 'anomaly:bulk-read', what, h.t.length + ' reads in 10 minutes'); }); }
+    if (stop && h.t.length > stop) throw new HttpError(429, 'You have opened a lot of documents in a short time. Wait a few minutes. This was recorded.');
+  };
   const canSee = (c, a) => a.role === 'admin' || (a.role === 'customer' && c.customerId === a.sub) || ((a.role === 'chef' || a.role === 'restaurant' || a.role === 'caterer') && a.pid === K.providerIdOf(c)) || (a.role === 'chef' && ((c.team || {}).helpers || []).some(h => h.id === a.pid && ['invited', 'accepted'].includes(h.status)));
-  const view = (c, a) => { const { payment, ...rest } = c; if (a.role === 'chef' && a.pid !== K.providerIdOf(c)) { delete rest.escrow; delete rest.price; delete rest.disputeNote; if (rest.team) rest.team = { ...rest.team, helpers: (rest.team.helpers || []).filter(h => h.id === a.pid) }; } if (a.role !== 'customer' && a.role !== 'admin' && a.role !== 'courier') { delete rest.drop; delete rest.dropGeo; } return { ...rest, payment: { status: payment.status, reference: payment.reference, ...(a.role === 'customer' || a.role === 'admin' ? { url: payment.url } : {}) } }; };
+  const view = (c, a) => { const { payment, ...rest } = c; if (a.role !== 'admin') delete rest.chargeback; if (a.role === 'chef' && a.pid !== K.providerIdOf(c)) { delete rest.escrow; delete rest.price; delete rest.disputeNote; if (rest.team) rest.team = { ...rest.team, helpers: (rest.team.helpers || []).filter(h => h.id === a.pid) }; } if (a.role !== 'customer' && a.role !== 'admin' && a.role !== 'courier') { delete rest.drop; delete rest.dropGeo; } return { ...rest, payment: { status: payment.status, reference: payment.reference, ...(a.role === 'customer' || a.role === 'admin' ? { url: payment.url } : {}) } }; };
 
   /* Runs one action on a stored contract inside a transaction (the caller holds the tx). */
   /* A chef's own days off, blocked dates and most orders per day. Checked when a booking is placed. */
@@ -272,6 +335,7 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     audit(d, actor.email || actor.role, 'contract:' + action, c.id, c.status);
     /* A chef's sealed meal becomes a real courier job. Calling again (when no rider took it) re-opens the same job. */
     if (action === 'dispatch' || action === 'recallCourier') {
+      if (action === 'dispatch' && payload && VH.isNeed(payload.vehicle)) c.vehicleNeed = payload.vehicle;
       const o = ORD.chefDelivery(d, c, now, c.pickup || {});
       if (action === 'recallCourier') { if (o.courier) throw conflict('A courier already has this meal.'); o.offer = { state: 'idle', tried: [], n: 0 }; o.noCourierTold = null; o.ts = now; o.log.push({ ts: now, what: 'courier called again by the chef', by: 'chef' }); }
       ORD.dispatchTick(d, now);
@@ -281,14 +345,35 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     return {};
   }
   const markPaid = (d, c, now) => { if (c.payment.status === 'paid') return false; c.payment = { ...c.payment, status: 'paid', paidAt: now }; E.post(d, null, c, now, 'deposit'); audit(d, 'system', 'payment:received', c.id, String(c.price.total)); return true; };
-  const takeBackupNow = async who => { const b = db.backups ? await db.backups.take(clock(), OPS.backupCfg(db.read()).keep) : OPS.takeBackup(dir, clock(), OPS.backupCfg(db.read()).keep, copyDir); await db.tx(d => { d.backupLog = (d.backupLog || []).concat({ ts: clock(), kind: 'backup', name: b.name, ok: true, by: who }).slice(-200); audit(d, who, 'backup:taken', b.name, b.bytes + ' bytes' + (copyDir ? (b.copied ? ', second copy saved' : ', second copy FAILED') : '')); }); return b; };
+  const offsiteStatus = () => { const log = (db.read().backupLog || []).filter(x => x.kind === 'offsite'), last = log[log.length - 1]; return { keySet: !!offsite.key, destinations: offsite.dests.map(x => x.name), serverDiskCopy: !!copyDir, pullEnabled: !!(offsite.pullToken && offsite.key), last: last ? { ts: last.ts, ok: last.ok, results: last.results } : null, files: (() => { const f = db.read().fileBackupState; return f ? { total: f.total, pending: f.pending, failed: f.failed, lastError: f.lastError || '', at: f.ts } : null; })(),
+    note: !offsite.dests.length ? 'No off-site copies are set up. Add GitHub or Google Drive in the server settings.' : !offsite.key ? 'Set FV_BACKUP_KEY. Nothing is sent off the server without encryption.' : last ? (last.ok ? 'Last off-site copy worked.' : 'The last off-site copy failed for: ' + last.results.filter(x => !x.ok).map(x => x.dest).join(', ') + '.') : 'Set up. The first copy is sent with the next backup.' }; };
+  /* Every evidence file leaves the server as its own encrypted object (fvfile-<id>.fvf), once, because a file never changes. The main backup carries a manifest (id, size, fingerprint) so a restore knows exactly what must be there
+     and can prove nothing is missing. Nothing is skipped for size; a busy run sends a batch and the rest follow within minutes, and the status says how many are still waiting. */
+  const FILE_BATCH = Math.max(5, Number(process.env.FV_BACKUP_FILES_BATCH) || 40); let fileTimer = null, filePush = Promise.resolve({ pending: 0 });
+  const manifestOf = async () => { const out = []; if (!db.blobs) return out; for (const id of await db.blobs.ids()) { const f = await db.blobs.get(id); if (f) out.push({ id, size: f.meta.size, sha: f.meta.sha }); } return out; };
+  const pushFilesOffsite = () => (filePush = filePush.catch(() => {}).then(async () => {
+    if (!db.blobs || !offsite.dests.length || !offsite.key) return { total: 0, sent: 0, pending: 0, failed: [] };
+    const ids = await db.blobs.ids(), done = db.read().fileBackups || {}, failed = []; let sent = 0, pending = 0;
+    for (const dst of offsite.dests) { if (!dst.putFile) continue; const have = done[dst.name] || {}, todo = ids.filter(id => !have[id]), newly = {}; let bad = 0;
+      for (const id of todo.slice(0, FILE_BATCH)) { if (bad >= 3) break; try { const f = await db.blobs.get(id); if (!f) continue; await dst.putFile('fvfile-' + id + '.fvf', encryptBackup(JSON.stringify({ id, meta: f.meta, b64: f.buf.toString('base64') }), offsite.key)); newly[id] = f.meta.sha; sent++; } catch (e) { bad++; failed.push({ dest: dst.name, id, error: cleanErr(e, dst.secrets) }); } }
+      if (Object.keys(newly).length) await db.tx(d => { d.fileBackups = d.fileBackups || {}; d.fileBackups[dst.name] = { ...(d.fileBackups[dst.name] || {}), ...newly }; });
+      pending = Math.max(pending, todo.length - Object.keys(newly).length); }
+    await db.tx(d => { d.fileBackupState = { ts: clock(), total: ids.length, pending, failed: failed.length, lastError: failed[0] ? failed[0].dest + ': ' + failed[0].error : '' }; if (failed.length) audit(d, 'system', 'backup:files-failed', String(failed.length), failed[0].dest + ': ' + failed[0].error.slice(0, 200)); });
+    if (pending > 0 && !failed.length && !fileTimer) { fileTimer = setTimeout(() => { fileTimer = null; pushFilesOffsite().catch(() => {}); }, Number(process.env.FV_BACKUP_FILES_GAP_MS) || 30000); fileTimer.unref && fileTimer.unref(); }
+    return { total: ids.length, sent, pending, failed }; }));
+  const takeBackupNow = async who => { const b = db.backups ? await db.backups.take(clock(), OPS.backupCfg(db.read()).keep) : OPS.takeBackup(dir, clock(), OPS.backupCfg(db.read()).keep, copyDir); await db.tx(d => { d.backupLog = (d.backupLog || []).concat({ ts: clock(), kind: 'backup', name: b.name, ok: true, by: who }).slice(-200); audit(d, who, 'backup:taken', b.name, b.bytes + ' bytes' + (copyDir ? (b.copied ? ', second copy saved' : ', second copy FAILED') : '')); });
+    if (offsite.dests.length) { /* encrypted copies to GitHub / Google Drive; a failure is logged and shown, never blocks the backup */
+      let res; try { const j = db.backups ? await db.backups.read(b.name) : OPS.readBackup(dir, b.name); const man = await manifestOf(); if (man.length) j.__filemanifest = man; res = await pushOffsite(offsite, b.name, JSON.stringify(j), OPS.backupCfg(db.read()).keep); const fr = await pushFilesOffsite(); b.files = { total: man.length, sent: fr.sent, pending: fr.pending, failed: fr.failed.length }; if (fr.failed.length) res = res.concat({ dest: 'files', ok: false, error: fr.failed.length + ' file(s) did not copy: ' + fr.failed[0].dest + ': ' + fr.failed[0].error }); } catch (e) { res = [{ dest: 'all', ok: false, error: String(e.message).slice(0, 200) }]; }
+      b.offsite = res; await db.tx(d => { d.backupLog = (d.backupLog || []).concat({ ts: clock(), kind: 'offsite', name: b.name, ok: res.every(x => x.ok), results: res, files: b.files }).slice(-200); if (res.some(x => !x.ok)) audit(d, 'system', 'backup:offsite-failed', b.name, res.filter(x => !x.ok).map(x => x.dest + ': ' + x.error).join('; ').slice(0, 300)); }); }
+    return b; };
   const kick = () => { E.runOutbox(db, provider, clock()).catch(e => log('outbox error', e.message)); };
 
   /* ---------- scheduled work ---------- */
   /* Offers run on a short timer of their own, because a rider's accept time is measured in seconds. Only writes when an offer must start or has run out. */
   async function dispatchSweep(now = clock()) {
+    if (leaseOn && !fresh()) return;
     let tells = [];
-    if (RS.due(db.read(), now)) { await db.tx(d => { const t = RS.tick(d, now); for (const x of t) tells.push(x); for (const bk of RS.st(d).book) if (['travel', 'active'].includes(bk.status)) { d.shifts = d.shifts || {}; const L = d.shifts[bk.rider] = d.shifts[bk.rider] || []; if (!(L[0] && !L[0].end)) L.unshift({ start: now, end: null, drops: 0 }); } });
+    if (RS.due(db.read(), now)) { await db.tx(d => { const t = RS.tick(d, now); for (const x of t) tells.push(x); for (const x of RS.trackTick(d, now)) tells.push(x); for (const bk of RS.st(d).book) if (['travel', 'active'].includes(bk.status)) { d.shifts = d.shifts || {}; const L = d.shifts[bk.rider] = d.shifts[bk.rider] || []; if (!(L[0] && !L[0].end)) L.unshift({ start: now, end: null, drops: 0 }); } });
       for (const t of tells) pushTo({ userId: t.user }, { title: t.title, body: t.body, url: '/', tag: 'shift' }).catch(() => {}); tells = []; }
     { const stale = (db.read().orders || []).filter(o => o.kind === 'chef' && !o.courier && !o.noCourierTold && ['ready', 'prep'].includes(o.status) && now - o.ts > 6 * 60000).map(o => o.id), t2 = [];
       if (stale.length) { await db.tx(d => { for (const id of stale) { const o = d.orders.find(x => x.id === id); if (o && !o.courier && !o.noCourierTold) { o.noCourierTold = now; t2.push(...ORD.chefTells(d, o, 'nocourier')); } } }); for (const t of t2) pushTo({ userId: t.user }, { title: t.title, body: t.body, url: '/', tag: t.tag }).catch(() => {}); } }
@@ -297,6 +382,7 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     for (const t of tells) pushTo(t.user ? { userId: t.user } : { role: t.role }, { title: t.title, body: t.body, url: '/', tag: 'offer' }).catch(() => {}); return tells.length;
   }
   async function sweep(now = clock()) {
+    if (leaseOn && !fresh()) return;
     let n = 0;
     await db.tx(d => {
       purgeRiders(d, now);
@@ -339,7 +425,7 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     if (actor.role !== 'caterer') throw forbid('Only the caterer gives logins.'); const b = body || {};
     if (!/^[A-Za-z0-9\-]{2,24}$/.test(String(b.memberId))) throw bad('Bad member.'); if (!isStr(b.name, 2, 80)) throw bad('Enter the name.'); if (!/^\S+@\S+\.\S+$/.test(b.email || '')) throw bad('Enter a valid email.'); if (!isStr(b.password, 8, 200)) throw bad('Use a password of at least 8 characters.');
     return db.tx(d => { const root = crewRoot(d, actor.sub), email = b.email.trim().toLowerCase(), cur = root.members[b.memberId]; const taken = d.users.find(u => u.email === email); if (taken && !(cur && taken.id === cur.userId)) throw conflict('That email already has an account.');
-      if (cur) { const u = d.users.find(x => x.id === cur.userId); u.email = email; u.pw = hashPassword(b.password); u.name = b.name.trim(); cur.name = u.name; cur.role = String(b.role || '').slice(0, 60); cur.head = b.head === true; return { ok: true, reset: true }; }
+      if (cur) { const u = d.users.find(x => x.id === cur.userId); u.email = email; u.pw = hashPassword(b.password); u.tokensFrom = clock(); u.name = b.name.trim(); cur.name = u.name; cur.role = String(b.role || '').slice(0, 60); cur.head = b.head === true; return { ok: true, reset: true }; }
       const u = { id: uid('U'), email, name: b.name.trim(), role: 'crew', owner: actor.sub, pw: hashPassword(b.password), createdAt: clock() }; d.users.push(u); root.members[b.memberId] = { id: b.memberId, name: u.name, role: String(b.role || '').slice(0, 60), head: b.head === true, userId: u.id, share: false, phone: '' }; return { ok: true }; });
   });
 
@@ -534,7 +620,7 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     try { const v = statusFor(params.token, ip, 'page'); return page('Event status', `<h1>Event status</h1><p class="m">${v.type} · ${v.when}</p>${v.statuses.map(x => `<div class="row"><span>${esc(x.title)}</span><span class="${x.tone}">${esc(x.text)}</span></div>`).join('')}<p class="m">Your caterer has been told about anything marked for attention. Updated ${esc(new Date(v.updated).toUTCString())}.</p>`); }
     catch (e) { if (e instanceof HttpError) return page('Event status', `<h1>Event status</h1><p>${esc(e.message)}</p><p class="m">Ask your caterer for a new link.</p>`, e.status); throw e; }
   });
-  route('GET', '/health', async () => ({ ok: true, provider: provider.name, storage: db.kind || 'file' }));
+  route('GET', '/health', async () => ({ ok: true, version: VERSION, provider: provider.name, storage: db.kind || 'file', ...(leaseOn ? { active: fresh(), instance: ME } : {}), ...(db.pairStatus ? { db: db.pairStatus() } : {}) }));
 
   route('POST', '/auth/register', async ({ body, ip }) => {
     loginLimit('reg:' + ip);
@@ -553,6 +639,180 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     if (u.role === 'customer') await seeDevice(u.id, req);
     return { user: pub(u), token: auth.sign(u, u.role === 'admin' && roleOn(db.read()) ? { ttl: RL.LOGIN(u.adminRole || 'super').sessionHours * 3600e3 } : {}) };
   });
+  /* ---- passwords: forgot, reset, change. The emailed link carries a one-time token; only its hash is kept. The reply never says whether an email has an account. ---- */
+  const APP_URL = String(process.env.FV_APP_URL || '').replace(/\/+$/, ''), tokHash = t => crypto.createHash('sha256').update(String(t)).digest('hex'), newTok = () => crypto.randomBytes(24).toString('base64url');
+  const pwOk = (pw, email) => { if (!isStr(pw, 8, 200)) throw bad('Use a password of at least 8 characters.'); if (String(pw).toLowerCase() === String(email || '').toLowerCase()) throw bad('The password cannot be your email.'); };
+  const mailLink = (kind, tok) => (APP_URL ? `${APP_URL}/?${kind}=${tok}` : '');
+  const sendMail = async (to, subject, text) => { try { const r = await notifier.send({ to, subject, text }); return !!r.sent; } catch { return false; } };
+  const putTok = (d, u, kind, ttlMs) => { d.pwTokens = d.pwTokens || {}; const now = clock(); for (const [h, v] of Object.entries(d.pwTokens)) if (v.exp < now || (v.uid === u.id && v.kind === kind)) delete d.pwTokens[h]; const t = newTok(); d.pwTokens[tokHash(t)] = { uid: u.id, kind, exp: now + ttlMs }; return t; };
+  route('POST', '/auth/forgot', async ({ body, ip }) => {
+    const email = String((body || {}).email || '').trim().toLowerCase(); loginLimit(ip + ':forgot'); if (email) loginLimit('forgot:' + email);
+    let u = null, tok = ''; await db.tx(d => { u = d.users.find(x => x.email === email && !x.disabled && x.role !== 'guest'); if (u) { tok = putTok(d, u, 'reset', 30 * 60e3); audit(d, u.email, 'auth:forgot', u.id, ''); } });
+    if (u) { const link = mailLink('reset', tok); await sendMail(u.email, 'Reset your password', link ? `Someone asked to reset the password for this account.\n\nChoose a new password here (the link works once, for 30 minutes):\n${link}\n\nIf this was not you, ignore this email: your password has not changed.` : 'A password reset was asked for, but this server has no app address set (FV_APP_URL), so no link can be built. Tell the administrator.'); }
+    return { ok: true, note: 'If that email has an account, a link is on its way.' };
+  });
+  route('POST', '/auth/reset', async ({ body, ip }) => {
+    loginLimit(ip + ':reset'); const b = body || {}; if (!isStr(b.token, 20, 80)) throw bad('This link is not valid.');
+    return db.tx(d => { const h = tokHash(b.token), t = (d.pwTokens || {})[h]; if (!t || t.exp < clock()) throw bad('This link has expired or was already used. Ask for a new one.');
+      const u = d.users.find(x => x.id === t.uid); if (!u || u.disabled) throw bad('This link is not valid.'); pwOk(b.password, u.email);
+      u.pw = hashPassword(b.password); delete u.setup; u.tokensFrom = Date.now(); for (const [k, v] of Object.entries(d.pwTokens)) if (v.uid === u.id) delete d.pwTokens[k]; audit(d, u.email, t.kind === 'setup' ? 'auth:password-set' : 'auth:password-reset', u.id, ''); return { ok: true, email: u.email }; });
+  });
+  route('POST', '/auth/change-password', async ({ actor, body, ip }) => {
+    if (actor.role === 'guest') throw forbid('Sign in first.'); loginLimit(ip + ':chpw:' + actor.sub); const b = body || {};
+    return db.tx(d => { const u = d.users.find(x => x.id === actor.sub); if (!u || !checkPassword(String(b.current || ''), u.pw)) throw new HttpError(401, 'Your current password is not right.'); pwOk(b.password, u.email); if (b.password === b.current) throw bad('Choose a password you have not used just now.');
+      u.pw = hashPassword(b.password); u.tokensFrom = Date.now(); audit(d, u.email, 'auth:password-change', u.id, ''); return { ok: true, token: auth.sign(u) }; });
+  });
+  /* ---- partner applications: kept on the server, seen by every admin on any device. Approval creates the login and emails a link to choose a password. ---- */
+  const PARTNER = ['restaurant', 'courier', 'chef', 'caterer'], appLimit = limiter(6, 60e3), appLook = limiter(30, 60e3);
+  const appPub = a => ({ ref: a.ref, role: a.role, name: a.name, business: a.business, email: a.email, phone: a.phone, status: a.status, note: a.note || '', ts: a.ts, decidedAt: a.decidedAt || null, providerId: a.providerId || null });
+  route('POST', '/partners/applications', async ({ body, ip }) => {
+    appLimit(ip); const b = body || {};
+    if (!PARTNER.includes(b.role)) throw bad('Choose what you want to join as.'); if (!isStr(b.name, 2, 80)) throw bad('Enter your name.'); if (!/^\S+@\S+\.\S+$/.test(b.email || '')) throw bad('Enter a valid email.');
+    if (b.business != null && !isStr(String(b.business), 0, 120)) throw bad('That business name is too long.'); if (b.phone != null && !isStr(String(b.phone), 0, 30)) throw bad('That phone number is too long.');
+    const details = b.details == null ? {} : b.details; if (typeof details !== 'object' || Array.isArray(details) || JSON.stringify(details).length > 40000) throw bad('The application details are too large.');
+    const email = b.email.trim().toLowerCase(); let a, bankChk = null, chal = null;
+    if (b.bank && BANK_CODES[b.bank.bank] && /^\d{10}$/.test(String(b.bank.account || '')) && provider.resolveAccount) { /* the server asks the bank itself; the app's own answer is never used */
+      try { const r = await provider.resolveAccount({ accountNumber: b.bank.account, bankCode: BANK_CODES[b.bank.bank], expectName: b.role === 'courier' ? b.name : (b.business || b.name) }); bankChk = { bank: b.bank.bank, last4: b.bank.account.slice(-4), accountName: r.accountName, match: nameMatch(r.accountName, b.role === 'courier' ? b.name : (b.business || b.name)), simulated: !!r.simulated, at: clock() }; }
+      catch (e) { bankChk = { bank: b.bank.bank, last4: b.bank.account.slice(-4), accountName: '', match: 'unchecked', simulated: false, error: String(e.message || e).slice(0, 120), at: clock() }; } }
+    if (b.challenge && chalOk(b.challenge.code, b.challenge.proof)) chal = String(b.challenge.code);
+    const idChk = b.identity && ['bvn', 'nin'].includes(b.identity.type) ? await idCheck(b.identity.type, b.identity.number, b.name) : null, phoneOk = !!b.phoneProof && phoneProofOk(b.phone, b.phoneProof);
+    await db.tx(d => { d.applications = d.applications || []; if (d.users.some(u => u.email === email)) throw conflict('That email already has an account. Log in instead.');
+      if (d.applications.some(x => x.email === email && x.status !== 'rejected')) throw conflict('An application for this email is already in. Check its status with your reference number.');
+      if (d.applications.filter(x => x.status === 'pending').length >= 2000) throw conflict('Applications are paused. Try again later.');
+      a = { ref: 'PA-' + crypto.randomBytes(4).toString('hex').toUpperCase(), role: b.role, name: b.name.trim(), business: String(b.business || '').trim(), email, phone: String(b.phone || '').trim(), details, bank: bankChk, identity: idChk, phoneVerified: phoneOk, challenge: chal, files: [], status: 'pending', ts: clock(), history: [{ ts: clock(), what: 'received' }] }; d.applications.push(a); });
+    await sendMail(email, 'We received your application', `Thank you, ${a.name}.\n\nYour application reference is ${a.ref}. We will review it and email you when there is a decision. You can check its status in the app with this reference.`);
+    return { ref: a.ref, status: 'pending' };
+  });
+  route('GET', '/partners/applications/:ref', async ({ params, req, ip }) => {
+    appLook(ip); const email = String(new URL(req.url, 'http://x').searchParams.get('email') || '').trim().toLowerCase(); const a = ((db.read().applications) || []).find(x => x.ref === params.ref);
+    if (!a || !email || a.email !== email) throw notFound('No application found for that reference and email.'); return appPub(a);
+  });
+
+  /* ---- application documents, the live selfie and the bank-name check: all kept and judged on the server, never taken from the app's word ---- */
+  const BANK_CODES = { 'Access Bank': '044', 'GTBank': '058', 'Zenith Bank': '057', 'First Bank': '011', 'UBA': '033', 'Opay': '999992', 'Kuda': '50211', 'Moniepoint': '50515', 'Wema Bank': '035', 'Sterling Bank': '232', 'Fidelity Bank': '070', 'Union Bank': '032' };
+  const nameTok = x => String(x || '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !/^(LTD|LIMITED|ENTERPRISES?|NIG|NIGERIA|AND|THE|OF|CO)$/.test(w));
+  const nameMatch = (resolved, expected) => { const r = new Set(nameTok(resolved)), e = nameTok(expected); if (!r.size || !e.length) return 'mismatch'; const hit = e.filter(w => r.has(w)).length; return hit === e.length || (e.length >= 2 && hit >= 2) ? 'match' : hit >= 1 ? 'partial' : 'mismatch'; };
+  /* ---- phone codes by text message. The code is kept only as a hash, tried at most 5 times, valid 10 minutes; a proof (signed, 1 hour) is what the sign-up or application carries ---- */
+  /* no code is stored anywhere: it is worked out from the number, the time slot and the server secret, so it survives a restart and works on every copy. A slot is 5 minutes and the previous one is also accepted. Wrong tries (5, then the number is locked 10 minutes) and used codes are kept in the database, so a restart or a second copy cannot reset them, and asking for a new code does not clear a lock. */
+  const phLimit = limiter(5, 600e3), phNum = limiter(3, 600e3), phTry = limiter(20, 600e3), SLOT = 300e3;
+  const phoneCode = (num, slot) => String(100000 + parseInt(crypto.createHmac('sha256', secret).update('phonecode|' + num + '|' + slot).digest('hex').slice(0, 10), 16) % 900000);
+  const phoneKey = x => String(x || '').replace(/[^\d]/g, '').replace(/^0/, '234'); const mockSms = process.env.FV_ALLOW_MOCK_SMS === '1';
+  const phoneSig = (num, exp) => crypto.createHmac('sha256', secret).update('phone|' + num + '|' + exp).digest('hex').slice(0, 24);
+  const phoneProofOk = (phone, proof) => { const m = /^(\d+)\.([0-9a-f]{24})$/.exec(String(proof || '')); return !!m && +m[1] > Date.now() && m[2] === phoneSig(phoneKey(phone), m[1]); };
+  route('POST', '/auth/phone/send', async ({ body, ip }) => { phLimit(ip); const num = phoneKey((body || {}).phone); if (!/^234[789]\d{9}$/.test(num)) throw bad('Enter a Nigerian mobile number, like 0803 000 0000.'); phNum(num);
+    if (!sms && !mockSms) throw new HttpError(503, 'Text messages are not set up on this server yet.'); const code = phoneCode(num, Math.floor(clock() / SLOT));
+    if (!sms) return { sent: true, mock: true, code }; /* test only: FV_ALLOW_MOCK_SMS=1 */
+    const r = await sms.send(num, `Your FoodVerse code is ${code}. It works for 5 minutes. Never share it.`); if (!r.sent) throw new HttpError(502, 'We could not send the text message. Try again in a minute.'); return { sent: true }; });
+  route('POST', '/auth/phone/verify', async ({ body, ip }) => { phTry(ip); const b = body || {}, num = phoneKey(b.phone), now = clock(), given = String(b.code || '').trim(), slot = Math.floor(now / SLOT), usedKey = num + '|' + given;
+    const g0 = db.read().phoneGuard || { fails: {}, used: {} }; const f0 = g0.fails[num]; if (f0 && f0.until > now) throw bad('Too many tries. Wait a few minutes, then ask for a new code.');
+    const ok = !(g0.used[usedKey] > now) && /^\d{6}$/.test(given) && [slot, slot - 1].some(sl => { const w = Buffer.from(phoneCode(num, sl)), g = Buffer.from(given); return w.length === g.length && crypto.timingSafeEqual(w, g); });
+    await db.tx(d => { const g = d.phoneGuard = d.phoneGuard || { fails: {}, used: {} }; for (const k of Object.keys(g.used)) if (g.used[k] <= now) delete g.used[k]; for (const k of Object.keys(g.fails)) if (g.fails[k].until <= now && now - (g.fails[k].t || 0) > 864e5) delete g.fails[k];
+      if (ok) { delete g.fails[num]; g.used[usedKey] = now + 2 * SLOT; } else { const f = g.fails[num] = g.fails[num] || { n: 0, until: 0 }; f.t = now; if (Object.keys(g.fails).length > 5000) delete g.fails[Object.keys(g.fails)[0]]; if (++f.n >= 5) { f.n = 0; f.until = now + 600e3; } } });
+    if (!ok) throw bad('That code is not right, or it has expired. Ask for a new one.'); const exp = Date.now() + 3600e3; return { ok: true, proof: exp + '.' + phoneSig(num, exp) }; });
+  /* ---- BVN / NIN: checked by the server through Dojah; the number is never stored, only its last 4 digits and the result ---- */
+  const idCheck = async (type, number, name) => { const num = String(number || '').replace(/\D/g, ''); if (!idc || !/^\d{11}$/.test(num)) return null; const parts = nameTok(name), first = parts[0] || '', last = parts[parts.length - 1] || '';
+    const base = { type, last4: num.slice(-4), at: clock() };
+    try { if (type === 'bvn') { const r = await idc.bvn(num, first, last); if (r.error) return { ...base, result: 'unchecked', error: r.error }; return { ...base, result: !r.found ? 'notfound' : r.firstOk && r.lastOk ? 'match' : r.firstOk || r.lastOk ? 'partial' : 'mismatch' }; }
+      const r = await idc.nin(num); if (r.error) return { ...base, result: 'unchecked', error: r.error }; if (!r.found) return { ...base, result: 'notfound' }; return { ...base, result: nameMatch(r.first + ' ' + r.middle + ' ' + r.last, name), holder: (r.first + ' ' + r.last).trim() }; }
+    catch (e) { return { ...base, result: 'unchecked', error: String(e.message || e).slice(0, 100) }; } };
+  const resLimit = limiter(10, 60e3), chalLimit = limiter(20, 60e3), upLimit = limiter(40, 60e3);
+  route('POST', '/bank/resolve', async ({ body, ip }) => { resLimit(ip); const b = body || {}; const code = BANK_CODES[b.bank]; if (!code) throw bad('Choose a bank from the list.'); if (!/^\d{10}$/.test(String(b.account || ''))) throw bad('Account number must be 10 digits.');
+    if (!provider.resolveAccount) throw bad('Bank lookup is not available.'); const r = await provider.resolveAccount({ accountNumber: String(b.account), bankCode: code, expectName: b.name });
+    return { accountName: r.accountName, match: nameMatch(r.accountName, b.name), simulated: !!r.simulated }; });
+  /* a one-use-per-person code the applicant writes on paper and holds in the selfie, so an old photo cannot be reused. Signed, so it needs no storage. */
+  const chalSig = (c, day) => crypto.createHmac('sha256', secret).update('chal|' + c + '|' + day).digest('hex').slice(0, 16);
+  route('GET', '/partners/challenge', async ({ ip }) => { chalLimit(ip); const code = String(crypto.randomInt(1000, 10000)), day = Math.floor(Date.now() / 864e5); return { code, proof: day + '.' + chalSig(code, day) }; });
+  const chalOk = (code, proof) => { const m = /^(\d+)\.([0-9a-f]{16})$/.exec(String(proof || '')); if (!m || !/^\d{4}$/.test(String(code || ''))) return false; const day = Math.floor(Date.now() / 864e5); return day - +m[1] >= 0 && day - +m[1] <= 2 && m[2] === chalSig(code, +m[1]); };
+  const PA_DOC_TYPE = /^(image\/(jpeg|png|webp)|application\/pdf)$/;
+  route('POST', '/partners/applications/:ref/files', async ({ params, body, ip }) => {
+    upLimit(ip); if (!db.blobs) throw bad('This database cannot keep files.'); const b = body || {};
+    if (!/^PA-[0-9A-F]{8}$/.test(params.ref)) throw notFound('No application found for that reference and email.');
+    const email = String(b.email || '').trim().toLowerCase(), key = String(b.key || ''); if (!/^[a-z][a-z0-9]{1,15}$/.test(key)) throw bad('That document type is not known.');
+    const m = /^data:([^;,]*);base64,([A-Za-z0-9+/=\s]+)$/.exec(String(b.url || '')); if (!m) throw bad('The file could not be read.'); const type = m[1].toLowerCase(); if (!PA_DOC_TYPE.test(type)) throw bad('Use a PDF, JPG or PNG.');
+    const buf = Buffer.from(m[2].replace(/\s/g, ''), 'base64'); if (!buf.length) throw bad('The file is empty.'); if (buf.length > 5 * 1024 * 1024) throw bad('Each file can be up to 5 MB.');
+    const okMagic = (type === 'application/pdf' && buf.slice(0, 4).toString() === '%PDF') || (type === 'image/jpeg' && buf[0] === 0xff && buf[1] === 0xd8) || (type === 'image/png' && buf.slice(1, 4).toString() === 'PNG') || (type === 'image/webp' && buf.slice(8, 12).toString() === 'WEBP'); if (!okMagic) throw bad('That file is not really a ' + type.split('/')[1].toUpperCase() + '.');
+    const st = await db.blobs.stat(); if (st.bytes + buf.length > FILE_CAP) throw conflict('Document storage is full right now. Please try again later.');
+    { /* strangers can upload here, so applicant files get their own ceiling (60% of the store) and each application a small one, so they can never crowd out the admins' evidence */
+      const all = (db.read().applications || []), mine = all.find(x => x.ref === params.ref), used = all.reduce((n, x) => n + (x.files || []).reduce((m, f) => m + f.size, 0), 0), own = ((mine && mine.files) || []).filter(f => f.key !== key).reduce((m, f) => m + f.size, 0);
+      if (used + buf.length > FILE_CAP * 0.6) throw conflict('Document storage for applications is full right now. Please try again later.'); if (own + buf.length > 30 * 1024 * 1024) throw conflict('This application has reached its 30 MB limit.'); }
+    const sha = crypto.createHash('sha256').update(buf).digest('hex'), fid = 'pa-' + params.ref.slice(3).toLowerCase() + '-' + key + '-' + sha.slice(0, 8), name = String(b.name || key).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 120) || key;
+    await db.tx(d => { const a = (d.applications || []).find(x => x.ref === params.ref); if (!a || a.email !== email) throw notFound('No application found for that reference and email.'); if (!['pending', 'info'].includes(a.status)) throw conflict('This application is closed.');
+      a.files = a.files || []; if (!a.files.some(f => f.key === key) && a.files.length >= 10) throw conflict('Too many documents on this application.'); });
+    await db.blobs.put(fid, { name, type, size: buf.length, sha, by: email, ts: clock() }, buf);
+    await db.tx(d => { const a = d.applications.find(x => x.ref === params.ref); const rec = { key, fid, name, type, size: buf.length, sha, ts: clock() }; const i = a.files.findIndex(f => f.key === key); if (i >= 0) { if (a.files[i].fid !== fid) { d.orphans = d.orphans || []; d.orphans.push({ fid: a.files[i].fid, ts: clock() }); } a.files[i] = rec; } else a.files.push(rec); a.history.push({ ts: clock(), what: 'file:' + key }); });
+    if (face && (key === 'selfie' || key === 'id')) { /* both pictures are on the server now: liveness and face match run there, never in the app */
+      const a2 = db.read().applications.find(x => x.ref === params.ref), fs_ = (a2.files || []), sf = fs_.find(f => f.key === 'selfie'), idf = fs_.find(f => f.key === 'id');
+      if (sf) { try { const sb = await db.blobs.get(sf.fid), ib = idf && /^image\//.test(idf.type) ? await db.blobs.get(idf.fid) : null;
+        const r = await face.check({ buf: sb.buf, type: sf.type, name: 'selfie' }, ib ? { buf: ib.buf, type: idf.type, name: 'id' } : null);
+        await db.tx(d => { const x = d.applications.find(y => y.ref === params.ref); x.face = r; x.history.push({ ts: clock(), what: 'facecheck:' + (r.error ? 'unavailable' : r.liveness + '/' + (r.match || 'not-run')) }); }); } catch (e) { /* a person still checks by eye */ } } }
+    sweepOrphans().catch(() => {}); return { ok: true, key, size: buf.length };
+  });
+  /* a replaced applicant picture is removed an hour later, unless some application still points to it (the same picture sent again). Evidence files are never touched. */
+  async function sweepOrphans() { const d0 = db.read(); if (!db.blobs || !db.blobs.del || !(d0.orphans || []).some(o => o.ts < clock() - 3600e3)) return; let gone = [];
+    await db.tx(d => { const live = new Set((d.applications || []).flatMap(a => (a.files || []).map(f => f.fid))); const keep = []; for (const o of d.orphans || []) { if (o.ts >= clock() - 3600e3) keep.push(o); else if (!live.has(o.fid)) gone.push(o.fid); } d.orphans = keep; });
+    for (const id of gone) { try { await db.blobs.del(id); } catch (e) { /* the next sweep never sees it again; a stray picture is harmless */ } } }
+  route('GET', '/admin/partners/applications/:ref/files/:key', async ({ actor, params }) => { adminOnly(actor); await sensitiveRead(actor, 'documents', { flag: 30, stop: 60 }); const d0 = db.read(); if (!hasPerm(d0, actor, '*') && !hasPerm(d0, actor, 'approve')) throw forbid('Your admin role cannot review applications.');
+    const a = (d0.applications || []).find(x => x.ref === params.ref), f = a && (a.files || []).find(x => x.key === params.key); if (!f || !db.blobs) throw notFound('That file is not on the server.'); const blob = await db.blobs.get(f.fid); if (!blob) throw notFound('That file is missing from storage. Ask the applicant to upload it again.');
+    if (crypto.createHash('sha256').update(blob.buf).digest('hex') !== f.sha) throw conflict('That file failed its integrity check.');
+    await db.tx(d => { const x = d.applications.find(y => y.ref === params.ref); x.viewed = x.viewed || {}; x.viewed[params.key + '|' + actor.email + '|' + f.sha.slice(0, 8)] = clock(); audit(d, actor.email, 'partner:file-view', params.ref, params.key); });
+    return { key: f.key, name: f.name, type: f.type, size: f.size, sha: f.sha, url: 'data:' + f.type + ';base64,' + blob.buf.toString('base64') }; });
+  route('GET', '/admin/partners/applications', async ({ actor, req }) => { await sensitiveRead(actor, 'lists', { flag: 120 }); adminOnly(actor); const d = db.read(); if (!hasPerm(d, actor, '*') && !hasPerm(d, actor, 'approve')) throw forbid('Your admin role cannot review applications.');
+    const st = new URL(req.url, 'http://x').searchParams.get('status'); return { list: (d.applications || []).filter(a => !st || a.status === st).map(a => ({ ...appPub(a), details: a.details, history: a.history, files: (a.files || []).map(f => ({ key: f.key, name: f.name, type: f.type, size: f.size, viewedByMe: !!(a.viewed || {})[f.key + '|' + actor.email + '|' + f.sha.slice(0, 8)] })), bank: a.bank || null, identity: a.identity || null, phoneVerified: !!a.phoneVerified, face: a.face || null, challenge: a.challenge || null })).reverse() }; });
+  route('POST', '/admin/partners/applications/:ref/decide', async ({ actor, params, body }) => {
+    adminOnly(actor); const b = body || {}; if (!['approve', 'reject', 'info'].includes(b.decision)) throw bad('Decide: approve, reject or ask for more information.'); if (b.decision !== 'approve' && !isStr(b.note, 3, 500)) throw bad('Write a short reason or question for the applicant.');
+    let tok = '', a;
+    await db.tx(d => { if (!hasPerm(d, actor, '*') && !hasPerm(d, actor, 'approve')) throw forbid('Your admin role cannot decide applications.');
+      a = (d.applications || []).find(x => x.ref === params.ref); if (!a) throw notFound('Application not found.'); if (a.status === 'approved') throw conflict('Already approved.'); if (a.status === 'rejected' && b.decision !== 'approve') throw conflict('Already rejected.');
+      const now = clock(); a.history = a.history || [];
+      if (b.decision === 'approve') {
+        const unseen = (a.files || []).filter(f => !(a.viewed || {})[f.key + '|' + actor.email + '|' + f.sha.slice(0, 8)]); if (unseen.length) throw conflict('Open and look at every document first. Not yet viewed by you: ' + unseen.map(f => f.name).join(', ') + '.');
+        if (a.face && !a.face.error && (a.face.liveness === 'Declined' || a.face.match === 'Declined') && !isStr(b.override, 8, 500)) throw bad('The face check declined this selfie (' + [a.face.liveness === 'Declined' ? 'liveness' : '', a.face.match === 'Declined' ? 'does not match the ID' : ''].filter(Boolean).join(', ') + '). Write why you are still approving, at least 8 characters.');
+        if (a.identity && ['partial', 'mismatch', 'notfound'].includes(a.identity.result) && !isStr(b.override, 8, 500)) throw bad('The ' + a.identity.type.toUpperCase() + ' check did not match this applicant (' + a.identity.result + '). Write why you are still approving, at least 8 characters.');
+        if (a.bank && a.bank.match !== 'match' && !isStr(b.override, 8, 500)) throw bad('The bank account name did not clearly match (' + a.bank.match + '). Write why you are still approving, at least 8 characters.');
+        if (d.users.some(u => u.email === a.email)) throw conflict('That email already has an account.');
+        const pid = a.role === 'courier' ? 'c-' + uid('', 4).toLowerCase() : String(b.providerId || '').trim(); if (a.role !== 'courier' && !isStr(pid, 2, 40)) throw bad('A provider id is needed to approve a restaurant, chef or caterer.');
+        if (d.users.some(u => u.providerId && u.providerId === pid)) throw conflict('That provider id is already in use.');
+        const u = { id: uid('U'), email: a.email, name: a.business || a.name, role: a.role, providerId: pid, pw: hashPassword(crypto.randomBytes(24).toString('hex')), setup: true, createdAt: now, applicationRef: a.ref }; d.users.push(u);
+        tok = putTok(d, u, 'setup', 3 * 864e5); a.status = 'approved'; a.providerId = pid; a.userId = u.id; a.note = String(b.note || '').slice(0, 500); if (b.override) a.bankOverride = { by: actor.email, why: String(b.override).slice(0, 500) }; audit(d, actor.email, 'partner:approve', a.ref, a.role + ' ' + a.email + (b.override ? ' · bank override: ' + String(b.override).slice(0, 200) : ''));
+      } else if (b.decision === 'reject') { a.status = 'rejected'; a.note = b.note; audit(d, actor.email, 'partner:reject', a.ref, b.note); }
+      else { a.status = 'info'; a.note = b.note; audit(d, actor.email, 'partner:info', a.ref, b.note); }
+      a.decidedAt = now; a.history.push({ ts: now, what: b.decision, by: actor.email, note: String(b.note || '').slice(0, 200) }); });
+    let mailed = false;
+    if (b.decision === 'approve') { const link = mailLink('setup', tok); mailed = await sendMail(a.email, 'You are approved: choose your password', link ? `Good news, ${a.name}: your application ${a.ref} is approved.\n\nChoose your password here (the link works once, for 3 days):\n${link}\n\nThen sign in as usual.` : `Your application ${a.ref} is approved, but no app address is set on the server (FV_APP_URL), so no password link could be built. Ask the administrator.`); }
+    else mailed = await sendMail(a.email, b.decision === 'reject' ? 'About your application' : 'We need a little more information', `${b.note}\n\nReference: ${a.ref}`);
+    return { ok: true, status: a.status, providerId: a.providerId || null, mailed };
+  });
+  /* is mail connected? one button in the admin console sends a real test email and says what is missing */
+  /* ---- service accounts the super admin manages from the app (paste, switch on or off, remove). The chains are rebuilt whenever the saved list or a switch changes. ---- */
+  const SVC_BASE = { notifier, sms, idc, face, fcm }; let svcSig = '';
+  const siteList = () => { const d = db.read(); return (d.svcOff || {}).sites ? [] : (d.serviceAccounts || []).filter(a => a.enabled && a.service === 'site').map(a => a.f.url); };
+  function syncServices() {
+    const d = db.read(), accts = d.serviceAccounts || [], off = d.svcOff || {}; const sig = JSON.stringify([accts.map(a => [a.id, a.enabled, a.ts]), off]); if (sig === svcSig) return; svcSig = sig;
+    const env = synthEnv(process.env, accts, off, secret), used = g => off[g] || accts.some(a => a.enabled && SERVICES[a.service] && SERVICES[a.service].group === g);
+    try { if (used('mail')) notifier = notifierFromEnv(env); else notifier = SVC_BASE.notifier; if (used('sms')) sms = smsFromEnv(env); else sms = SVC_BASE.sms; if (used('identity')) idc = idFromEnv(env); else idc = SVC_BASE.idc; if (used('face')) face = faceFromEnv(env); else face = SVC_BASE.face; if (used('push')) fcm = fcmFromEnv(env); else fcm = SVC_BASE.fcm; if (db.setPaused) db.setPaused(!!off.neon); }
+    catch (e) { console.error('service accounts: could not rebuild:', String(e.message || e).slice(0, 200)); }
+  }
+  const superOnly = actor => { adminOnly(actor); if (!hasPerm(db.read(), actor, '*')) throw forbid('Only a super admin can manage service accounts.'); };
+  const envCount = g => { const n = (names) => names.reduce((t, b) => t + ['', '_2', '_3', '_4', '_5', '_6', '_7', '_8', '_9', '_10'].filter(x => process.env[b + x]).length, 0); return g === 'mail' ? n(['RESEND_API_KEY', 'BREVO_API_KEY']) : g === 'sms' ? n(['TERMII_API_KEY']) : g === 'identity' ? n(['DOJAH_SECRET']) : g === 'face' ? n(['DIDIT_API_KEY']) : g === 'push' ? (process.env.FCM_SERVICE_ACCOUNT ? 1 : 0) : g === 'servers' ? 0 : g === 'sites' ? String(process.env.FV_CORS || '').split(',').filter(Boolean).length : 0; };
+  const acctView = a => { const def = SERVICES[a.service] || { fields: [], label: a.service }; const shown = def.fields.filter(f => !f.secret).map(f => (a.f || {})[f.k]).filter(Boolean).join(' · '), sec = def.fields.find(f => f.secret); return { id: a.id, service: a.service, name: def.label, label: a.label, enabled: !!a.enabled, auto: !!a.auto, detail: shown, masked: sec && a.tail ? '••••' + a.tail : '', ts: a.ts, by: a.by }; };
+  route('GET', '/admin/accounts', async ({ actor }) => { superOnly(actor); const d = db.read(), off = d.svcOff || {}, accts = d.serviceAccounts || [];
+    const live = { mail: notifier.status ? notifier.status().length || (notifier.name !== 'none' && notifier.name ? 1 : 0) : (notifier.name && notifier.name !== 'none' ? 1 : 0), sms: sms ? sms.count : 0, identity: idc ? idc.count : 0, face: face ? face.count : 0, push: fcm ? 1 : 0 };
+    return { groups: Object.keys(GROUPS).map(g => ({ id: g, label: GROUPS[g], on: !off[g], fromEnvironment: envCount(g), live: live[g] ?? null, services: Object.entries(SERVICES).filter(([, v]) => v.group === g).map(([id, v]) => ({ id, label: v.label, what: v.what, help: v.help, fields: v.fields, single: !!v.single })), accounts: accts.filter(a => SERVICES[a.service] && SERVICES[a.service].group === g).map(acctView) })),
+      infra: { database: db.pairStatus ? db.pairStatus() : { kind: db.kind || 'file' }, storage: db.kind || 'file', mirrorOn: !off.neon, secondDatabaseInEnvironment: !!process.env.DATABASE_URL_2, instance: ME, version: VERSION } }; });
+  route('POST', '/admin/accounts', async ({ actor, body }) => { superOnly(actor); const b = body || {}, f = validate(b.service, b.fields); if (typeof f === 'string') throw bad(f); const def = SERVICES[b.service], fp = crypto.createHash('sha256').update(JSON.stringify(f)).digest('hex').slice(0, 16);
+    return db.tx(d => { d.serviceAccounts = d.serviceAccounts || []; if (d.serviceAccounts.some(a => a.fp === fp)) throw conflict('That account is already in the list.'); if (d.serviceAccounts.filter(a => a.service === b.service).length >= 10) throw conflict('Up to 10 accounts per service.'); if (def.single && d.serviceAccounts.some(a => a.service === b.service)) throw conflict('Only one ' + def.label + ' account is used. Remove the old one first.');
+      const rec = { id: uid('SA'), service: b.service, label: String(b.label || '').trim().slice(0, 60) || def.label + ' ' + (d.serviceAccounts.filter(a => a.service === b.service).length + 1), enabled: !!b.activate, auto: !!b.activate, f: {}, sec: {}, fp, ts: clock(), by: actor.email };
+      for (const fd of def.fields) { if (fd.secret) { rec.sec[fd.k] = seal(secret, f[fd.k]); if (!rec.tail) rec.tail = f[fd.k].slice(-4); } else rec.f[fd.k] = f[fd.k]; }
+      d.serviceAccounts.push(rec); audit(d, actor.email, 'service-account:add', rec.id, def.label + (rec.enabled ? ' (on)' : ' (saved, off)')); return acctView(rec); }).then(v => { syncServices(); return v; }); });
+  route('POST', '/admin/accounts/:id', async ({ actor, params, body }) => { superOnly(actor); const b = body || {};
+    const v = await db.tx(d => { const a = (d.serviceAccounts || []).find(x => x.id === params.id); if (!a) throw notFound('No such account.'); if (typeof b.enabled === 'boolean') { a.enabled = b.enabled; a.ts = clock(); } if (isStr(b.label, 1, 60)) a.label = b.label.trim(); audit(d, actor.email, 'service-account:' + (typeof b.enabled === 'boolean' ? (b.enabled ? 'on' : 'off') : 'edit'), a.id, a.service); return acctView(a); }); syncServices(); return v; });
+  route('POST', '/admin/accounts/:id/delete', async ({ actor, params }) => { superOnly(actor); await db.tx(d => { const n = (d.serviceAccounts || []).length; d.serviceAccounts = (d.serviceAccounts || []).filter(x => x.id !== params.id); if (d.serviceAccounts.length === n) throw notFound('No such account.'); audit(d, actor.email, 'service-account:remove', params.id, ''); }); syncServices(); return { ok: true }; });
+  route('POST', '/admin/service-groups/:g', async ({ actor, params, body }) => { superOnly(actor); if (!(GROUPS[params.g] || params.g === 'neon')) throw bad('Unknown group.'); if (typeof (body || {}).on !== 'boolean') throw bad('Say on or off.');
+    await db.tx(d => { d.svcOff = d.svcOff || {}; if (body.on) delete d.svcOff[params.g]; else d.svcOff[params.g] = true; audit(d, actor.email, 'service-group:' + (body.on ? 'on' : 'off'), params.g, ''); }); syncServices(); return { ok: true, on: body.on }; });
+  route('POST', '/admin/sms/test', async ({ actor, body }) => { superOnly(actor); if (!sms) throw bad('No text-message account is on.'); const to = String((body || {}).to || ''); if (!/^(\+?234|0)[789]\d{9}$/.test(to.replace(/\s/g, ''))) throw bad('Enter a Nigerian mobile number.'); const r = await sms.send(to, 'FoodVerse test message. Your text-message account works.'); return { sent: !!r.sent, error: r.error || '' }; });
+  route('GET', '/public/servers', async () => { const d = db.read(); return { servers: (d.svcOff || {}).servers ? [] : (d.serviceAccounts || []).filter(a => a.enabled && a.service === 'server').map(a => a.f.url) }; });
+  route('GET', '/admin/mail', async ({ actor }) => { adminOnly(actor); const d = db.read(); if (!hasPerm(d, actor, '*')) throw forbid('Only a super admin can see mail settings.'); return { sms: sms ? { provider: sms.name, accounts: sms.status() } : null, identity: idc ? { provider: idc.name, accounts: idc.status() } : null, nativePush: fcm ? { project: fcm.project, devices: ((d.push || {}).native || []).length } : null, face: face ? { provider: face.name, accounts: face.status() } : null, provider: notifier.name, accounts: notifier.status ? notifier.status() : (notifier.name === 'none' ? [] : [{ name: notifier.name, resting: false }]), appUrl: APP_URL || null, missing: [...(notifier.name === 'none' ? ['a mail key (RESEND_API_KEY or BREVO_API_KEY) with FV_ALERT_FROM'] : []), ...(APP_URL ? [] : ['FV_APP_URL (the address of the app, for links in emails)'])] }; });
+  route('POST', '/admin/mail/test', async ({ actor, body }) => { adminOnly(actor); const d = db.read(); if (!hasPerm(d, actor, '*')) throw forbid('Only a super admin can send a test email.'); const to = String((body || {}).to || actor.email || '').trim(); if (!/^\S+@\S+\.\S+$/.test(to)) throw bad('Enter an email address.'); const r = await notifier.send({ to, subject: 'FoodVerse test email', text: 'If you can read this, email is connected. Password and approval emails will reach people.' }); await db.tx(dd => audit(dd, actor.email, 'mail:test', to, r.sent ? 'sent' : 'not sent')); return { sent: !!r.sent, via: r.via || notifier.name, why: r.sent ? undefined : r.why }; });
   /* second step of an admin sign-in: a 6-digit code from the authenticator app, or one recovery code */
   route('POST', '/auth/mfa', async ({ body, ip }) => {
     let t; try { t = auth.verify(body.ticket); } catch { throw new HttpError(401, 'Start the sign-in again.'); }
@@ -586,12 +846,23 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     if (actor.role !== 'admin') throw forbid('Admins only.'); needPerm(d, actor, '*'); const u = d.users.find(x => x.id === body.userId && x.role === 'admin'); if (!u) throw notFound('No such admin.'); if (u.id === actor.sub) throw forbid('Another admin must reset yours.');
     if (!isStr(body.reason, 10, 300)) throw bad('Give a reason of at least 10 characters.'); u.mfa = undefined; audit(d, actor.email, 'auth:mfa-reset', u.id, body.reason); return { ok: true };
   }));
-  const needPay = async (actor, req, body) => { const m = await db.tx(d => PP.verify(d, actor, (req && req.headers && req.headers['x-pay-pw']) || (body && body.payPw), clock())); if (m) throw forbid(m); };
+  const pkCfg = req => PK.cfgOf(process.env, (req && req.headers && req.headers.origin) || '');
+  /* every payment passes here: the payment password, or, if the person added a fingerprint or face device, a one-time approval tied to this exact payment */
+  const needPay = async (actor, req, body) => { const path = String((req && req.url) || '').split('?')[0], hdr = n => (req && req.headers && req.headers[n]) || '';
+    const m = await db.tx(d => PK.gate(d, actor, { passkey: hdr('x-pay-passkey') || (body && body.passkey), intent: PK.intentOf((req && req.method) || 'POST', path, body), pw: hdr('x-pay-pw') || (body && body.payPw), now: clock(), cfg: pkCfg(req), PPverify: PP.verify })); if (m) throw forbid(m); };
+  /* fingerprint or face payment */
+  route('GET', '/me/passkey', async ({ actor, req }) => ({ ...PK.list(db.read(), actor), ready: pkCfg(req).ready }));
+  route('POST', '/me/passkey/begin', async ({ actor, body, req }) => db.tx(d => PK.begin(d, actor, body || {}, clock(), pkCfg(req), PP.verify)));
+  route('POST', '/me/passkey/finish', async ({ actor, body, req }) => db.tx(d => { const r = PK.finish(d, actor, body || {}, clock(), pkCfg(req)); audit(d, actor.email, 'passkey:added', actor.sub, 'Fingerprint or face device added'); return r; }));
+  route('POST', '/me/passkey/remove', async ({ actor, body }) => db.tx(d => { const r = PK.remove(d, actor, body || {}, clock(), PP.verify); audit(d, actor.email, 'passkey:removed', actor.sub, 'Fingerprint or face device removed'); return r; }));
+  route('POST', '/me/passkey/policy', async ({ actor, body }) => db.tx(d => { const r = PK.policy(d, actor, body || {}, clock(), PP.verify); audit(d, actor.email, 'passkey:policy', actor.sub, r.only ? 'Payments now accept only fingerprint or face' : 'Payments also accept the payment password'); return r; }));
+  route('POST', '/me/passkey/challenge', async ({ actor, body, req }) => db.tx(d => PK.challenge(d, actor, body || {}, clock(), pkCfg(req))));
   route('GET', '/me/paypw', async ({ actor }) => ({ set: PP.isSet(db.read(), actor) }));
   route('POST', '/me/paypw', async ({ actor, body }) => { const r = await db.tx(d => { const x = PP.set(d, actor, body, clock()); if (!x.error) audit(d, actor.email, 'paypw:set', actor.sub, 'Payment password set or changed'); return x; }); if (r.error) throw forbid(r.error); return r; });
   route('POST', '/me/paypw/remove', async ({ actor, body }) => { const r = await db.tx(d => { const x = PP.remove(d, actor, body, clock()); if (!x.error) audit(d, actor.email, 'paypw:removed', actor.sub, 'Payment password removed'); return x; }); if (r.error) throw forbid(r.error); return r; });
   route('POST', '/me/paypw/reset', async ({ actor, body }) => { const r = await db.tx(d => { const u = d.users.find(x => x.id === actor.sub); if (!u || !u.payPw) throw conflict('No payment password is set.'); const x = PP.reset(d, actor, body, clock()); if (!x.error) audit(d, actor.email, 'paypw:reset', actor.sub, 'Payment password reset with the login password'); return x; }); if (r.error) throw forbid(r.error); return r; });
   route('POST', '/me/paypw/verify', async ({ actor, body }) => { const m = await db.tx(d => PP.verify(d, actor, body.payPw, clock())); if (m) throw forbid(m); return { ok: true }; });
+  route('POST', '/me/active', async () => ({ ok: true }));
   route('GET', '/me', async ({ actor }) => pub(db.read().users.find(u => u.id === actor.sub)));
 
   route('GET', '/catalog/chefs', async () => { const L = db.read().chefListings || {}; return [...CHEFS.map(c => K.chefOf(c.id)), ...Object.keys(L).filter(id => !CHEFS.some(c => c.id === id)).map(id => K.chefOf(id))].map(c => ({ id: c.id, name: c.name, rating: c.rating, modes: c.modes, days: c.days, fee: c.fee, rate: c.rate })); });
@@ -653,7 +924,7 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     if (!provider.verifyWebhook(raw, req.headers['x-paystack-signature'])) throw new HttpError(401, 'Bad signature.');
     const ev = JSON.parse(raw), key = (ev.data && (ev.data.id || ev.data.reference)) + ':' + ev.event;
     if (db.read().processed[key]) return { ok: true, duplicate: true };
-    if (ev.event === 'charge.success') await confirmReference(ev.data.reference);
+    if (ev.event === 'charge.success') { const r = await confirmReference(ev.data.reference); if (r.status !== 'paid') throw new HttpError(409, 'Not confirmed by the provider yet. Try again.'); /* not remembered as handled, so the retry can finish it */ }
     if (/^transfer\.(pending|success|failed|reversed)$/.test(ev.event)) await db.tx(d => { const r = E.providerTransferEvent(d, ev.data.reference, ev.event, clock()); if (r.ok) audit(d, 'provider', 'payout:' + r.status, ev.data.reference, ev.event); });
     await db.tx(d => { d.processed[key] = clock(); }); return { ok: true };
   });
@@ -689,6 +960,9 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
         needPerm(d, actor, 'resolve'); const p = body.payload || {}, amt = p.outcome === 'refund' ? c.escrow.held : p.outcome === 'split' ? r2(+p.amount || 0) : 0, lim = (d.policy || {}).dualAbove == null ? 100000 : d.policy.dualAbove;
         if (lim > 0 && amt >= lim) { if (!approvers(d, actor, 'resolve').length) emergency(d, actor, 'resolve', `${p.outcome} of ₦${amt.toLocaleString('en-NG')} on ${c.id}`, true); return { ...request(d, actor, 'resolve', `${p.outcome} of ₦${amt.toLocaleString('en-NG')} on ${c.id}`, { id: c.id, p }, 'resolve'), contract: view(c, actor) }; }
       }
+      if (body.action === 'chargebackLost' && actor.role === 'admin') { needPerm(d, actor, 'resolve'); const amt = c.chargeback && c.chargeback.state === 'open' ? c.chargeback.amount : 0, lim = (d.policy || {}).dualAbove == null ? 100000 : d.policy.dualAbove;
+        if (lim > 0 && amt >= lim) { if (!approvers(d, actor, 'resolve').length) emergency(d, actor, 'chargeback', `Accept chargeback of ₦${amt.toLocaleString('en-NG')} on ${c.id}`, true); return { ...request(d, actor, 'chargeback', `Accept chargeback of ₦${amt.toLocaleString('en-NG')} on ${c.id}`, { id: c.id, p: body.payload || {} }, 'resolve'), contract: view(c, actor) }; } }
+      if ((body.action === 'chargebackOpen' || body.action === 'chargebackWon') && actor.role === 'admin') needPerm(d, actor, 'resolve');
       if (body.action === 'teamNoShow' && body.payload && body.payload.replacementId && !(d.coverPool || []).includes(String(body.payload.replacementId))) throw bad('That chef is not in the cover pool.');
       const r = apply(d, c, body.action, body.action === 'changeDrop' ? { ...(body.payload || {}), _routedKm: routedKm } : body.payload, actor, clock()); return { contract: view(c, actor), ...r }; });
     /* An extra payment (a dearer fee or a farther address) is opened with the payment provider like any other charge. */
@@ -699,15 +973,17 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
   });
 
   /* Provider wallet */
-  route('GET', '/wallet', async ({ actor }) => { if (!actor.pid) throw forbid('Providers only.'); if (actor.role === 'restaurant') { const d0 = db.read(), { wallets, ...r } = restAvail(d0, actor.pid); return { ...r, history: d0.ledger.filter(e => e.type === 'withdrawal' && restProviders(actor.pid).some(p => e.from === 'provider:' + p)).slice(-30).reverse().map(e => ({ id: e.id, ts: e.ts, amount: e.amount, status: e.status })) }; } return E.walletOf(db.read(), actor.pid); });
+  /* The wallet a signed-in account draws from. Chefs, restaurants, caterers and fleets use their provider id. An independent courier has none on the account, so it is the same id the delivery pay is credited to ('c-' + the account id). A rider who belongs to a fleet is paid by that fleet, so has no wallet of their own. */
+  const walletPid = actor => { if (actor.role === 'courier') { const u = db.read().users.find(x => x.id === actor.sub) || {}; if (u.fleet) throw forbid('Your fleet company pays you. Ask them for your payout.'); return u.providerId || ('c-' + actor.sub); } if (!actor.pid) throw forbid('Providers only.'); return actor.pid; };
+  route('GET', '/wallet', async ({ actor }) => { const wpid = walletPid(actor); if (actor.role === 'restaurant') { const d0 = db.read(), { wallets, ...r } = restAvail(d0, actor.pid); return { ...r, history: d0.ledger.filter(e => e.type === 'withdrawal' && restProviders(actor.pid).some(p => e.from === 'provider:' + p)).slice(-30).reverse().map(e => ({ id: e.id, ts: e.ts, amount: e.amount, status: e.status })) }; } const d1 = db.read(); return { ...E.walletOf(d1, wpid), history: d1.ledger.filter(e => e.type === 'withdrawal' && e.from === 'provider:' + wpid).slice(-30).reverse().map(e => ({ id: e.id, ts: e.ts, amount: e.amount, status: e.status })) }; });
   route('POST', '/wallet/withdraw', async ({ actor, body, req }) => {
     await needPay(actor, req, body);
-    if (!actor.pid) throw forbid('Providers only.');
+    const wpid = walletPid(actor);
     if (!isStr(body.accountNumber, 10, 10) || !/^\d{10}$/.test(body.accountNumber) || !isStr(body.bankCode, 2, 8)) throw bad('Enter a 10-digit account number and a bank code.');
     const r = await db.tx(d => {
       /* A restaurant's kitchen and catering money is pulled into its own wallet first, so one withdrawal can take all of it. */
       if (actor.role === 'restaurant') { let need = Number(body.amount) - E.walletOf(d, actor.pid).available; for (const pid of restProviders(actor.pid)) { if (need <= 0) break; if (pid === actor.pid) continue; const t = Math.min(need, Math.max(0, E.walletOf(d, pid).available)); if (t > 0) { d.ledger.push({ id: uid('L'), ts: clock(), contractId: 'XFER', type: 'transfer', amount: t, from: 'provider:' + pid, to: 'provider:' + actor.pid, why: 'Moved to the restaurant wallet for a withdrawal' }); need -= t; } } }
-      const x = E.withdraw(d, actor.pid, body.amount, { accountNumber: body.accountNumber, bankCode: body.bankCode, name: body.accountName || actor.email }, clock(), (d.policy || {}).payoutDualAbove == null ? 500000 : d.policy.payoutDualAbove); if (x.error) throw bad(x.error); audit(d, actor.email, 'wallet:withdraw', actor.pid, String(body.amount)); return x; });
+      const x = E.withdraw(d, wpid, body.amount, { accountNumber: body.accountNumber, bankCode: body.bankCode, name: body.accountName || actor.email }, clock(), (d.policy || {}).payoutDualAbove == null ? 500000 : d.policy.payoutDualAbove); if (x.error) throw bad(x.error); audit(d, actor.email, 'wallet:withdraw', wpid, String(body.amount)); return x; });
     kick(); return r;
   });
 
@@ -739,7 +1015,7 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     const held = d.contracts.filter(c => c.payment.status === 'paid').reduce((a, c) => a + c.escrow.held, 0);
     return { contracts: d.contracts.length, open: d.contracts.filter(K.isOpen).length, disputed: d.contracts.filter(c => c.status === 'disputed').length, deposits: sum('deposit') + sum('topup'), held, released: sum('release'), fees: sum('fee'), refunded: sum('refund'), outboxPending: d.outbox.filter(o => o.status !== 'done').length, problems: E.audit(d, K.integrity), config: d.config };
   });
-  route('GET', '/admin/contracts', async ({ actor }) => { adminOnly(actor); return { contracts: db.read().contracts.map(c => ({ ...view(c, actor), integrity: K.integrity(c) })) }; });
+  route('GET', '/admin/contracts', async ({ actor }) => { await sensitiveRead(actor, 'lists', { flag: 120 }); adminOnly(actor); return { contracts: db.read().contracts.map(c => ({ ...view(c, actor), integrity: K.integrity(c) })) }; });
   route('GET', '/admin/ledger', async ({ actor }) => { adminOnly(actor); return { ledger: db.read().ledger.slice(-500).reverse() }; });
   route('GET', '/admin/audit', async ({ actor }) => { adminOnly(actor); return { audit: db.read().audit.slice(-500).reverse() }; });
   /* Payouts: who asked, who approved, what the provider said, and whether a statement agrees. */
@@ -864,7 +1140,13 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     await db.tx(d => { d.backupLog = (d.backupLog || []).concat({ ts: clock(), kind: 'restore', name: body.name, ok: true, by: actor.email }).slice(-200); audit(d, actor.email, 'backup:restore', String(body.name), body.reason + ' (safety copy ' + safety.name + ')'); });
     return { ok: true, restored: body.name, safetyCopy: safety.name, counts: t.counts };
   });
-  route('GET', '/admin/backups', async ({ actor }) => { adminOnly(actor); return { backups: db.backups ? await db.backups.list() : OPS.listBackups(dir), log: (db.read().backupLog || []).slice(-30).reverse() }; });
+  route('GET', '/admin/backups', async ({ actor }) => { adminOnly(actor); return { backups: db.backups ? await db.backups.list() : OPS.listBackups(dir), log: (db.read().backupLog || []).slice(-30).reverse(), offsite: offsiteStatus() }; });
+  /* Pull: a scoped token (FV_BACKUP_PULL_TOKEN) lets a script on YOUR computer download the newest ENCRYPTED backup. Nothing else, and never plain data. */
+  const pullAuth = (req, ip) => { loginLimit(ip + ':pull'); const t = String(req.headers['x-backup-token'] || ''); if (!offsite.pullToken || offsite.pullToken.length < 24 || !offsite.key || !safeEq(t, offsite.pullToken)) throw new HttpError(401, 'Not allowed.'); };
+  route('GET', '/backup-pull/list', async ({ req, ip }) => { pullAuth(req, ip); return { backups: (db.backups ? await db.backups.list() : OPS.listBackups(dir)).slice(0, 30).map(b => b.name || b) }; });
+  route('GET', '/backup-pull/get/:name', async ({ req, ip, params }) => { pullAuth(req, ip); const j = db.backups ? await db.backups.read(params.name) : OPS.readBackup(dir, params.name); if (!j) throw notFound('No such backup.'); { const man = await manifestOf(); if (man.length) j.__filemanifest = man; } return { name: params.name.replace(/\.json$/, '') + '.fvb', data: encryptBackup(JSON.stringify(j), offsite.key).toString('base64') }; });
+  route('GET', '/backup-pull/files', async ({ req, ip }) => { pullAuth(req, ip); return { files: await manifestOf() }; });
+  route('GET', '/backup-pull/file/:id', async ({ req, ip, params }) => { pullAuth(req, ip); const f = db.blobs && await db.blobs.get(params.id); if (!f) throw notFound('No such file.'); return { name: 'fvfile-' + params.id + '.fvf', data: encryptBackup(JSON.stringify({ id: params.id, meta: f.meta, b64: f.buf.toString('base64') }), offsite.key).toString('base64') }; });
   route('POST', '/admin/backup', async ({ actor }) => { adminOnly(actor); await db.tx(d => { needPerm(d, actor, '*'); }); return takeBackupNow(actor.email); });
   route('POST', '/admin/backup/test', async ({ actor, body }) => { adminOnly(actor); const r = db.backups ? OPS.testBackupData(await db.backups.read(String(body.name || '')), K.integrity, E.audit) : OPS.testBackup(dir, String(body.name || ''), K.integrity, E.audit); await db.tx(d => { needPerm(d, actor, '*'); d.backupLog = (d.backupLog || []).concat({ ts: clock(), kind: 'test', name: body.name, ok: r.ok, by: actor.email }).slice(-200); audit(d, actor.email, 'backup:test', String(body.name), r.ok ? 'ok' : r.problems.join('; ').slice(0, 200)); }); return r; });
   route('GET', '/admin/outbox', async ({ actor }) => { adminOnly(actor); return { outbox: db.read().outbox.slice(-200).reverse() }; });
@@ -919,22 +1201,29 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     if (actor.role !== 'admin' && !(first.role === actor.role || first.role === 'customer' && actor.role === 'customer')) throw forbid('This conversation is not yours.');
     const m = { id: uid('M'), ts: clock(), dir: 'in', thread: body.thread, role: actor.role, label: first.label, ref: first.ref, by: actor.email, kind: 'reply', text: body.text };
     d.messages.push(m); return m; }));
-  route('GET', '/admin/messages', async ({ actor }) => { adminOnly(actor); return { messages: (db.read().messages || []).slice(-500) }; });
+  route('GET', '/admin/messages', async ({ actor }) => { await sensitiveRead(actor, 'lists', { flag: 120 }); adminOnly(actor); return { messages: (db.read().messages || []).slice(-500) }; });
   /* ---- phone and desktop push (Web Push, free, no third party) ---- */
   const vapidKeys = async () => { if (process.env.FV_VAPID_PUBLIC && process.env.FV_VAPID_PRIVATE) return { publicKey: process.env.FV_VAPID_PUBLIC, privateKey: process.env.FV_VAPID_PRIVATE };
     const have = (db.read().push || {}).vapid; if (have) return have; return db.tx(d => { d.push = d.push || { subs: [] }; if (!d.push.vapid) d.push.vapid = makeVapid(); return d.push.vapid; }); };
   const pushSubject = () => process.env.FV_PUSH_SUBJECT || ('mailto:' + (process.env.FV_ADMIN_EMAIL || 'admin@foodverse.invalid'));
   /* sends to every device that matches { userId } or { role }; devices that have unsubscribed are dropped */
   async function pushTo(match, payload) {
-    const subs = ((db.read().push || {}).subs || []).filter(x => (match.userId ? x.userId === match.userId : match.role ? x.role === match.role : false)); if (!subs.length) return { sent: 0, failed: 0, removed: 0 };
-    const vapid = await vapidKeys(); let sent = 0, failed = 0; const dead = [];
+    const sel = x => (match.userId ? x.userId === match.userId : match.role ? x.role === match.role : false), subs = ((db.read().push || {}).subs || []).filter(sel), nat = fcm ? ((db.read().push || {}).native || []).filter(sel) : [];
+    if (!subs.length && !nat.length) return { sent: 0, failed: 0, removed: 0 }; let sent = 0, failed = 0; const dead = [], deadNat = [];
+    await Promise.all(nat.map(async x => { const r = await fcm.send(x.token, payload); if (r.ok) sent++; else { failed++; if (r.gone) deadNat.push(x.token); } }));
+    if (deadNat.length) await db.tx(d => { d.push.native = (d.push.native || []).filter(x => !deadNat.includes(x.token)); });
+    const vapid = subs.length ? await vapidKeys() : null;
     await Promise.all(subs.map(async x => { try { const r = await sendPush(x, payload, { vapid, subject: pushSubject(), fetchImpl: pushFetch }); if (r.ok) sent++; else { failed++; if (r.gone) dead.push(x.endpoint); } } catch (e) { failed++; } }));
     if (dead.length) await db.tx(d => { d.push.subs = d.push.subs.filter(x => !dead.includes(x.endpoint)); });
-    return { sent, failed, removed: dead.length };
+    return { sent, failed, removed: dead.length + deadNat.length };
   }
+  route('POST', '/push/native', async ({ actor, body }) => { const t = String((body || {}).token || ''); if (!/^[\w:.\-]{20,400}$/.test(t)) throw bad('That is not a valid device token.'); const platform = (body || {}).platform === 'ios' ? 'ios' : 'android';
+    return db.tx(d => { d.push = d.push || { subs: [] }; d.push.native = (d.push.native || []).filter(x => x.token !== t); const mine = d.push.native.filter(x => x.userId === actor.sub); if (mine.length >= 5) { const drop = mine[0].token; d.push.native = d.push.native.filter(x => x.token !== drop); }
+      d.push.native.push({ id: uid('PN'), userId: actor.sub, role: actor.role, token: t, platform, ts: clock() }); return { ok: true }; }); });
+  route('POST', '/push/native/remove', async ({ actor, body }) => db.tx(d => { d.push = d.push || { subs: [] }; const n = (d.push.native || []).length; d.push.native = (d.push.native || []).filter(x => !(x.token === (body || {}).token && x.userId === actor.sub)); return { ok: true, removed: n - d.push.native.length }; }));
   route('GET', '/push/key', async () => ({ publicKey: (await vapidKeys()).publicKey }));
   route('POST', '/push/subscribe', async ({ actor, body }) => {
-    const sub = body.subscription || {}; if (!isStr(sub.endpoint, 20, 1000) || !/^https:\/\//.test(sub.endpoint)) throw bad('That is not a valid push subscription.');
+    const sub = body.subscription || {}; if (!isStr(sub.endpoint, 20, 1000) || !pushUrlOk(sub.endpoint)) throw bad('That is not a valid push subscription.');
     if (!sub.keys || !isStr(sub.keys.p256dh, 40, 200) || !isStr(sub.keys.auth, 10, 100)) throw bad('The subscription is missing its keys.');
     await vapidKeys();
     return db.tx(d => { d.push = d.push || { subs: [] }; d.push.subs = d.push.subs.filter(x => x.endpoint !== sub.endpoint);
@@ -948,6 +1237,40 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
   });
   /* ---- shared support desk and meetings: one copy on the server, so every admin sees the same tickets and meetings ---- */
   const deskOf = d => (d.desk = d.desk || { rev: 0, v: {} });
+  /* Last Call (surplus-food bags). The customer's money is held from the reservation until the restaurant types the pickup code; a bag the restaurant closes, or a reservation the customer cancels in time, refunds the wallet. */
+  const lcWhy = body => { const r = String((body || {}).why || '').trim(); if (r.length < 10) throw bad('Say why (at least 10 characters). It is recorded.'); return r.slice(0, 300); };
+  route('GET', '/lastcall', async ({ actor, req }) => { const q = Object.fromEntries(new URL(req.url, 'http://x').searchParams); const rid = actor.role === 'restaurant' ? restOf(actor, q) : null; if (!['customer', 'restaurant', 'admin'].includes(actor.role)) throw forbid('Not for this account.');
+    return db.tx(d => { const now = clock(); const n = LCS.sweep(d, now); if (n) audit(d, 'system', 'lastcall:noshow', String(n), n + ' bag(s) not collected'); return LCS.viewFor(d, actor, rid, now); }); });
+  route('POST', '/lastcall/bags', async ({ actor, body }) => { if (actor.role !== 'restaurant') throw forbid('Only a restaurant can post a bag.'); const rid = restOf(actor, {});
+    return db.tx(d => { const now = clock(), nm = ((((d.restState || {})[rid] || {}).v || {}).profile || {}).name || actor.name; const bag = LCS.postBag(d, rid, nm, body, now); audit(d, actor.email, 'lastcall:post', bag.id, bag.qty + ' bags at ' + bag.price); return { bag: LCS.bagView(bag) }; }); });
+  route('POST', '/lastcall/bags/:id/close', async ({ actor, params, body }) => { if (actor.role !== 'restaurant' && actor.role !== 'admin') throw forbid('Not allowed.');
+    return db.tx(d => { const now = clock(); if (actor.role === 'admin') { const why = lcWhy(body), r = LCS.closeBag(d, params.id, now, { by: 'admin' }); audit(d, actor.email, 'lastcall:admin-close', params.id, r.refunded.length + ' refunded · ' + why); return { ok: true, refunded: r.refunded.length }; }
+      const r = LCS.closeBag(d, params.id, now, { rid: restOf(actor, {}) }); audit(d, actor.email, 'lastcall:close', params.id, r.refunded.length + ' refunded'); return { ok: true, refunded: r.refunded.length }; }); });
+  route('POST', '/lastcall/bags/:id/reserve', async ({ actor, params, body }) => { if (actor.role !== 'customer') throw forbid('Sign in as a customer to reserve a bag.');
+    return db.tx(d => { const now = clock(); LCS.sweep(d, now); const r = LCS.reserve(d, actor, params.id, body.qty, body.allergens, now); audit(d, actor.email, 'lastcall:reserve', r.claim.id, r.claim.qty + ' x ' + r.bag.title + ' · ' + r.claim.total); return { claim: { id: r.claim.id, bag: r.claim.bag, qty: r.claim.qty, total: r.claim.total, code: r.claim.code, status: r.claim.status, ts: r.claim.ts }, balance: WL.walletOf(d, actor.sub).balance }; }); });
+  route('POST', '/lastcall/claims/:id/cancel', async ({ actor, params }) => { if (actor.role !== 'customer') throw forbid('Only the customer can cancel.'); return db.tx(d => { const c = LCS.cancel(d, actor, params.id, clock()); audit(d, actor.email, 'lastcall:cancel', c.id, String(c.total)); return { ok: true, refunded: c.total, balance: WL.walletOf(d, actor.sub).balance }; }); });
+  route('POST', '/lastcall/handover', async ({ actor, body }) => { if (actor.role !== 'restaurant') throw forbid('Only the restaurant hands a bag over.'); const rid = restOf(actor, {}); return db.tx(d => { const r = LCS.handOver(d, rid, body.code, clock()); audit(d, actor.email, 'lastcall:collect', r.claim.id, r.claim.total + ' paid, fee ' + r.fee); return { ok: true, claim: { id: r.claim.id, name: r.claim.name, qty: r.claim.qty, total: r.claim.total, fee: r.fee }, bag: LCS.bagView(r.bag) }; }); });
+  route('POST', '/lastcall/claims/:id/refund', async ({ actor, params, body }) => { adminOnly(actor); const why = lcWhy(body); return db.tx(d => { const c = LCS.refundClaim(d, params.id, clock()); audit(d, actor.email, 'lastcall:admin-refund', c.id, c.total + ' · ' + why); return { ok: true, refunded: c.total }; }); });
+  route('POST', '/lastcall/fee', async ({ actor, body }) => { adminOnly(actor); const p = Number(body.pct), why = lcWhy(body); if (!(p >= 0 && p <= 30) || Math.round(p * 10) !== p * 10) throw bad('Enter a percent from 0 to 30 (one decimal place at most).'); return db.tx(d => { d.config = d.config || {}; const old = d.config.lastcallFeePct || 0; d.config.lastcallFeePct = p; audit(d, actor.email, 'lastcall:fee', 'fee', old + '% to ' + p + '% · ' + why); return { ok: true, feePct: p }; }); });
+  /* Evidence files for cases, record books and registers. The records (names, sizes, ids) already sync as shared admin data; these routes hold the file bytes
+     so another device can open them. Files are checked again here (kind, size, content hash), never trusted from the app, and live in their own table, not in memory. */
+  const FILE_MAX = 8 * 1024 * 1024, FILE_CAP = Math.max(10, Number(process.env.FV_FILES_MAX_MB) || 150) * 1048576;
+  const FILE_TYPE = /^(image|audio|video)\/[\w.+-]+$|^application\/(pdf|zip|x-zip-compressed|msword|vnd\.openxmlformats-officedocument\.[\w.+-]+|vnd\.ms-(excel|powerpoint)|vnd\.oasis\.opendocument\.[\w.+-]+|octet-stream)$|^text\/(plain|csv)$/i;
+  route('POST', '/admin/files', async ({ actor, body }) => { adminOnly(actor);
+    if (!db.blobs) throw bad('This database cannot keep files.'); const b = body || {};
+    const fid = String(b.fid || ''); if (!/^[A-Za-z0-9_-]{4,40}$/.test(fid)) throw bad('A file needs an id.');
+    const m = /^data:([^;,]*)(?:;[^,]*)?;base64,([A-Za-z0-9+/=\s]+)$/.exec(String(b.url || '')); if (!m) throw bad('The file could not be read.');
+    const type = String(b.type || m[1] || 'application/octet-stream').slice(0, 100), name = String(b.name || 'file').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 120) || 'file';
+    if (!FILE_TYPE.test(type)) throw bad('That kind of file cannot be kept.');
+    const buf = Buffer.from(m[2].replace(/\s/g, ''), 'base64'); if (!buf.length) throw bad('The file is empty.'); if (buf.length > FILE_MAX) throw bad('Each file can be up to 8 MB.');
+    const st = await db.blobs.stat(); if (st.bytes + buf.length > FILE_CAP) throw bad('The evidence store is full (' + Math.round(FILE_CAP / 1048576) + ' MB). Ask the owner to raise the limit or move older files out.');
+    const meta = { name, type, size: buf.length, sha: crypto.createHash('sha256').update(buf).digest('hex'), by: actor.email, ts: clock() };
+    let created; try { created = await db.blobs.put(fid, meta, buf); } catch (e) { if (e.exists) throw conflict('A different file already has that id.'); throw e; }
+    if (created) await db.tx(d => audit(d, actor.email, 'file:add', fid, name + ' · ' + buf.length + ' bytes'));
+    return { ok: true, fid, name, type, size: buf.length, sha: meta.sha, created }; });
+  route('GET', '/admin/files/:fid', async ({ actor, params }) => { adminOnly(actor); await sensitiveRead(actor, 'documents', { flag: 30, stop: 60 }); if (!db.blobs) throw notFound('No such file.'); const f = await db.blobs.get(params.fid); if (!f) throw notFound('That file is not on the server.');
+    return { fid: params.fid, name: f.meta.name, type: f.meta.type, size: f.meta.size, sha: f.meta.sha, url: 'data:' + f.meta.type + ';base64,' + f.buf.toString('base64') }; });
+  route('GET', '/admin/files', async ({ actor }) => { adminOnly(actor); const st = db.blobs ? await db.blobs.stat() : { count: 0, bytes: 0 }; return { ...st, capBytes: FILE_CAP }; });
   route('GET', '/admin/desk', async ({ actor }) => { adminOnly(actor); const k = db.read().desk || { rev: 0, v: {} }; return { rev: k.rev, desk: k.v, tmsgs: db.read().tmsgs || {} }; });
   route('POST', '/admin/desk', async ({ actor, body }) => db.tx(d => {
     adminOnly(actor); const k = deskOf(d), v = body.desk;
@@ -1196,7 +1519,7 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     db.tx(d => { const o = d.orders.find(x => x.id === c.order); if (o) { o.log = o.log || []; o.log.push({ ts: now, what: `voice call ${c.from} to ${c.to}: ${c.answeredAt ? 'lasted ' + len + ' s' : reason === 'declined' ? 'declined' : 'not answered'}`, by: who || 'system' }); } }); };
   const callSweep = () => { const now = clock(); for (const c of CALLS.values()) { if (c.state === 'ringing' && now - c.startedAt > RING_MS) endCall(c, 'missed'); else if (c.state === 'active' && now - c.answeredAt > MAX_MS) endCall(c, 'time limit'); } for (const [k, c] of CALLS) if (c.state === 'ended' && now - c.endedAt > 60000) CALLS.delete(k); };
   /* Admin check of the two outside services: is routing set and answering, and does the call config hold a relay that can be reached. Reports what it saw; it cannot prove a call works on a phone. */
-  route('GET', '/admin/services-check', async ({ actor }) => { adminOnly(actor);
+  route('GET', '/admin/services-check', async ({ actor, ip }) => { adminOnly(actor);
     const out = { routing: { configured: !!process.env.ROUTING_URL }, calls: {} };
     if (out.routing.configured) { const r = await RT.roadRoute({ lat: 6.4281, lng: 3.4219 }, { lat: 6.5244, lng: 3.3792 }, { timeoutMs: 4000 }); out.routing.source = r && r.source; out.routing.answering = !!r && r.source === 'road'; out.routing.note = out.routing.answering ? 'The routing service answered with a road route.' : 'ROUTING_URL is set but the service did not answer; couriers see labelled estimates.'; } else out.routing.note = 'ROUTING_URL is not set; couriers see labelled estimates.';
     let ice = [{ urls: 'stun:stun.l.google.com:19302' }]; try { if (process.env.ICE_SERVERS) ice = JSON.parse(process.env.ICE_SERVERS); } catch (e) { out.calls.error = 'ICE_SERVERS is not valid JSON.'; }
@@ -1205,12 +1528,14 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     out.calls.note = !turn.length ? 'No TURN relay is set. Calls work on most Wi-Fi but often fail between phones on mobile data.' : out.calls.reachable.every(x => x.ok) ? 'The relay port answers (this does not test credentials or a real call).' : 'A relay is listed but its port did not answer.'; 
     /* Database, payments, push and the app address: what this server can see about itself. Reports what it saw, nothing more. */
     const t0 = Date.now(); let dbs = { kind: db.kind || 'file' }; try { if (db.status) { const st = await db.status(); dbs = { ...st, pingMs: Date.now() - t0 }; } } catch (e) { dbs.error = e.message; }
+    dbs.keepAlive = app_ka && app_ka.status ? app_ka.status() : { on: false };
     dbs.durable = dbs.kind === 'postgres'; dbs.note = dbs.error ? 'The database did not answer: ' + dbs.error : dbs.durable ? 'Data is saved in Postgres and survives restarts and sleeping.' : 'Data is saved in a file on this server. A free host that sleeps can lose it. Set DATABASE_URL.'; out.database = dbs;
-    const pay = { provider: provider.name || 'mock' }; if (provider.ping) { try { Object.assign(pay, await provider.ping()); } catch (e) { pay.ok = false; pay.error = e.message; } } else { pay.ok = true; pay.mode = 'mock'; }
+    const pay = { provider: provider.name || 'mock' }; if (provider.ping) { try { Object.assign(pay, await provider.ping()); } catch (e) { pay.ok = false; pay.error = e.message; } } else { pay.ok = true; pay.mode = 'mock'; pay.warning = 'MOCK PAYMENTS: wallets can be topped up for free. Never use for real customers.'; }
     const base = process.env.RENDER_EXTERNAL_URL || process.env.FV_PUBLIC_URL || ''; pay.webhook = (base || 'https://<your-server>') + '/webhooks/paystack';
     pay.note = pay.mode === 'mock' ? 'Built-in mock payments. No real money moves.' : pay.ok ? `Paystack accepted the ${pay.mode} key. Put ${pay.webhook} in Paystack as the webhook address.` : 'Paystack refused the key or could not be reached: ' + (pay.error || ''); out.payments = pay;
     let vk = null; try { vk = await vapidKeys(); } catch (e) { /* */ } out.push = { configured: !!(vk && vk.publicKey), fromEnv: !!(process.env.FV_VAPID_PUBLIC && process.env.FV_VAPID_PRIVATE), note: vk ? 'Push keys exist. A real phone must still subscribe and receive a test push.' : 'No push keys.' };
-    out.app = { corsOrigin: corsOrigin || '', note: corsOrigin ? 'Only ' + corsOrigin + ' may call this server from a browser.' : 'FV_CORS is empty: browsers on other addresses are blocked.' };
+    out.backups = offsiteStatus();
+    out.app = { seenAs: ip, rateLimitPerMin: rateLimit || 0, trustProxy, corsOrigin: corsOrigin || '', note: corsOrigin ? 'Only ' + corsOrigin + ' may call this server from a browser.' : 'FV_CORS is empty: browsers on other addresses are blocked.' };
     return out; });
   route('GET', '/calls/config', async () => ({ iceServers: process.env.ICE_SERVERS ? JSON.parse(process.env.ICE_SERVERS) : [{ urls: 'stun:stun.l.google.com:19302' }] }));
   route('POST', '/orders/:id/call', async ({ actor, params, body }) => { callSweep(); const d = db.read(), o = d.orders.find(x => x.id === params.id), me = o && partyOf(o, actor); if (!me) throw notFound('Order not found.');
@@ -1279,6 +1604,8 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
     return { cfg: c, board, response: AD.responseRates(d.orders) }; });
   route('POST', '/admin/dispatch', async ({ actor, body }) => { adminOnly(actor); const r = AD.checkCfg(body.cfg); if (r.error) throw bad(r.error);
     return db.tx(d => { if (!hasPerm(d, actor, '*') && !hasPerm(d, actor, 'dispatch')) throw forbid('Your admin role cannot change dispatch settings.'); d.config = d.config || {}; d.config.dispatch = r.cfg; audit(d, actor.email, 'dispatch:settings', 'auto-offer', (r.cfg.on ? 'on' : 'off') + ', ' + r.cfg.secs + 's, ' + r.cfg.maxOffers + ' riders'); return { cfg: r.cfg }; }); });
+  route('POST', '/admin/vehicle-limits', async ({ actor, body }) => { adminOnly(actor); const r = VH.checkLimits(body.limits); if (r.error) throw bad(r.error);
+    return db.tx(d => { if (!hasPerm(d, actor, '*') && !hasPerm(d, actor, 'dispatch')) throw forbid('Your admin role cannot change vehicle limits.'); d.config = d.config || {}; d.config.vehLimits = r.limits; audit(d, actor.email, 'vehicle:limits', 'size limits', JSON.stringify(r.limits)); return { limits: r.limits }; }); });
   /* Reserved courier shifts (busy hours): FoodVerse opens slots, couriers book them, and the lock is enforced on claim and going offline. */
   const shAdmin = (d, actor) => { adminOnly(actor); if (!hasPerm(d, actor, '*') && !hasPerm(d, actor, 'dispatch')) throw forbid('Your admin role cannot change reserved shifts.'); };
   route('GET', '/admin/rshifts', async ({ actor }) => { adminOnly(actor); return RS.adminView(db.read(), clock()); });
@@ -1292,6 +1619,13 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
   route('POST', '/courier/rshifts/book', async ({ actor, body }) => { courierOnly(actor); return db.tx(d => ({ booking: RS.book(d, (d.users || []).find(x => x.id === actor.sub) || {}, String(body.slot || ''), clock()) })); });
   route('POST', '/courier/rshifts/:id/cancel', async ({ actor, params }) => { courierOnly(actor); return db.tx(d => RS.cancel(d, (d.users || []).find(x => x.id === actor.sub) || {}, params.id, clock())); });
   route('POST', '/courier/rshifts/:id/arrive', async ({ actor, params }) => { courierOnly(actor); return db.tx(d => ({ booking: RS.arrive(d, (d.users || []).find(x => x.id === actor.sub) || {}, params.id, clock()) })); });
+  /* watching during a shift: the phone sends readings; the server keeps them, judges them, and sends the fixed messages */
+  const meU = (d, actor) => (d.users || []).find(x => x.id === actor.sub);
+  route('POST', '/courier/rshifts/track', async ({ actor, body }) => { courierOnly(actor); return db.tx(d => (body && body.denied ? RS.denied(d, meU(d, actor), String(body.denied), clock()) : RS.point(d, meU(d, actor), { lat: Number(body.lat), lng: Number(body.lng), acc: body.acc == null ? undefined : Number(body.acc) }, clock()))); });
+  route('GET', '/courier/rshifts/track', async ({ actor }) => { courierOnly(actor); const d = db.read(); return { track: RS.trackMine(d, meU(d, actor), clock()) }; });
+  route('GET', '/admin/rshifts/track', async ({ actor }) => { adminOnly(actor); return RS.trackBoard(db.read(), clock()); });
+  route('POST', '/admin/rshifts/track/cfg', async ({ actor, body }) => db.tx(d => { shAdmin(d, actor); const c = RS.setTrackCfg(d, body.cfg, actor.email, clock()); audit(d, actor.email, 'shifts.track', 'courier watching', (c.on ? 'on' : 'off') + ', no signal ' + c.noSignalMin + ' min, not moving ' + c.idleMin + ' min'); return { cfg: c }; }));
+  route('POST', '/admin/rshifts/track/:id/remind', async ({ actor, params }) => { let tell; const r = await db.tx(d => { shAdmin(d, actor); const x = RS.remind(d, params.id, actor.email, clock()); tell = x.tell; audit(d, actor.email, 'shifts.track.remind', params.id, x.title); return { ok: true, title: x.title }; }); if (tell) pushTo({ userId: tell.user }, { title: tell.title, body: tell.body, url: '/', tag: 'shift' }).catch(() => {}); return r; });
   route('GET', '/admin/zones', async ({ actor }) => { adminOnly(actor); const d = db.read(); return { zones: (d.config && d.config.zones) || null }; });
   route('POST', '/admin/zones', async ({ actor, body }) => { adminOnly(actor); const z = body.zones; const ok = z && Array.isArray(z.levels) && z.levels.length >= 1 && z.levels.length <= 6 && z.levels.every(l => isStr(l, 2, 20)) && Array.isArray(z.places) && z.places.length <= 300 && z.places.every(p => p && isStr(p.id, 2, 12) && isStr(p.name, 2, 40) && Number.isInteger(p.level) && p.level >= 0 && p.level < z.levels.length && (p.parent == null || z.places.some(q => q.id === p.parent && q.level === p.level - 1))) && z.rest && typeof z.rest === 'object' && z.rider && typeof z.rider === 'object' && Object.keys(z.rest).length <= 500 && Object.keys(z.rider).length <= 2000 && Object.values({ ...z.rest, ...z.rider }).every(v => z.places.some(p => p.id === v));
     if (!ok) throw bad('The places are not valid.');
@@ -1383,7 +1717,7 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
   route('POST', '/comm/note', async ({ actor, body }) => { if (!actor) throw forbid('Sign in first.'); const cat = ['payment', 'delivery', 'order', 'account', 'marketing', 'other'].includes(body.category) ? body.category : 'other', to = ['customer', 'restaurant', 'courier', 'chef', 'admin', 'partner'].includes(body.to) ? body.to : 'other';
     return db.tx(d => { d.commLog = d.commLog || []; const n = (d.commN = (d.commN || 0) + 1); const recent = d.commLog.filter(x => x.by === (actor.email || actor.sub) && x.at > clock() - 60000).length; if (recent >= 60) throw conflict('Too many notices reported. Slow down.');
       d.commLog.push({ id: 'CM-' + String(n).padStart(5, '0'), at: clock(), to, channel: 'in-app', category: cat, kind: cat === 'marketing' ? 'marketing' : 'transactional', trigger: String(body.trigger || '').slice(0, 80), status: 'sent', src: 'device', by: actor.email || actor.sub }); if (d.commLog.length > 2000) d.commLog.splice(0, d.commLog.length - 2000); return { ok: true }; }); });
-  route('GET', '/admin/commlog', async ({ actor }) => { adminOnly(actor); return { log: (db.read().commLog || []).slice(-500).reverse() }; });
+  route('GET', '/admin/commlog', async ({ actor }) => { await sensitiveRead(actor, 'lists', { flag: 120 }); adminOnly(actor); return { log: (db.read().commLog || []).slice(-500).reverse() }; });
   /* rider shifts: the courier's app reports going online and offline; the server keeps them and counts deliveries inside each */
   route('POST', '/courier/shift', async ({ actor, body }) => { if (actor.role !== 'courier') throw forbid('Only couriers keep shifts.'); return db.tx(d => { d.shifts = d.shifts || {}; const L = d.shifts[actor.sub] = d.shifts[actor.sub] || [], open = L[0] && !L[0].end, now = clock();
     if (body.on) { if (!open) L.unshift({ start: now, end: null, drops: 0 }); } else { const blk = RS.offlineBlock(d, actor.sub, now); if (blk) throw conflict(blk); if (open) L[0].end = now; if (d.riderLoc) delete d.riderLoc[actor.sub]; } L.length = Math.min(L.length, 60); return { shifts: L }; }); });
@@ -1469,6 +1803,7 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
         else if (ap.type === 'ratecard') { const list = (d.config || {}).rateCards || [], nx = RC.nextCard(list, ap.payload || {}, now), errs = RC.checkCard(nx); if (errs.length) throw bad(errs[0]); d.config = { ...(d.config || {}), rateCards: [...list, nx].slice(-50) }; audit(d, actor.email, 'config', 'rateCard', 'v' + nx.v + ' approved'); }
         else if (ap.type === 'user') { if (d.users.some(u => u.email === ap.payload.user.email)) throw conflict('That email already has an account.'); d.users.push(ap.payload.user); }
         else if (ap.type === 'resolve') { const c = d.contracts.find(x => x.id === ap.payload.id); apply(d, c, 'resolve', ap.payload.p, { sub: actor.sub, role: 'admin', email: actor.email }, now); }
+        else if (ap.type === 'chargeback') { const c = d.contracts.find(x => x.id === ap.payload.id); apply(d, c, 'chargebackLost', ap.payload.p, { sub: actor.sub, role: 'admin', email: actor.email }, now); }
       }
       Object.assign(ap, { status: ok ? 'approved' : 'declined', by2: actor.email, ts2: clock(), note: clean(body.note) }); audit(d, actor.email, ok ? 'approval:granted' : 'approval:declined', ap.id, ap.summary);
       return { approval: ap };
@@ -1521,7 +1856,15 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
   const nudge = () => { if (nudgeT || !sse.size) return; nudgeT = setTimeout(() => { nudgeT = null; for (const c of sse) { if (c.writableEnded || c.destroyed) { sse.delete(c); continue; } try { c.write('data: {"t":' + Date.now() + '}\n\n'); } catch { sse.delete(c); } } }, 120); nudgeT.unref && nudgeT.unref(); };
   const rawTx = db.tx.bind(db); db.tx = async fn => { const out = await rawTx(fn); nudge(); return out; };
   route('POST', '/events/ticket', async ({ actor }) => { const t = crypto.randomBytes(18).toString('hex'); for (const [k, v] of tickets) if (v.exp < Date.now()) tickets.delete(k); if (tickets.size > 2000) throw bad('Too many open requests. Try again shortly.'); tickets.set(t, { sub: actor.sub, exp: Date.now() + 30_000 }); return { ticket: t }; });
+  let lastHit = 0; const app_ka_ref = { v: null }; const app_ka = { status: () => (app_ka_ref.v ? app_ka_ref.v.status() : { on: false }) }; /* last time a real person used the API (health checks do not count); lets the database keep-warm run only while the app is in use */
+  /* FV_CORS may list several app addresses (the website and the store app's https://localhost); the one that asked is echoed back, never a wildcard */
+  const CORS_LIST = String(corsOrigin || '').split(',').map(x => x.trim().replace(/\/$/, '')).filter(Boolean), pickCors = o => { const all = [...CORS_LIST, ...siteList()]; return all.length ? (all.includes(o) ? o : all[0]) : ''; };
+  /* ---- the AI helper: a signed-in person asks in words; the model may only call the listed tools, and each tool is an ordinary route run as that person (src/aihelper.mjs, docs/AUTH-ARCHITECTURE.md) ---- */
+  const aiGw = makeAiGateway({ routes, db, audit, clock, HttpError, model: ai, offerAll: aiOfferAll, log });
+  route('POST', '/ai/chat', async ({ actor, body }) => { const b = body || {}; return aiGw.chat(actor, b.message, { reset: b.reset === true }); });
+  route('GET', '/ai/status', async ({ actor }) => ({ on: !!ai, tools: aiGw.offered(actor).map(t => ({ name: t.name, about: t.about })) }));
   const server = http.createServer(async (req, res) => {
+    const corsOrigin = pickCors(req.headers.origin); try { syncServices(); } catch { /* the old chains keep working */ }
     if (req.method === 'GET' && req.url.startsWith('/events?')) {
       const tk = new URL(req.url, 'http://x').searchParams.get('ticket'), t = tk && tickets.get(tk); tickets.delete(tk);
       if (!t || t.exp < Date.now() || sse.size >= 1000) { res.writeHead(401, { 'Content-Type': 'application/json', ...(corsOrigin ? { 'Access-Control-Allow-Origin': corsOrigin } : {}) }); return res.end('{"error":"Open the stream again."}'); }
@@ -1529,29 +1872,56 @@ export function createApp({ db: injectedDb, dir = './data', copyDir = process.en
       res.on('error', () => { sse.delete(res); }); res.write('retry: 4000\ndata: {"hello":1}\n\n'); sse.add(res); const hb = setInterval(() => { if (res.writableEnded || res.destroyed) { clearInterval(hb); sse.delete(res); return; } try { res.write(': keep-alive\n\n'); } catch { /* closed */ } }, 25_000); hb.unref && hb.unref();
       req.on('close', () => { clearInterval(hb); sse.delete(res); }); return;
     }
-    const send = (code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', ...(corsOrigin ? { 'Access-Control-Allow-Origin': corsOrigin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type, x-fv-device, x-pay-pw, X-FV-Device', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' } : {}) }); res.end(JSON.stringify(obj)); };
+    const send = (code, obj) => { const txt = JSON.stringify(obj), gz = txt.length > 1024 && txt.length < 4e6 && /\bgzip\b/.test(String(req.headers['accept-encoding'] || '')); const hd = { Vary: 'Origin', 'Content-Type': 'application/json', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', ...(corsOrigin ? { 'Access-Control-Allow-Origin': corsOrigin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type, x-fv-device, x-pay-pw, x-pay-passkey, X-FV-Device', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' } : {}) }; if (!gz) { res.writeHead(code, hd); return res.end(txt); } zlib.gzip(txt, { level: 5 }, (e, z) => { if (e) { res.writeHead(code, hd); return res.end(txt); } res.writeHead(code, { ...hd, 'Content-Encoding': 'gzip', Vary: 'Origin, Accept-Encoding', 'Content-Length': z.length }); res.end(z); }); };
     try {
       if (req.method === 'OPTIONS') return send(204, {});
+      if (leaseOn && !req.url.startsWith('/health')) { if (!(await ensureLeader())) { res.setHeader('Retry-After', '5'); return send(503, { error: 'This server is standing by. Trying the next one.', standby: true }); } }
+      if (req.url !== '/health' && !req.url.startsWith('/events')) lastHit = Date.now();
+      if (rl) { const k = clientIp(req); if (req.url !== '/health') { rl(k); if (req.method === 'POST') rlPost(k); } }
       const url = new URL(req.url, 'http://x'), r = routes.find(x => x.method === req.method && x.re.test(url.pathname)); if (!r) throw notFound('No such endpoint.');
-      const params = url.pathname.match(r.re).groups || {}, raw = req.method === 'POST' ? await readBody(req, (url.pathname === '/admin/desk' || url.pathname === '/admin/shared') ? 3_000_000 : url.pathname.startsWith('/chat/') ? 5_000_000 : 200_000) : '';
-      let body = {}; if (raw) { try { body = JSON.parse(raw); } catch { throw bad('Send valid JSON.'); } }
-      const open = ['/health', '/auth/register', '/helpers/register', '/auth/login', '/auth/guest', '/auth/mfa', '/catalog/chefs', '/catalog/cover', '/catalog/caterers', '/quote', '/payments/confirm', '/webhooks/paystack', '/push/key', '/anchors/verify'].includes(url.pathname) || (req.method === 'GET' && /^\/(status|s)\/st-[a-z0-9]{20,40}$/.test(url.pathname)) || (req.method === 'GET' && /^\/d\/dc-[a-z0-9]{20,40}(\/manifest)?$/.test(url.pathname));
-      const actor = open ? null : actorOf(req), ip = req.socket.remoteAddress || '';
+      const params = url.pathname.match(r.re).groups || {}, raw = req.method === 'POST' ? await readBody(req, (url.pathname === '/admin/desk' || url.pathname === '/admin/shared') ? 3_000_000 : url.pathname.startsWith('/chat/') ? 5_000_000 : (url.pathname === '/admin/files' || /^\/partners\/applications\/PA-[0-9A-F]{8}\/files$/.test(url.pathname)) ? 12_500_000 : 200_000) : '';
+      let body = {}; if (raw) { try { body = JSON.parse(raw, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v)); } catch { throw bad('Send valid JSON.'); } if (body === null || typeof body !== 'object' || Array.isArray(body)) throw bad('Send a JSON object.'); }
+      const open = ['/health', '/auth/register', '/helpers/register', '/auth/login', '/auth/guest', '/auth/mfa', '/auth/forgot', '/auth/reset', '/partners/applications', '/partners/challenge', '/public/servers', '/bank/resolve', '/auth/phone/send', '/auth/phone/verify', '/catalog/chefs', '/catalog/cover', '/catalog/caterers', '/quote', '/payments/confirm', '/webhooks/paystack', '/push/key', '/anchors/verify'].includes(url.pathname) || url.pathname.startsWith('/backup-pull/') || (req.method === 'GET' && /^\/partners\/applications\/PA-[A-Z0-9]{6,12}$/.test(url.pathname)) || (req.method === 'POST' && /^\/partners\/applications\/PA-[0-9A-F]{8}\/files$/.test(url.pathname)) || (req.method === 'GET' && /^\/(status|s)\/st-[a-z0-9]{20,40}$/.test(url.pathname)) || (req.method === 'GET' && /^\/d\/dc-[a-z0-9]{20,40}(\/manifest)?$/.test(url.pathname));
+      const actor = open ? null : actorOf(req), ip = clientIp(req);
       if (actor && actor.role === 'guest' && !(req.method === 'GET' && url.pathname === '/food/restaurants')) throw forbid('Create a free account to do this.');
       if (actor && actor.role === 'admin' && !actor.mfa && !['/me', '/admin/2fa', '/admin/2fa/setup', '/admin/2fa/enable'].includes(url.pathname) && mfaFor(db.read(), actor)) throw forbid(mfaReq() ? 'Turn on two-step sign-in first. This server requires it for admins.' : 'Turn on two-step sign-in first. Your role needs it.');
+      req.fvActor = actor; if (actor && actor.role === 'admin' && ADMIN_IDLE > 0) await adminIdle(actor, req.method !== 'GET' || url.pathname === '/me/active'); req.fvPath = url.pathname;
       const out = await r.fn({ req, raw, body, params, actor, ip }); if (out && out.__html) { res.writeHead(out.status || 200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'", 'Referrer-Policy': 'no-referrer' }); res.end(out.__html); return; } if (out && out.__json) { res.writeHead(200, { 'Content-Type': out.__type || 'application/json', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(out.__json)); return; } send(200, out);
     } catch (e) {
+      if (e instanceof HttpError && e.status === 403 && req.fvActor && req.fvActor.email) { try { await auditDenied(req.fvActor, req.method, req.fvPath || '', e.message); } catch { /* the answer is still the refusal */ } }
       if (e instanceof HttpError) return send(e.status, { error: e.message, ...(e.extra || {}) });
       log('unhandled', e && e.stack); send(500, { error: 'Something went wrong on our side.' });
     }
   });
+  server.requestTimeout = 30_000; server.headersTimeout = 15_000; server.keepAliveTimeout = 65_000; server.maxHeadersCount = 60;
   let timer = null, timer2 = null;
-  return { server, db, sweep, dispatchSweep, flush: () => E.runOutbox(db, provider, clock()), listen: (port, host = '0.0.0.0') => new Promise(r => server.listen(port, host, () => { timer = setInterval(() => sweep().catch(e => log('sweep', e.message)), 60e3); timer2 = setInterval(() => dispatchSweep().catch(e => log('dispatch', e.message)), 4e3); timer.unref(); timer2.unref(); r(server.address().port); })), close: () => { clearInterval(timer); clearInterval(timer2); server.closeAllConnections(); return new Promise(r => server.close(() => { if (db.close) db.close(); r(); })); } };
+  return { server, db, sweep, dispatchSweep, flush: () => E.runOutbox(db, provider, clock()), lastActivity: () => lastHit, setKeepAlive: k => { app_ka_ref.v = k; }, listen: (port, host = '0.0.0.0') => new Promise(r => server.listen(port, host, () => { timer = setInterval(() => sweep().catch(e => log('sweep', e.message)), 60e3); timer2 = setInterval(() => dispatchSweep().catch(e => log('dispatch', e.message)), 4e3); timer.unref(); timer2.unref(); r(server.address().port); })), close: async () => { clearInterval(timer); clearInterval(timer2); if (leaseOn && leader) { try { await db.lease.release(ME); } catch { /* the lease runs out by itself */ } leader = false; } server.closeAllConnections(); return new Promise(r => server.close(() => { if (db.close) db.close(); r(); })); }, ensureLeader, isLeader: () => fresh(), instanceId: ME };
 }
 
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && process.argv[2] === 'copy-db') {
+  try { const r = await copyDb(process.argv[3], process.argv[4], { force: process.argv.includes('--force'), log: console.log }); console.log(`Copied and checked: ${r.collections} collections, ${r.rows} records, no differences (${r.from} -> ${r.to}).`); process.exit(0); }
+  catch (e) { console.error('Copy failed: ' + e.message); process.exit(1); }
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && process.argv[2] === 'restore-backup') {
+  try { const fsx = await import('node:fs'), pth = await import('node:path'); const j = JSON.parse(decryptBackup(fsx.readFileSync(process.argv[3]), process.env.FV_BACKUP_KEY).toString('utf8')); const jf = Array.isArray(j.__files) ? j.__files : [], man = Array.isArray(j.__filemanifest) ? j.__filemanifest : []; delete j.__files; delete j.__filemanifest;
+    const fi = process.argv.indexOf('--files'), fdir = fi > 0 ? process.argv[fi + 1] : ''; if (fdir) for (const n of fsx.readdirSync(fdir).filter(x => /\.fvf$/.test(x))) { const x = JSON.parse(decryptBackup(fsx.readFileSync(pth.join(fdir, n)), process.env.FV_BACKUP_KEY).toString('utf8')); if (!jf.some(y => y.id === x.id)) jf.push(x); }
+    const miss = man.filter(m => { const x = jf.find(y => y.id === m.id); return !x || crypto.createHash('sha256').update(Buffer.from(x.b64, 'base64')).digest('hex') !== m.sha; });
+    if (miss.length && !process.argv.includes('--force')) throw new Error(miss.length + ' evidence file(s) named in this backup are missing or damaged (first: ' + miss[0].id + '). Put the matching fvfile-*.fvf copies in a folder and add --files <folder>, or add --force to restore without them.');
+    const r = await writeChecked({ ...emptyData(), ...j }, 'backup file', process.argv[4], { force: process.argv.includes('--force'), log: console.log, blobSrc: { ids: async () => jf.map(x => x.id), get: async id => { const x = jf.find(y => y.id === id); return x ? { meta: x.meta, buf: Buffer.from(x.b64, 'base64') } : null; } } }); console.log(`Restored and checked: ${r.collections} collections, ${r.files || 0} files, ${r.rows} records (backup file -> ${r.to}).`); process.exit(0); }
+  catch (e) { console.error('Restore failed: ' + e.message); process.exit(1); }
+}
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  /* The built-in mock "pays" instantly and credits wallets for nothing, so it must be asked for by name and is never for real customers. */
+  if (!process.env.PAYSTACK_SECRET_KEY && process.env.FV_ALLOW_MOCK_PAYMENTS !== '1') { console.error('No payment provider is set. Set PAYSTACK_SECRET_KEY (a sk_test_ key is fine for testing), or FV_ALLOW_MOCK_PAYMENTS=1 for a demo with no real or test money.'); process.exit(1); }
+  if (process.env.FV_ALLOW_MOCK_PAYMENTS === '1' && !process.env.PAYSTACK_SECRET_KEY) console.warn('WARNING: mock payments are on. Wallets can be topped up for free. Demo only.');
   const provider = process.env.PAYSTACK_SECRET_KEY ? paystackProvider({ secret: process.env.PAYSTACK_SECRET_KEY }) : mockProvider();
-  const pg = process.env.DATABASE_URL ? await openPgDb(process.env.DATABASE_URL, emptyData()) : null;
-  const app = createApp({ db: pg || undefined, dir: process.env.FV_DATA || './data', provider, notifier: notifierFromEnv() });
+  const dbUrls = [process.env.DATABASE_URL, process.env.DATABASE_URL_2].filter(Boolean), pg = dbUrls.length ? await openPgPair(dbUrls, emptyData(), { log: (...a) => console.log(new Date().toISOString(), ...a) }) : null;
+  const app = createApp({ failover: !!pg && process.env.FV_FAILOVER !== '0', db: pg || undefined, dir: process.env.FV_DATA || './data', provider, notifier: notifierFromEnv(), rateLimit: +process.env.FV_RATE_LIMIT || 1500 });
+  const KA_MIN = process.env.FV_DB_KEEPALIVE_MIN === undefined ? 4 : +process.env.FV_DB_KEEPALIVE_MIN; /* 0 turns it off */
+  const ka = pg ? startKeepAlive({ db: pg, activity: app.lastActivity, everyMin: KA_MIN, activeWindowMin: +process.env.FV_DB_KEEPALIVE_ACTIVE_MIN || 60, maxMinPerDay: +process.env.FV_DB_KEEPALIVE_MAX_MIN_DAY || 600, always: process.env.FV_DB_KEEPALIVE_ALWAYS === '1', log: (w, m) => console.warn(w + ': ' + m) }) : null; app.setKeepAlive(ka);
+  /* one stray failed promise must not take the whole server down mid-request; a truly broken state still stops it, and the other copy takes over */
+  process.on('unhandledRejection', e => console.error('unhandled rejection:', String((e && e.message) || e).slice(0, 300)));
+  process.on('uncaughtException', e => { console.error('fatal:', String((e && e.message) || e).slice(0, 300)); app.close().finally(() => process.exit(1)); setTimeout(() => process.exit(1), 5000).unref(); });
+  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { app.close().finally(() => process.exit(0)); });   // hand the lease over at once when this copy is stopped
   app.listen(+process.env.PORT || 8787, '0.0.0.0').then(p => console.log(`FoodVerse API on :${p} using the ${provider.name} payment provider and ${pg ? 'PostgreSQL' : 'file'} storage`));
 }

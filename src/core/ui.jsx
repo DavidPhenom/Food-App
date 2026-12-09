@@ -10,6 +10,7 @@ import { useFont } from './themes';
 import { startRecording, canRecord, clock, VOICE_MAX_S } from './voicenote';
 import { useNav } from './nav';
 import { toast, ToastHost } from './toast';
+import { Announcer, AccessLinks, useAccess } from './access';
 import { A, useStore } from '../store';
 import { startTranslator } from './i18n';
 import { naira, ago, fmtDate } from './format';
@@ -165,9 +166,18 @@ export const Tabbar = ({ tabs, cur, go, badges = {} }) => (
   })}</nav>
 );
 export const Sheet = ({ close, children, tall, label }) => {
+  const box = useRef(null);
   useEffect(() => { const k = e => e.key === 'Escape' && close(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [close]);
+  /* The cursor moves into the sheet when it opens, stays inside while Tab is used, and goes back to the button that opened it. */
+  useEffect(() => {
+    const el = box.current; if (!el) return undefined; const prev = document.activeElement;
+    if (!el.contains(document.activeElement)) { const h = el.querySelector('h1,h2,h3'); const t = h || el; t.setAttribute('tabindex', '-1'); try { t.focus({ preventScroll: true }); } catch (e) { /* not focusable */ } }
+    const trap = e => { if (e.key !== 'Tab') return; const f = [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(n => n.offsetParent !== null); if (!f.length) return; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } };
+    el.addEventListener('keydown', trap);
+    return () => { el.removeEventListener('keydown', trap); try { if (prev && prev !== document.body && document.contains(prev) && prev.focus) prev.focus({ preventScroll: true }); } catch (e) { /* the button is gone */ } };
+  }, []);
   /* Rendered inside the phone frame, not inside the scrolling page, so it always opens where the user is looking. */
-  const node = (<><div className="scrim" onClick={close} /><div className={'sheet' + (tall ? ' tall' : '')} role="dialog" aria-modal="true" aria-label={label}><div className="grab" />{children}</div></>);
+  const node = (<><div className="scrim" onClick={close} /><div ref={box} className={'sheet' + (tall ? ' tall' : '')} role="dialog" aria-modal="true" aria-label={label}><div className="grab" />{children}</div></>);
   const host = typeof document !== 'undefined' ? document.querySelector('.phone') : null;
   return host ? createPortal(node, host) : node;
 };
@@ -178,16 +188,18 @@ export const Confirm = ({ title, text, confirm = 'Confirm', cancel = 'Not now', 
   </Sheet>
 );
 export const Phone = ({ dark, children, light, theme = 'garden' }) => {
-  useFont(); const ref = useRef(), ui = useStore().ui, lang = ui.lang || 'en', text = ui.text || 'normal';
+  useFont(); const ref = useRef(), ui = useStore().ui, lang = ui.lang || 'en', text = ui.text || 'normal'; const acc = useAccess();
   useEffect(() => { try { const c = { garden: '#0B6B47', night: '#0C1511', contrast: '#000000', sunrise: '#B93A0A', ocean: '#0E7490', berry: '#6D28D9' }[theme] || '#0B6B47'; let m = document.querySelector('meta[name=theme-color]'); if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); } m.content = c; } catch (e) { /* */ } }, [theme]);
   useEffect(() => { if (!ref.current) return; const t = startTranslator(ref.current, () => lang); return () => t.stop(); }, [lang]);
   return (
-  <div className="phone" ref={ref} data-dark={dark ? 1 : 0} data-theme={theme} data-text={text}>
+  <div className="phone" ref={ref} data-dark={dark ? 1 : 0} data-theme={theme} data-text={text} data-access={acc.sr ? 'on' : 'off'}>
+    <AccessLinks />
     <div className={'status' + (light ? ' on-img' : '')}><span>9:41</span><span style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
       <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx=".8" /><rect x="4.5" y="4.5" width="3" height="6.5" rx=".8" /><rect x="9" y="2" width="3" height="9" rx=".8" /><rect x="13.5" y="0" width="3" height="11" rx=".8" /></svg>
       <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="20" height="11" rx="3.3" opacity=".5" /><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor" stroke="none" /><rect x="22" y="4" width="1.6" height="4" rx=".8" fill="currentColor" stroke="none" opacity=".5" /></svg></span></div>
     {children}
     <ToastHost />
+    <Announcer />
     <PayGate />
     <PwaBar />
   </div>

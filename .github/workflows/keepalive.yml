@@ -1,0 +1,16 @@
+# Optional free pinger. Set a repository VARIABLE FV_PING_URLS to the health addresses, space separated,
+# e.g. https://a.onrender.com/health https://b.onrender.com/health
+# Note: GitHub's schedule can run late, and private repositories use their free Actions minutes
+# (about 2000 a month). If minutes run low, use uptimerobot.com instead (docs/SETUP-FREE-TESTING.md, Step 5b).
+name: keepalive
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in ${{ vars.FV_PING_URLS }}; do
+            curl -fsS --max-time 60 --retry 2 "$u" | head -c 200 || echo "no answer from $u"; echo
+          done

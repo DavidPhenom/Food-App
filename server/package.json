@@ -10,7 +10,7 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "node dist/server.mjs",
-    "test": "node build.mjs && node --test --test-force-exit test/api.test.mjs",
+    "test": "node build.mjs && node --test --test-force-exit test/*.test.mjs",
     "typecheck": "tsc -p tsconfig.core.json"
   },
   "devDependencies": {

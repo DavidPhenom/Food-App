@@ -14,8 +14,10 @@ import { connectAccount, disconnectAccount, liveOn } from '../core/live';
 import * as PF from '../data/profiles';
 import { Page, Pill, Chip, Toggle, Seg, Field, TextInput, PasswordInput, Section, Empty, ListRow, List, Banner, Divider, Progress, SearchPick, Sheet, Confirm, Stars, StarInput, Ic, Avatar, useNav, toast, naira, saveFile, copyText, AllergenChips } from '../core/ui';
 import { ago, clock, luhn, CURRENCIES, BANKS_NG, pl } from '../core/format';
-import { ThemeSheet, themeOf, AppearanceRow, ThemeStrip } from '../core/themes';
+import { useVoice } from '../core/access';
+import { ThemeSheet, themeOf, AppearanceRow } from '../core/themes';
 import { InstallCard } from '../core/pwaui';
+import { BiometricBox } from './biometricbox';
 import { FD, Text, DishRow, ORDER_STATUS, FINISHED } from './foodkit';
 
 const Stat = ({ v, l }) => <div className="card grow" style={{ padding: '12px 10px', textAlign: 'center' }}><div className="num" style={{ fontWeight: 800, fontSize: 19 }}>{v}</div><div className="xs muted">{l}</div></div>;
@@ -143,7 +145,6 @@ function Profile() {
           <div className="xs muted" style={{ margin: '12px 0 6px', fontWeight: 600 }}>Goals</div>
           <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{u.goals.length ? u.goals.map(g => <Pill key={g} kind="ok">{g}</Pill>) : <span className="sm muted">None set</span>}</div>
         </div>
-        <ThemeStrip />
         <List>
           <ListRow icon="heart" title="Favourites" sub={`${u.favourites.length} saved`} onClick={() => nav.go('favourites')} />
           <ListRow icon="pin" title="Addresses" sub={`${u.addresses.length} saved`} onClick={() => nav.go('addresses')} />
@@ -197,6 +198,7 @@ function Prefs() {
 function Addresses() {
   const s = useStore(), list = s.user.addresses, [ed, setEd] = useState(null), [rm, setRm] = useState(null);
   const [f, setF] = useState({ label: '', line: '', notes: '', def: false }), [err, setErr] = useState({}), [gps, setGps] = useState('');
+  const noteVoice = useVoice(t => setF(x => ({ ...x, notes: (x.notes ? x.notes + '. ' : '') + t })));
   const here = () => { setGps(''); if (!navigator.geolocation) { setGps('This browser cannot share a location.'); return; } setGps('Finding you…'); navigator.geolocation.getCurrentPosition(p => { setF(x => ({ ...x, lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) })); setGps('Location saved with this address.'); }, e => setGps(e.code === 1 ? 'Location is blocked. Allow it for this site in your browser settings.' : 'Could not get your location. Try again outside.'), { enableHighAccuracy: true, timeout: 10000 }); };
   const open = a => { setF(a ? { label: a.label, line: a.line, notes: a.notes || '', def: !!a.def, lat: a.lat, lng: a.lng } : { label: '', line: '', notes: '', def: !list.length }); setErr({}); setEd(a || {}); };
   const save = () => { const e = {}; if (!f.label.trim()) e.label = 'Name this place, like Home.'; if (f.line.trim().length < 10) e.line = 'Enter the full street address.'; setErr(e); if (Object.keys(e).length) return; const v = { label: f.label.trim(), line: f.line.trim(), notes: f.notes.trim(), def: f.def, lat: f.lat, lng: f.lng }; if (ed.id) A.updateAddress(ed.id, v); else { const r = A.addAddress(v); if (r && r.error) return toast(r.error, 'error'); } setEd(null); toast(ed.id ? 'Address updated' : 'Address added'); };
@@ -214,7 +216,8 @@ function Addresses() {
         <Field label="Label" error={err.label}><TextInput value={f.label} onChange={e => setF({ ...f, label: e.target.value })} placeholder="Home" aria-label="Label" /></Field>
         <Field label="Street address" error={err.line}><TextInput value={f.line} onChange={e => setF({ ...f, line: e.target.value })} placeholder="12 Adeola Odeku Street, Victoria Island, Lagos" aria-label="Street address" /></Field>
         <div className="col" style={{ gap: 4 }}><button type="button" className="btn sec sm" onClick={here}>{f.lat != null ? 'Update with my current location' : 'Use my current location'}</button><div className="xs muted" role="status">{gps || (f.lat != null ? 'GPS saved: ' + f.lat + ', ' + f.lng + '. Used for the delivery distance. Stand at the delivery spot when you tap.' : 'Optional. Helps the rider find you and lets us work out the real distance. Stand at the delivery spot when you tap.')}</div>{f.lat != null && <button type="button" className="link xs" onClick={() => { setF({ ...f, lat: undefined, lng: undefined }); setGps('Location removed.'); }}>Remove saved location</button>}</div>
-        <Field label="Delivery notes"><TextInput value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} placeholder="Gate code, landmarks" aria-label="Delivery notes" /></Field>
+        <Field label="Delivery notes"><TextInput value={f.notes} onChange={e => setF({ ...f, notes: e.target.value })} placeholder="Gate code, landmarks" aria-label="Delivery notes" />
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }} role="group" aria-label="Quick delivery notes">{['Call me when you arrive', 'Leave at the gate', 'Knock, do not ring', 'Hand it to the security'].map(t => <button type="button" key={t} className="btn sec sm" style={{ width: 'auto' }} onClick={() => setF(x => ({ ...x, notes: x.notes.includes(t) ? x.notes : (x.notes ? x.notes + '. ' : '') + t }))}>{t}</button>)}{noteVoice.supported && <button type="button" className="btn sec sm" style={{ width: 'auto' }} data-testid="notes-mic" onClick={noteVoice.listening ? noteVoice.stop : noteVoice.start}>{noteVoice.listening ? 'Stop listening' : 'Speak the note'}</button>}</div></Field>
         <div className="row between"><span>Use as default</span><Toggle on={f.def} set={v => setF({ ...f, def: v })} label="Use as default" /></div></div><button type="button" className="btn" style={{ marginTop: 14 }} onClick={save}>Save address</button></Sheet>}
       {rm && <Confirm title={`Delete ${rm.label}?`} text="Chef bookings that use it keep working." confirm="Delete" danger onConfirm={() => { const rest = list.filter(x => x.id !== rm.id); A.removeAddress(rm.id); if (rm.def && rest[0]) A.updateAddress(rest[0].id, { def: true }); setRm(null); toast('Address deleted'); }} onClose={() => setRm(null)} />}
     </Page>
@@ -275,15 +278,16 @@ function Favourites() {
 }
 
 /* ---------------- connect this account to the live server (needed for phone push) ---------------- */
-export function LiveConnect({ email, name }) {
-  const [on, setOn] = useState(liveOn()), [url, setUrl] = useState((() => { try { return sessionStorage.getItem('fv.api') || ''; } catch (e) { return ''; } })()), [pw, setPw] = useState(''), [se, setSe] = useState(''), [busy, setBusy] = useState(false);
-  const go = async create => { setBusy(true); const r = await connectAccount({ url, email: se || email, password: pw, name, create }); if (r.ok) { const k = await A.srv.connect(url, se || email, pw); if (k.rest) toast('Signed in as ' + (restOf(k.rest) ? restOf(k.rest).name : k.rest)); } setBusy(false); if (!r.ok) return toast(r.why, 'error'); setPw(''); setOn(true); toast(create ? 'Account created on the server' : 'Signed in on the server'); };
-  if (on) return <div className="row between" style={{ gap: 8 }}><span className="sm"><b>Live server:</b> connected</span><button type="button" className="link sm" onClick={() => { disconnectAccount(); setOn(false); }}>Disconnect</button></div>;
-  return (<div className="col" style={{ gap: 8 }}><div className="xs muted">Phone push needs this account on the live server. Skip this if you are only trying the preview.</div>
-    <TextInput value={url} onChange={e => setUrl(e.target.value)} placeholder="https://your-server.example" aria-label="Server address" />
-    <TextInput value={se} onChange={e => setSe(e.target.value)} placeholder={'Server email (if not ' + email + ')'} aria-label="Server email" />
-    <PasswordInput value={pw} onChange={e => setPw(e.target.value)} placeholder="Your password on the server" aria-label="Server password" />
-    <div className="row" style={{ gap: 8 }}><button type="button" className="btn sec sm" style={{ width: 'auto' }} disabled={busy || !url || !pw} onClick={() => go(false)}>Sign in</button><button type="button" className="btn sec sm" style={{ width: 'auto' }} disabled={busy || !url || pw.length < 8} onClick={() => go(true)}>Create account there</button></div></div>);
+export function LiveConnect({ email }) {
+  /* No technical settings for people: the app connects by itself (core/config.js). They only see who they are signed in as. */
+  if (A.acct.on()) return <div className="sm" data-testid="acct-status">{liveOn() ? <>Signed in as <b>{email}</b>. Your account is saved on FoodVerse, so it works on any phone.</> : <>Your account is saved on FoodVerse. Log in again to refresh your session.</>}</div>;
+  return <div className="xs muted" data-testid="acct-status">You are looking at the preview. Phone notifications start when you sign in with your FoodVerse account.</div>;
+}
+/* the one thing people may choose about this: whether the phone tells them when the app is closed */
+export function PushSwitch() {
+  const [on, setOn] = useState(() => { try { return localStorage.getItem('fv.push') === '1' && typeof Notification !== 'undefined' && Notification.permission === 'granted'; } catch (e) { return false; } });
+  const flip = async v => { if (v) { const r = await enablePush(); if (r.ok) { setOn(true); try { localStorage.setItem('fv.push', '1'); } catch (e) { /* private mode */ } toast('Phone notifications are on'); } else toast(r.why, 'error'); } else { await disablePush(); setOn(false); try { localStorage.setItem('fv.push', '0'); } catch (e) { /* private mode */ } toast('Phone notifications are off'); } };
+  return <div className="row" style={{ gap: 12 }}><div className="grow"><b className="sm">Phone notifications</b><div className="xs muted">Hear about orders and updates even when the app is closed.</div></div><Toggle on={on} set={flip} label="Phone notifications" /></div>;
 }
 
 /* ---------------- payment password ---------------- */
@@ -306,15 +310,15 @@ function Settings() {
   const nav = useNav(), s = useStore(), u = s.user, n = u.notif || { orders: true, safety: true, offers: false };
   const [th, setTh] = useState(false), [pw, setPw] = useState(false), [del, setDel] = useState(false), [o, setO] = useState(''), [nw, setNw] = useState(''), [err, setErr] = useState('');
   const set = (k, v) => A.updateUser({ notif: { ...n, [k]: v } });
-  const change = () => { const r = A.changePassword(o, nw); if (r.error) return setErr(r.error); setPw(false); setO(''); setNw(''); setErr(''); toast('Password changed'); };
+  const change = async () => { let r = await A.acct.changePassword(o, nw); if (r.off) r = A.changePassword(o, nw); if (r.error) return setErr(r.error); setPw(false); setO(''); setNw(''); setErr(''); toast('Password changed'); };
   return (
     <Page title="Settings" back>
       {th && <ThemeSheet onClose={() => setTh(false)} />}
       <div className="pad col" style={{ gap: 14 }}>
         <InstallCard />
-        <ThemeStrip />
         {(s.session.role === 'restaurant' || s.session.role === 'admin') && <div className="card" style={{ padding: 14 }}><TwoStepBox phone /></div>}
         {s.session.role && !(s.session.guest) && <PayPasswordBox />}
+        {s.session.role && !(s.session.guest) && <BiometricBox />}
         <div className="card" style={{ padding: '6px 16px' }}>
           {[['orders', 'Order updates', 'Accepted, on the way, delivered'], ['safety', 'Safety alerts', 'Allergen warnings and chef contract steps'], ['offers', 'Offers and tips', 'Promo codes and new restaurants']].map(([k, t, d], i) => <div key={k} className="row" style={{ gap: 12, padding: '12px 0', borderTop: i ? '1px solid var(--line)' : 0 }}><div className="grow"><b className="sm">{t}</b><div className="xs muted">{d}</div></div><Toggle on={n[k]} set={v => set(k, v)} label={t} /></div>)}
         </div>
@@ -322,9 +326,8 @@ function Settings() {
           <div className="row" style={{ gap: 12 }}><div className="grow"><b className="sm">Alert me when an order is declined or cancelled</b><div className="xs muted">A sound and a pop-up on your screen, so you are not left waiting for food that is not coming.</div></div><Toggle on={n.alerts !== false} set={v => set('alerts', v)} label="Declined and cancelled order alerts" /></div>
           {n.alerts !== false && <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><button type="button" className="btn sec sm" style={{ width: 'auto' }} onClick={() => { if (!playAlert('danger', n.tone || 'chime')) toast('Your browser blocked sound. Tap again.', 'error'); }}>Hear the alert</button>
             <button type="button" className="btn sec sm" style={{ width: 'auto' }} onClick={() => { try { if (typeof Notification === 'undefined') return toast('This browser cannot show system notifications', 'error'); Notification.requestPermission().then(p => toast(p === 'granted' ? 'Phone and desktop pop-ups are on' : 'Pop-ups are blocked. Allow them in your browser settings.', p === 'granted' ? undefined : 'error')); } catch (e) { toast('Could not ask for permission', 'error'); } }}>Allow system pop-ups</button></div>}
-          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><button type="button" className="btn sec sm" style={{ width: 'auto' }} onClick={async () => { const r = await enablePush(); toast(r.ok ? 'Phone push is on for this device' : r.why, r.ok ? undefined : 'error'); }}>Turn on phone push</button><button type="button" className="btn sec sm" style={{ width: 'auto' }} onClick={async () => { const r = await disablePush(); toast(r.ok ? 'Phone push is off for this device' : r.why, r.ok ? undefined : 'error'); }}>Turn off</button></div>
-          <LiveConnect email={u.email} name={u.name} />
-          <div className="xs muted">The sound and pop-up work while FoodVerse is open in your browser or phone, even in the background. <b>Phone push</b> reaches you when the app is closed. It needs the hosted app with the live server and an account signed in there, so in this preview the button will tell you what is missing. Order updates always wait in your notifications.</div>
+          <PushSwitch />
+          <div className="xs muted">The sound and pop-up work while FoodVerse is open, even in the background. Phone notifications also reach you when the app is closed. Order updates always wait in your notifications.</div>
         </div>
         <div className="card" style={{ padding: 16 }}><Field label="Show prices in"><div className="input" style={{ marginTop: 6 }}><select value={u.currency || 'NGN'} onChange={e => A.updateUser({ currency: e.target.value })} aria-label="Display currency">{Object.entries(CURRENCIES).map(([k, v]) => <option key={k} value={k}>{v[1]} ({v[0]})</option>)}</select></div></Field><div className="xs muted" style={{ marginTop: 8 }}>You are always charged in naira. Other currencies are an estimate at the rate FoodVerse sets, not a bank rate.</div></div>
         <List><AppearanceRow /></List>

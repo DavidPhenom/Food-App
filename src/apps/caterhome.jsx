@@ -48,6 +48,16 @@ export function Home() {
           <div className="xs muted">{K.eventLabel(next)} · {next.guests} guests{next.venue ? ' · ' + next.venue : ''}</div>
           <Progress v={nr.pct / 100} /><div className="xs muted">{nr.done} of {nr.total} ready{nr.open.length ? ` · next up: ${nr.open[0].t}` : ''}</div>
           <div className="xs muted">{(nd.staff || []).length} helper{(nd.staff || []).length === 1 ? '' : 's'} on this event</div></button>}
+        <div className="row" style={{ gap: 10 }} data-testid="home-money">
+          <button type="button" className="card col grow" style={{ padding: 12, gap: 2, textAlign: 'left' }} onClick={() => nav.go('cwallet')}><span className="xs muted">Ready to withdraw</span><b className="num" style={{ fontSize: 18 }}>{naira(bal)}</b></button>
+          <button type="button" className="card col grow" style={{ padding: 12, gap: 2, textAlign: 'left' }} onClick={() => nav.go('cwallet')}><span className="xs muted">Helper pay still to settle</span><b className="num" style={{ fontSize: 18 }}>{naira(owed)}</b></button>
+        </div>
+        {up.length > 1 && <Box title="Coming up" hint={`${up.length - 1} more event${up.length === 2 ? '' : 's'} after the next one`}><div className="col" style={{ gap: 4 }} data-testid="home-later">{up.slice(1, 4).map(b => { const r = E.readiness(b, E.deskOf(s, b.id)); return (
+          <button key={b.id} type="button" className="row between" style={{ textAlign: 'left', padding: '6px 0', gap: 8 }} onClick={() => nav.go('cevent', { catering: b.id })}>
+            <span className="col"><b className="sm">{b.alias}</b><span className="xs muted">{K.eventLabel(b)} · {b.guests} guests · {r.done} of {r.total} ready</span></span><Pill kind={r.open.length ? 'gold' : 'leaf'}>{dayWord(b, now)}</Pill></button>); })}</div></Box>}
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }} data-testid="home-quick">
+          {[['Helper slots', 'cslots'], ['My team', 'cteam'], ['Wallet', 'cwallet']].map(([l, to]) => <button key={to} type="button" className="chip" style={{ padding: '8px 14px' }} onClick={() => nav.go(to)}>{l}</button>)}
+        </div>
         {fresh.map(b => (
           <button key={b.id} type="button" className="card col" style={{ padding: 14, gap: 8, textAlign: 'left' }} onClick={() => nav.go('enquiry', { catering: b.id })}>
             <div className="row between"><b>{b.alias}</b><Pill kind="gold">{b.status === 'requested' ? 'New' : 'Quoted'}</Pill></div>
@@ -72,7 +82,7 @@ export function Slots() {
   return (
     <Page title="Helper slots" sub="Pick people, first to accept fill it" back>
       <div className="pad col" style={{ gap: 12 }} data-testid="slots-page">
-        {!live && <Banner kind="info" icon="alert">Helper slots need the live server, because helpers sign in on their own phones. Connect on the Live server page. Nothing here works in demo mode.</Banner>}
+        {!live && <Banner kind="info" icon="alert">Helper slots open once FoodVerse is live, because helpers sign in on their own phones. Nothing here works in the preview.</Banner>}
         <Box title="Open a slot" hint="Only people who switched on “Available for helper work” are listed.">
           <div className="col" style={{ gap: 8 }}>
             {evs.length > 0 && <select className="input" aria-label="For which event" data-testid="slot-event" value={f.ev} onChange={e => chooseEv(e.target.value)}><option value="">Not tied to an event</option>{evs.map(b => <option key={b.id} value={b.id}>{b.alias} · {b.date}</option>)}</select>}

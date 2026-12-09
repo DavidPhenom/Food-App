@@ -72,6 +72,7 @@ class Conn {
   query(sql) {
     const run = this.chain.then(async () => {
       if (this.dead) throw this.dead;
+      if (this.sock.writableEnded || this.sock.destroyed) throw new Error('Database connection closed.');
       this._send('Q', cstr(sql)); let rows = [], err = null, tag = '';
       for (;;) {
         const m = await this._next();
@@ -123,6 +124,7 @@ export async function openPgDb(url, base) {
     const changed = {}, gone = [];
     for (const [k, v] of Object.entries(data)) { const txt = JSON.stringify(v === undefined ? null : v), hh = h(txt); if (last[k] !== hh) changed[k] = { hh, doc: zlib.gzipSync(txt, { level: 6 }).toString('base64') }; }
     for (const k of Object.keys(last)) if (!(k in data)) gone.push(k);
+    if (!Object.keys(changed).length && !gone.length) return;   // nothing changed: do not touch the database, so Neon can go idle
     const ks = Object.keys(changed), vals = ks.map(k => `('${esc(k)}', '${changed[k].doc}')`).join(',');
     const sql = v => `WITH bump AS (UPDATE fv_state SET version = ${v + 1}, updated_at = now() WHERE id = 1 AND version = ${v} RETURNING version)` +
       (ks.length ? `, ins AS (INSERT INTO fv_part (key, doc) SELECT k, d FROM (VALUES ${vals}) t(k, d) WHERE EXISTS (SELECT 1 FROM bump) ON CONFLICT (key) DO UPDATE SET doc = EXCLUDED.doc, updated_at = now() RETURNING 1)` : '') +
@@ -138,8 +140,43 @@ export async function openPgDb(url, base) {
     if (!r.rows.length) throw new Error('Another copy of the server has saved newer data. Run only one FoodVerse server per database.');
     version += 1; for (const k of ks) last[k] = changed[k].hh; for (const k of gone) delete last[k];
   };
+  /* Demo pings that stop the host putting the database to sleep. Own connection, own tiny table, never the real tables. */
+  const KA = (() => { let k = null; const open = async () => { if (k && !k.dead) return k; k = new Conn(cfg); await k.connect(); await k.query("SET statement_timeout = 5000; SET lock_timeout = 1000"); await k.query('CREATE TABLE IF NOT EXISTS fv_keepalive (id bigserial PRIMARY KEY, ts timestamptz NOT NULL DEFAULT now(), note text NOT NULL)'); return k; };
+return { async beat() { try { const c2 = await open(); await c2.query("INSERT INTO fv_keepalive (note) VALUES ('demo ping, deleted automatically')"); await c2.query("DELETE FROM fv_keepalive WHERE ts < now() - interval '15 minutes'"); await c2.query('SELECT count(*) FROM fv_keepalive'); } catch (e) { try { k && k.close(); } catch { /* */ } k = null; throw e; } }, close() { try { k && k.close(); } catch { /* */ } k = null; } }; })();
+  /* Evidence files: one row per file in their own table, never loaded into memory with the records. */
+  await q('CREATE TABLE IF NOT EXISTS fv_blob (id text PRIMARY KEY, meta text NOT NULL, size bigint NOT NULL, data bytea NOT NULL, created_at timestamptz NOT NULL DEFAULT now())');
+  /* Who is allowed to run the server right now. Several copies may be running (for example one per free hosting account) but only the lease holder
+     answers requests, so two copies never write at once. The database's own clock decides, so the copies' clocks do not matter. `epoch` goes up each time the holder changes. */
+  await q('CREATE TABLE IF NOT EXISTS fv_lease (id integer PRIMARY KEY, holder text NOT NULL, until_ms bigint NOT NULL, epoch bigint NOT NULL DEFAULT 1)');
+  const NOW_MS = "(extract(epoch from clock_timestamp()) * 1000)::bigint";
+  const lease = {
+    async acquire(holder, ttlMs) { const r = await q(`INSERT INTO fv_lease (id, holder, until_ms, epoch) VALUES (1, '${esc(holder)}', ${NOW_MS} + ${Math.floor(ttlMs)}, 1) ON CONFLICT (id) DO UPDATE SET holder = EXCLUDED.holder, until_ms = EXCLUDED.until_ms, epoch = CASE WHEN fv_lease.holder = EXCLUDED.holder THEN fv_lease.epoch ELSE fv_lease.epoch + 1 END WHERE fv_lease.holder = EXCLUDED.holder OR fv_lease.until_ms < ${NOW_MS} RETURNING epoch`); return r.rows.length ? Number(r.rows[0][0]) : 0; },
+    async release(holder) { await q(`UPDATE fv_lease SET until_ms = 0 WHERE id = 1 AND holder = '${esc(holder)}'`); },
+    async who() { const r = await q(`SELECT holder, until_ms - ${NOW_MS}, epoch FROM fv_lease WHERE id = 1`); return r.rows.length ? { holder: r.rows[0][0], leftMs: Number(r.rows[0][1]), epoch: Number(r.rows[0][2]) } : null; },
+  };
+  await q('CREATE TABLE IF NOT EXISTS fv_meta (k text PRIMARY KEY, v text NOT NULL)');
+  const meta = {
+    async get(k) { const r = await q(`SELECT v FROM fv_meta WHERE k = '${esc(k)}'`); return r.rows.length ? r.rows[0][0] : null; },
+    async set(k, v) { await q(`INSERT INTO fv_meta (k, v) VALUES ('${esc(k)}', '${esc(v)}') ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v`); },
+  };
+  const okId = id => /^[A-Za-z0-9_-]{4,40}$/.test(String(id));
+  const blobs = {
+    async put(id, meta, buf) { if (!okId(id)) throw new Error('bad file id'); const r = await q(`INSERT INTO fv_blob (id, meta, size, data) VALUES ('${id}', '${esc(JSON.stringify(meta))}', ${buf.length}, decode('${buf.toString('base64')}', 'base64')) ON CONFLICT (id) DO NOTHING RETURNING id`);
+      if (r.rows.length) return true; const o = await q(`SELECT meta FROM fv_blob WHERE id = '${id}'`); if (o.rows.length && JSON.parse(o.rows[0][0]).sha === meta.sha) return false; throw Object.assign(new Error('exists'), { exists: true }); },
+    async get(id) { if (!okId(id)) return null; const r = await q(`SELECT meta, encode(data, 'base64') FROM fv_blob WHERE id = '${id}'`); return r.rows.length ? { meta: JSON.parse(r.rows[0][0]), buf: Buffer.from(String(r.rows[0][1]).replace(/\s/g, ''), 'base64') } : null; },
+    async stat() { const r = await q('SELECT count(*), COALESCE(sum(size), 0) FROM fv_blob'); return { count: Number(r.rows[0][0]), bytes: Number(r.rows[0][1]) }; },
+    async ids() { return (await q('SELECT id FROM fv_blob ORDER BY id')).rows.map(x => x[0]); },
+    async del(id) { if (!okId(id) || !/^pa-/.test(id)) return false; await q(`DELETE FROM fv_blob WHERE id = '${id}'`); return true; },
+  };
   return {
-    kind: 'postgres', read: () => data,
+    blobs,
+    meta,
+    lease,
+    /* take on what another copy saved while this one was standing by */
+    reload() { const run = chain.then(async () => { for (const k of Object.keys(last)) delete last[k]; await loadAll(); }); chain = run.catch(() => {}); return run; },
+    kind: 'postgres',
+    keepAlive: KA,
+    read: () => data,
     replace(next) { const run = chain.then(async () => { const before = data; data = { ...data, ...next }; try { await persist(); } catch (e) { data = before; throw e; } }); chain = run.catch(() => {}); return run; },
     tx(fn) {
       const run = chain.then(async () => {
@@ -161,12 +198,12 @@ export async function openPgDb(url, base) {
       async read(name) { if (!/^db-[\w\-]+\.json$/.test(name)) return null; const r = await q(`SELECT doc FROM fv_backup WHERE name = '${name}'`); return r.rows.length ? unpack(r.rows[0][0]) : null; },
     },
     status: async () => { const r = await q("SELECT version, updated_at::text, (SELECT COALESCE(sum(length(doc)), 0) FROM fv_part), (SELECT count(*) FROM fv_part) FROM fv_state WHERE id = 1"); return { kind: 'postgres', version: Number(r.rows[0][0]), bytes: Number(r.rows[0][2]), parts: Number(r.rows[0][3]), updatedAt: r.rows[0][1] }; },
-    close: () => c.close(),
+    close: () => { try { KA.close(); } catch { /* */ } c.close(); },
   };
 }
 
 /* For tests only: empties the state table so a run starts from nothing. */
-export async function resetPg(url) { const c = new Conn(parseUrl(url)); await c.connect(); await c.query('DROP TABLE IF EXISTS fv_state; DROP TABLE IF EXISTS fv_part; DROP TABLE IF EXISTS fv_backup'); c.close(); }
+export async function resetPg(url) { const c = new Conn(parseUrl(url)); await c.connect(); await c.query('DROP TABLE IF EXISTS fv_meta; DROP TABLE IF EXISTS fv_lease; DROP TABLE IF EXISTS fv_blob; DROP TABLE IF EXISTS fv_keepalive; DROP TABLE IF EXISTS fv_state; DROP TABLE IF EXISTS fv_part; DROP TABLE IF EXISTS fv_backup'); c.close(); }
 
 /* For tests only: run raw SQL. */
 export async function rawPg(url, sql) { const c = new Conn(parseUrl(url)); await c.connect(); try { return await c.query(sql); } finally { c.close(); } }

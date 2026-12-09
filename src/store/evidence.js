@@ -1,4 +1,4 @@
-import { S, set } from './core';
+import { S, set, hooks } from './core';
 import { uid } from '../core/format';
 import { A } from './actions';
 import * as AT from '../core/attach';
@@ -18,7 +18,8 @@ export function keepFiles(files) {
 }
 export function storeFiles(files) {
   const meta = files.map(x => ({ fid: uid('F'), name: clean(x.name, 120) || 'file', type: clean(x.type, 100) || 'application/octet-stream', size: Math.round(x.size) }));
-  set(s => ({ ...s, admin: { ...s.admin, caseFiles: { ...(s.admin.caseFiles || {}), ...Object.fromEntries(meta.map((m, i) => [m.fid, files[i].url])) } } }));
+  set(s => ({ ...s, admin: { ...s.admin, caseFiles: { ...(s.admin.caseFiles || {}), ...Object.fromEntries(meta.map((m, i) => [m.fid, files[i].url])) }, caseFileMeta: { ...(s.admin.caseFileMeta || {}), ...Object.fromEntries(meta.map(m => [m.fid, { name: m.name, type: m.type }])) } } }));
+  if (hooks.files) setTimeout(() => hooks.files(), 0); /* a linked server keeps the bytes; this device then lets go of its copy */
   return meta;
 }
 export function install_evidence() { A.evidence = { check: keepFiles, keep: f => { const r = keepFiles(f); return r.error ? r : { meta: storeFiles(r.files) }; } }; }

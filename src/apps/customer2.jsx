@@ -3,7 +3,7 @@ import { useStore, A, offersFor, isSuspended, listed, dishOf, restOf, cartTotals
 import { ask, MODES, STARTERS } from '../engine/assistant';
 import { RESTAURANTS } from '../data/seed';
 import { Page, Pill, Chip, Field, TextInput, Empty, Banner, Divider, Sheet, Art, Ic, Stepper, useNav, toast, naira } from '../core/ui';
-import { DishRow, restOpen, restPaused } from './foodkit';
+import { DishRow, restOpen, restPaused, restSay } from './foodkit';
 
 /* ---------------- Ask AI (rule-based, on-device) ---------------- */
 let HIST = [];   // survives navigating away within a session
@@ -62,7 +62,7 @@ function Browse() {
         <TextInput icon="search" value={q} onChange={e => setQ(e.target.value)} placeholder={tab === 'rest' ? 'Search restaurants, cuisine or area' : 'Search dishes'} aria-label="Search" />
         <div className="chips" style={{ margin: '0 -20px' }}>{(tab === 'rest' ? ['All', 'Open now', 'Offers', 'Under 30 min', 'Top rated'] : cats).map(c => <Chip key={c} on={(tab === 'rest' ? f : cat) === c} onClick={() => (tab === 'rest' ? setF(c) : setCat(c))} icon={false}>{c}</Chip>)}</div>
         {tab === 'rest' && <>{!rs.length && <Empty icon="store" title="No restaurants match" text="Try another filter." />}{rs.map(r => { const o = restOpen(s, r.id), paused = restPaused(s, r.id); return (
-          <button key={r.id} type="button" className="card row" style={{ padding: 10, gap: 12, textAlign: 'left', opacity: o ? 1 : .65 }} onClick={() => nav.go('restaurant', { id: r.id })} aria-label={`Open ${r.name}`}>
+          <button key={r.id} type="button" className="card row" style={{ padding: 10, gap: 12, textAlign: 'left', opacity: o ? 1 : .65 }} onClick={() => nav.go('restaurant', { id: r.id })} aria-label={`Open ${r.name}`} aria-description={restSay(r, s)}>
             <div style={{ width: 72, height: 72, borderRadius: 16, overflow: 'hidden', flex: 'none' }}><Art k={r.art} h={72} /></div>
             <div className="grow" style={{ minWidth: 0 }}><b>{r.name}</b><div className="xs muted">{r.cuisine} · {r.area}</div><div className="xs muted">★ {r.rating} · {r.time} min · {r.dist}</div><div className="row" style={{ gap: 4, marginTop: 4 }}>{!o && <Pill kind="danger">{paused ? 'Paused' : 'Closed'}</Pill>}{hasOffer(r) && <Pill kind="ok">Offer</Pill>}</div></div><Ic n="right" s={16} c="var(--ink3)" /></button>); })}</>}
         {tab === 'dish' && <>{!ds.length && <Empty icon="utensils" title="No dishes match" text="Try another search." />}{ds.map(d => <DishRow key={d.id} d={d} s={s} />)}</>}

@@ -3,7 +3,9 @@ import { MoreHub } from './morehub';
 import { useEditLock, EditBar, LockFields } from '../core/editlock';
 import { StorageCard } from '../core/storage';
 import StandingCard from './standing';
-import { AppearanceRow, ThemeStrip } from '../core/themes';
+import { AppearanceRow } from '../core/themes';
+import { VehiclePick } from '../core/vehiclepick';
+import * as VH from '../data/vehicle';
 import { useNow } from '../core/now';
 import { RestOffers } from './offers';
 import { Batches } from './rbatches';
@@ -25,7 +27,7 @@ import { fileToDataUrl } from '../core/img';
 import { PhotoPick } from '../core/photopick';
 import { byHour, hourLabel, ratingDist, orderNet } from '../data/insight';
 import { costShares } from '../data/books';
-import { LiveConnect } from './account';
+import { LiveConnect, PushSwitch } from './account';
 import { AttentionBanner, AttentionScreen } from './attention';
 
 const FD = "'Fredoka','Nunito',system-ui,sans-serif";
@@ -43,6 +45,7 @@ function OrderActions({ o, big }) {
   return (
     <>
       {(pickup || o.sched) && !['delivered', 'declined', 'cancelled', 'rejected'].includes(o.status) && <div className="xs" role="status" style={{ background: 'var(--surface2, #f4f1ea)', padding: '6px 10px', borderRadius: 10 }}>{pickup && <b>{o.mode === 'dinein' ? `Dine in · ${o.party} guest${o.party > 1 ? 's' : ''} arriving ${SC.hhmm(o.at)} · no courier. ` : 'Pickup · no courier. '}</b>}{o.sched && <>For <b>{SC.whenText(o.sched, now)}</b>. Start cooking at <b>{SC.hhmm(SC.startBy(o))}</b>.</>}</div>}
+      {!pickup && !o.courier && ['new', 'prep', 'ready'].includes(o.status) && <VehiclePick value={VH.needOf(o)} units={VH.unitsOf(o.items)} testId={'vehicle-' + o.id} onChange={v => { const r = A.setOrderVehicle(o.id, v); toast(r && r.error ? r.error : 'Only riders on ' + (v === 'Any' ? 'any vehicle' : v === 'Car' ? 'a car' : 'a ' + v.toLowerCase() + ' or bigger') + ' will see this delivery', r && r.error ? 'error' : undefined); }} />}
       {o.status === 'new' && <div className="row" style={{ gap: 8 }}><button type="button" className={cls} style={big ? undefined : { flex: 1 }} onClick={() => setAcc(true)}>Accept</button><button type="button" className={cls + ' danger'} style={big ? { width: 110 } : { flex: 1 }} onClick={() => setDec(true)}>Decline</button></div>}
       {o.status === 'prep' && <div className="col" style={{ gap: 8 }}><button type="button" className={cls} style={big ? undefined : { width: '100%' }} onClick={() => { const r = A.markReady(o.id); toast(r && r.error ? r.error : 'Marked ready', r && r.error ? 'error' : undefined); }}><Ic n="check" s={18} />Mark ready</button><div className="row" style={{ gap: 8 }}><button type="button" className={cls + ' sec'} style={{ flex: 1 }} onClick={() => setPt(true)}><Ic n="clock" s={16} />Update prep time</button><button type="button" className={cls + ' danger'} style={{ flex: 1 }} onClick={() => setOos(true)}><Ic n="alert" s={16} />Item out of stock</button></div></div>}
       {!pickup && ['prep', 'ready'].includes(o.status) && o.cpin && !o.cpinOk && <div className="xs" role="status" style={{ background: 'var(--surface2, #f4f1ea)', padding: '6px 10px', borderRadius: 10 }}>Collection code for the courier: <b style={{ letterSpacing: 3, fontSize: 16 }}>{o.cpin}</b></div>}
@@ -331,7 +334,6 @@ function Settings() {
   return (
     <Page title="Settings">
       <div className="pad col" style={{ gap: 14 }}>
-        <ThemeStrip />
         <div className="card row" style={{ padding: 16, gap: 14 }}><div className="ico-tile" style={{ width: 52, height: 52, borderRadius: 16 }}><Ic n="store" s={26} /></div><div className="grow"><b style={{ fontSize: 17 }}>{r.profile.name}</b><div className="xs muted">{r.profile.cuisine}</div></div><Pill kind={r.open ? 'ok' : ''}>{r.open ? 'Open' : 'Closed'}</Pill></div>
         {staffRoleOf(s) !== 'owner' && <Banner icon="users">You are signed in as {staffRoleOf(s)} staff. Some settings are for the owner only.</Banner>}
         {['owner', 'manager'].includes(staffRoleOf(s)) && <div className="card row" style={{ padding: 14, gap: 12 }}><div className="grow"><b>{r.open ? 'Open for orders' : 'Closed'}</b><div className="xs muted">{r.open ? 'Customers can order now. Switch off to close. Orders already accepted keep going.' : 'Customers can browse but not order. Switch on when you are ready.'}</div></div><Toggle on={r.open} set={v => { A.setOpen(v); toast(v ? 'You are open' : 'You are closed'); }} label="Open for orders" /></div>}
@@ -347,7 +349,7 @@ function Settings() {
         </List>
         <List><AppearanceRow /><ListRow icon="bell" title="Notifications" onClick={() => nav.go('notifications')} /><ListRow icon="help" title="Help and support" onClick={() => nav.go('help')} /></List>
         <StorageCard />
-        <div className="card col" style={{ padding: 16, gap: 8 }}><b>Live server and phone push</b><LiveConnect email={s.session.email || ''} name={r.profile.name} /><div className="xs muted">Sign in with the account FoodVerse created for this restaurant, to take real orders and get phone push.</div></div>
+        <div className="card col" style={{ padding: 16, gap: 8 }}><b>Phone notifications</b><PushSwitch /><LiveConnect email={s.session.email || ''} /></div>
         <List><ListRow icon="out" title="Sign out" danger chevron={false} onClick={() => setOut(true)} /></List>
       </div>
       {out && <Confirm title="Sign out?" text="Open orders keep running. Sign back in any time." confirm="Sign out" onConfirm={() => A.logout()} onClose={() => setOut(false)} />}

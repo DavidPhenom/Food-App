@@ -69,7 +69,7 @@ export function ChargebackBtn({ kind, refId }) {
   const { s, can } = useAdmin(), [ask, setAsk] = useState(false), kk = kind === 'catering' ? 'cater' : kind;
   if (!can('refund') || s.admin.chargebacks.some(x => x.ref === refId && x.state === 'open')) return null;
   return (<><Btn icon="alert" onClick={() => setAsk(true)}>Record chargeback</Btn>
-    {ask && <Ask title={'Record a chargeback on ' + refId} text="The customer's bank reversed this payment. Any money still held is frozen until you decide." field="Reason the bank gave" required label="Record chargeback" danger onNo={() => setAsk(false)} onYes={r => { const x = A.gov.chargeback.open({ kind: kk, ref: refId, reason: r }); setAsk(false); toast(x.error || 'Chargeback recorded. Open it under Disputes.', x.error ? 'error' : undefined); }} />}</>);
+    {ask && <Ask title={'Record a chargeback on ' + refId} text="The customer's bank reversed this payment. Any money still held is frozen until you decide." field="Reason the bank gave" required label="Record chargeback" danger onNo={() => setAsk(false)} onYes={async r => { const x = await A.gov.chargeback.open({ kind: kk, ref: refId, reason: r }); setAsk(false); toast(x.error || 'Chargeback recorded. Open it under Disputes.', x.error ? 'error' : undefined); }} />}</>);
 }
 export function Chargebacks() {
   const { s, can, open } = useAdmin(), [ask, setAsk] = useState(null), cbs = s.admin.chargebacks;
@@ -78,7 +78,7 @@ export function Chargebacks() {
       cols={[{ k: 'id', h: 'Chargeback', r: r => <><b className="mono">{r.id}</b><div className="sub">{dt(r.ts)} · {r.ref}</div></> }, { k: 'r', h: 'Bank reason', r: r => <>{r.reason}{r.note && <div className="sub">Decision: {r.note}</div>}</> }, { k: 'a', h: 'Amount', right: true, r: r => <b>₦{r.amount.toLocaleString('en-NG')}</b> },
         { k: 's', h: 'Status', r: r => <><Badge kind={cbTone[r.state]} dot>{cbLabel[r.state]}</Badge>{r.loss > 0 && <div className="sub">Unrecovered ₦{r.loss.toLocaleString('en-NG')}</div>}</> },
         { k: 'x', h: '', r: r => r.state === 'open' && can('refund') ? <span className="row" style={{ gap: 6 }} onClick={e => e.stopPropagation()}><Btn sm kind="pri" onClick={() => setAsk({ r, o: 'won' })}>Won</Btn><Btn sm kind="danger" onClick={() => setAsk({ r, o: 'lost' })}>Lost</Btn></span> : null }]} />
-    {ask && <Ask title={(ask.o === 'won' ? 'Mark won: ' : 'Accept the loss: ') + ask.r.id} text={ask.o === 'won' ? 'Frozen money is released back to the normal flow.' : 'Money still held goes back to the customer. Anything already paid out is recorded as an unrecovered loss.'} field="Note" required label="Record decision" danger={ask.o === 'lost'} onNo={() => setAsk(null)} onYes={n => { const x = A.gov.chargeback.decide(ask.r.id, ask.o, n); setAsk(null); toast(x.error || (x.pending ? 'Sent for a second admin to approve' : 'Chargeback ' + ask.o), x.error ? 'error' : undefined); }} />}
+    {ask && <Ask title={(ask.o === 'won' ? 'Mark won: ' : 'Accept the loss: ') + ask.r.id} text={ask.o === 'won' ? 'Frozen money is released back to the normal flow.' : 'Money still held goes back to the customer. Anything already paid out is recorded as an unrecovered loss.'} field="Note" required label="Record decision" danger={ask.o === 'lost'} onNo={() => setAsk(null)} onYes={async n => { const x = await A.gov.chargeback.decide(ask.r.id, ask.o, n); setAsk(null); toast(x.error || (x.pending ? 'Sent for a second admin to approve' : 'Chargeback ' + ask.o), x.error ? 'error' : undefined); }} />}
   </Card>);
 }
 

@@ -19,5 +19,5 @@ const sub = f => { subs.add(f); return () => subs.delete(f); };
 export function ToastHost() {
   const t = useSyncExternalStore(sub, () => cur);
   if (!t) return null;
-  return <div className="toast" role="status" key={t.id} style={t.kind === 'error' ? { background: 'var(--danger)', color: '#fff' } : undefined}><Ic n={t.kind === 'error' ? 'alert' : 'check'} s={18} />{t.text}</div>;
+  return <div className="toast" role={t.kind === 'error' ? 'alert' : 'status'} key={t.id} style={t.kind === 'error' ? { background: 'var(--danger)', color: '#fff' } : undefined}><Ic n={t.kind === 'error' ? 'alert' : 'check'} s={18} />{t.text}</div>;
 }

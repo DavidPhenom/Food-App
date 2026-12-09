@@ -3,7 +3,7 @@
    2. Offline: keeps the app shell, so the app opens with no signal (live data still needs the network).
    3. Updates: a new version waits until the person taps "Reload" in the app, so nothing changes under their hands.
    Host this file at the root of the site, next to index.html. Bump VERSION when you ship a new build (the app does this for you if you serve it from the same folder: the page checks sw.js on every open). */
-const VERSION = 'fv-d6f5b1a6';
+const VERSION = 'fv-e09a3a4d';
 const SHELL = `shell-${VERSION}`, ASSETS = `assets-${VERSION}`, FONTS = 'fonts-v1';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon.svg'];
 

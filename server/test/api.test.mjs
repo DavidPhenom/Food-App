@@ -1,4 +1,6 @@
 import test from 'node:test';
+process.env.FV_PUSH_HOSTS = 'push.example.test';
+process.env.FV_ADMIN_IDLE_MIN = '0'; /* many tests jump the clock by days; the idle sign-out has its own test */
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto';
 import { createApp, KE, CATERERS, C, CHEFS, paystackProvider, mockProvider, emailNotifier, openPgDb, resetPg, emptyData } from '../dist/server.mjs';
@@ -14,7 +16,7 @@ async function boot(opts = {}) {
   const port = await app.listen(0, '127.0.0.1'); await new Promise(r => setTimeout(r, 30));
   const call = async (method, p, body, token, hdr = {}) => { const r = await fetch(`http://127.0.0.1:${port}${p}`, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...hdr }, body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)) }); return { status: r.status, body: await r.json() }; };
   const raw = async (method, p) => { const r = await fetch(`http://127.0.0.1:${port}${p}`, { method }); return { status: r.status, text: await r.text() }; };
-  return { app, port, call, raw, close: () => app.close() };
+  return { app, port, call, raw, close: async () => { await app.close(); if (PG) await new Promise(r => setTimeout(r, 200)); /* let any last save finish before the next test resets the database */ } };
 }
 const chef = CHEFS.find(c => c.id === 'tunde');
 const bookDate = () => { for (let i = 3; i < 14; i++) { const d = new Date(NOW + i * 864e5); if (chef.days.includes(d.getDay())) return d.toISOString().slice(0, 10); } };
@@ -107,6 +109,7 @@ test('withdrawals: balance is reserved first, over-withdrawal is refused, failed
   const w = (await b.call('GET', '/wallet', undefined, t.chef)).body, bank = { accountNumber: '0123456789', bankCode: '058', accountName: 'Tunde' };
   assert.equal((await b.call('POST', '/wallet/withdraw', { ...bank, amount: w.available + 1 }, t.chef)).status, 400);
   assert.equal((await b.call('POST', '/wallet/withdraw', { ...bank, amount: w.available }, t.chef)).status, 200);
+  { const w2 = (await b.call('GET', '/wallet', undefined, t.chef)).body; assert.ok(Array.isArray(w2.history) && w2.history.length >= 1 && w2.history[0].amount === w.available, 'chef sees withdrawal history'); }
   assert.equal((await b.call('GET', '/wallet', undefined, t.chef)).body.available, 0);
   assert.equal((await b.call('POST', '/wallet/withdraw', { ...bank, amount: 1000 }, t.chef)).status, 400);
   await b.app.flush(); let ob = (await b.call('GET', '/admin/outbox', undefined, t.admin)).body.outbox.find(o => o.kind === 'payout'); assert.equal(ob.status, 'retry');
@@ -448,6 +451,12 @@ test('food orders: money held, split on the right delivery code, refunds on decl
   for (let i = 0; i < 4; i++) await act('deliver', cour, { pin: '0000' }); const lock = await act('deliver', cour, { pin: o.pin }); assert.equal(lock.status, 409, 'locked after 5 wrong codes, even the right one is refused'); await b.app.db.tx(d => { d.orders.find(x => x.id === o.id).badPins = 0; });
   assert.equal((await act('deliver', cour2, { pin: o.pin })).status, 403, 'not their delivery');
   const done = await act('deliver', cour, { pin: o.pin }); assert.equal(done.body.order.status, 'delivered'); assert.equal(done.body.order.courierLoc, null, 'the courier position is cleared when the delivery ends'); assert.ok((await b.call('GET', '/orders', undefined, t.cust)).body.orders.find(x => x.id === o.id).pod, 'the customer can see the delivery photo');
+  { /* an independent courier (no provider id on the account) has a wallet that holds the delivery pay */
+    const cw = await b.call('GET', '/wallet', undefined, cour); assert.equal(cw.status, 200, JSON.stringify(cw.body)); assert.ok(cw.body.available > 0, 'delivery pay is in the courier wallet: ' + JSON.stringify(cw.body));
+    assert.equal((await b.call('GET', '/wallet', undefined, cour2)).body.available, 0, 'another courier sees none of it');
+    const bk = { accountNumber: '0123456789', bankCode: '058' }; assert.equal((await b.call('POST', '/wallet/withdraw', { ...bk, amount: cw.body.available + 1 }, cour)).status, 400, 'cannot take more than the wallet holds');
+    assert.equal((await b.call('POST', '/wallet/withdraw', { ...bk, amount: Math.floor(cw.body.available) }, cour)).status, 400, 'below the ₦1,000 minimum is refused (this delivery paid ' + cw.body.available + ')');
+  }
   { /* ratings, replies, communication log, shifts, preferences */
     assert.equal((await act('rate', cour, { stars: 5 })).status, 403, 'a courier cannot rate'); assert.equal((await act('rate', t.cust, { stars: 9 })).status, 400);
     const rt = await act('rate', t.cust, { stars: 5, text: 'Great food', aspects: { food: 5, packaging: 9, value: 3, junk: 1 }, courier: { stars: 4, text: 'Polite' } }); assert.equal(rt.status, 200, JSON.stringify(rt.body));
@@ -469,6 +478,9 @@ test('food orders: money held, split on the right delivery code, refunds on decl
   assert.equal(sum('deposit'), 8800); assert.equal(sum('release', 'fee'), 8800, 'everything held was paid out, nothing lost');
   assert.equal(led.filter(e => e.to === 'provider:royal').reduce((n, e) => n + e.amount, 0), 8500 - 500 - 850, 'restaurant: subtotal minus its discount and 10% commission'); assert.equal(led.filter(e => e.type === 'release' && e.to !== 'provider:royal').reduce((n, e) => n + e.amount, 0), 740);
   assert.equal((await b.call('GET', '/wallet', undefined, rest)).body.available, 7150); assert.equal((await b.call('GET', '/wallet', undefined, cour)).body.available, 740);
+  { const bk = { accountNumber: '0123456789', bankCode: '058' }; await b.app.db.tx(d => { const q = d.orders.find(x => x.id === o.id); d.ledger.push({ id: 'LX1', ts: Date.now(), type: 'release', amount: 5000, from: 'platform', to: 'provider:' + q.courier.pid, why: 'test top-up' }); });
+    const av = (await b.call('GET', '/wallet', undefined, cour)).body.available, wr = await b.call('POST', '/wallet/withdraw', { ...bk, amount: Math.floor(av) }, cour); assert.equal(wr.status, 200, 'the courier can withdraw it: ' + JSON.stringify(wr.body)); assert.ok((await b.call('GET', '/wallet', undefined, cour)).body.available < 1);
+    assert.equal((await b.call('GET', '/wallet', undefined, cour)).body.history.length, 1); }
   // decline refunds in full; cancel works only before acceptance
   const o2 = (await b.call('POST', '/orders', { ...order, id: 'FV-90002' }, t.cust)).body.order, o3 = (await b.call('POST', '/orders', { ...order, id: 'FV-90003' }, t.cust)).body.order;
   assert.equal((await b.call('POST', `/orders/${o2.id}/decline`, { reason: 'Out of stock' }, rest)).body.order.status, 'declined');
@@ -1742,7 +1754,7 @@ test('services check reports routing and call relay honestly', async () => {
   const r = await b.call('GET', '/admin/services-check', undefined, t.admin); assert.equal(r.status, 200);
   assert.equal(r.body.routing.configured, false); assert.match(r.body.routing.note, /estimates/); assert.equal(r.body.calls.turn, 0); assert.match(r.body.calls.note, /No TURN/);
   assert.equal(r.body.payments.provider, 'mock'); assert.match(r.body.payments.note, /mock/i); assert.match(r.body.payments.webhook, /\/webhooks\/paystack$/);
-  assert.equal(r.body.database.durable, !!PG); assert.ok(r.body.push.configured); assert.ok('corsOrigin' in r.body.app);
+  assert.equal(r.body.database.durable, !!PG); assert.equal(r.body.database.keepAlive.on, false); assert.ok(r.body.push.configured); assert.ok('corsOrigin' in r.body.app);
   await b.close();
 });
 
@@ -1994,6 +2006,24 @@ test('reserved courier shifts: audience, booking, pause, lock, missed, guarantee
   assert.equal((await b.call('GET', '/courier/rshifts', undefined, c1)).body.mine[0].status, 'active');
   assert.equal((await b.call('POST', '/courier/shift', { on: false }, c1)).status, 409, 'cannot go offline during a shift');
   assert.equal((await b.call('POST', '/courier/rshifts/' + bid + '/cancel', {}, c1)).status, 409, 'cannot cancel a live shift');
+  // watching: the phone sends readings, the server judges them and keeps them
+  { const pt = (la, lo, tok = c1, acc = 10) => b.call('POST', '/courier/rshifts/track', { lat: la, lng: lo, acc }, tok);
+    assert.equal((await pt(95, 3)).status, 400, 'a location that cannot exist is refused'); assert.equal((await pt(6.45, 3.47, c2)).status, 409, 'a courier with no live shift records nothing');
+    assert.equal((await b.call('POST', '/courier/rshifts/track', { lat: 6.45, lng: 3.47 }, t.admin)).status, 403, 'only couriers send readings');
+    assert.equal((await pt(6.4500, 3.4700)).status, 200); NOW += 60000; assert.equal((await pt(6.4700, 3.4700)).status, 200);
+    let bd = (await b.call('GET', '/admin/rshifts/track', undefined, t.admin)).body; const row = bd.rows.find(r => r.b.id === bid); assert.ok(row, 'the live shift is on the board'); assert.equal(row.t.pts.length, 2); assert.ok(row.t.dist > 1000, 'distance adds up'); assert.ok(row.t.maxKmh > 0);
+    assert.equal(row.code, 'too-fast', 'about 2.2 km in a minute (133 km/h) is faster than the limit'); assert.equal((await b.call('GET', '/courier/rshifts/track', undefined, c1)).body.track.bid, bid, 'the courier sees only their own');
+    assert.equal((await b.call('GET', '/courier/rshifts/track', undefined, c2)).body.track, null);
+    assert.equal((await b.call('GET', '/admin/rshifts/track', undefined, c1)).status, 403, 'couriers cannot read the board');
+    assert.equal((await b.call('POST', '/admin/rshifts/track/cfg', { cfg: { pingSec: 1 } }, t.admin)).status, 400, 'settings stay within limits');
+    assert.equal((await b.call('POST', '/admin/rshifts/track/cfg', { cfg: { maxKmh: 200 } }, t.admin)).status, 200); bd = (await b.call('GET', '/admin/rshifts/track', undefined, t.admin)).body; assert.equal(bd.cfg.maxKmh, 200); assert.equal(bd.rows[0].code, 'ok', 'inside the new limit');
+    assert.equal((await b.call('POST', '/admin/rshifts/track/' + bid + '/remind', {}, t.admin)).status, 409, 'nothing wrong, nothing to send');
+    assert.equal((await b.call('POST', '/courier/rshifts/track', { denied: 'off' }, c1)).status, 200); assert.equal((await b.call('GET', '/admin/rshifts/track', undefined, t.admin)).body.rows[0].code, 'location-off');
+    assert.equal((await b.call('POST', '/admin/rshifts/track/' + bid + '/remind', {}, t.admin)).status, 200, 'the admin can send the fixed message');
+    assert.equal((await b.call('POST', '/admin/rshifts/track/' + bid + '/remind', {}, c1)).status, 403);
+    await b.app.dispatchSweep(NOW); const lg = (await b.call('GET', '/admin/rshifts/track', undefined, t.admin)).body.log; assert.ok(lg.some(x => /Location off/.test(x.text)), 'the problem is written down once'); assert.equal(lg.filter(x => /Location off/.test(x.text) && !/Message/.test(x.text)).length, 1);
+    assert.equal((await pt(6.4701, 3.4701)).status, 200); assert.equal((await b.call('GET', '/admin/rshifts/track', undefined, t.admin)).body.rows[0].t.perm, null, 'a fresh reading clears "location off"');
+    await b.call('POST', '/admin/rshifts/track/cfg', { cfg: { maxKmh: 120 } }, t.admin); }
   // end: top up to the guarantee
   NOW = W('14:00') + 60000; await b.app.dispatchSweep(NOW);
   const done = (await b.call('GET', '/courier/rshifts', undefined, c1)).body.mine[0]; assert.equal(done.status, 'done'); assert.equal(done.topUp, 12000); assert.equal(done.earned, 0);
@@ -2685,4 +2715,258 @@ test('services check with a real-style Paystack provider: reports test mode, and
   assert.deepEqual(await good.ping(), { ok: true, mode: 'test' });
   await assert.rejects(() => bad.ping(), /Invalid key/);
   assert.equal((await paystackProvider({ secret: 'sk_live_x', fetchImpl: mk(200) }).ping()).mode, 'live');
+});
+
+test('evidence files: admin only, checked again on the server, same bytes come back, nothing duplicated or swapped', async () => {
+  const b = await boot(), t = await setup(b);
+  const png = 'data:image/png;base64,' + Buffer.from('fake-png-bytes-123').toString('base64');
+  const up = (tok, body) => b.call('POST', '/admin/files', body, tok);
+  const ok1 = await up(t.admin, { fid: 'F12345', name: 'Sealed bag.png', type: 'image/png', url: png }); assert.equal(ok1.status, 200, JSON.stringify(ok1.body)); assert.equal(ok1.body.created, true); assert.equal(ok1.body.size, 18);
+  assert.equal((await up(t.admin, { fid: 'F12345', name: 'Sealed bag.png', type: 'image/png', url: png })).body.created, false, 'the same file twice is accepted without a second copy');
+  assert.equal((await up(t.admin, { fid: 'F12345', name: 'x.png', type: 'image/png', url: 'data:image/png;base64,' + Buffer.from('different').toString('base64') })).status, 409, 'a different file cannot take over an id');
+  assert.equal((await up(t.cust, { fid: 'F99999', name: 'a.png', type: 'image/png', url: png })).status, 403, 'a customer cannot upload'); assert.equal((await up(t.chef, { fid: 'F99998', name: 'a.png', type: 'image/png', url: png })).status, 403);
+  assert.equal((await up(t.admin, { fid: 'F5', name: 'a.exe', type: 'application/x-msdownload', url: 'data:application/x-msdownload;base64,QUJD' })).status, 400, 'programs are refused');
+  assert.equal((await up(t.admin, { fid: 'F55555', name: 'big.mp4', type: 'video/mp4', url: 'data:video/mp4;base64,' + Buffer.alloc(8 * 1024 * 1024 + 1, 1).toString('base64') })).status, 400, 'over 8 MB is refused');
+  assert.equal((await up(t.admin, { fid: '../etc', name: 'a.png', type: 'image/png', url: png })).status, 400, 'a path-like id is refused');
+  const got = await b.call('GET', '/admin/files/F12345', undefined, t.admin); assert.equal(got.status, 200); assert.equal(got.body.url, png); assert.equal(got.body.name, 'Sealed bag.png');
+  assert.equal((await b.call('GET', '/admin/files/F12345', undefined, t.cust)).status, 403, 'a customer cannot read evidence'); assert.equal((await b.call('GET', '/admin/files/NOPE12', undefined, t.admin)).status, 404);
+  const st = (await b.call('GET', '/admin/files', undefined, t.admin)).body; assert.equal(st.count, 1); assert.equal(st.bytes, 18);
+  const au = (await b.call('GET', '/admin/audit', undefined, t.admin)).body; assert.ok(JSON.stringify(au).includes('file:add'), 'adding a file is in the audit trail');
+});
+
+test('Last Call: the server holds the customer money, pays the restaurant only on the pickup code, refunds on cancel or close, and keeps the code private', async () => {
+  const b = await boot(), t = await setup(b);
+  await b.call('POST', '/admin/users', { role: 'restaurant', name: 'Royal', email: 'royal@x.ng', password: 'password123', providerId: 'royal' }, t.admin); const rest = (await b.call('POST', '/auth/login', { email: 'royal@x.ng', password: 'password123' })).body.token;
+  await b.call('POST', '/admin/users', { role: 'restaurant', name: 'Other', email: 'other@x.ng', password: 'password123', providerId: 'other' }, t.admin); const other = (await b.call('POST', '/auth/login', { email: 'other@x.ng', password: 'password123' })).body.token;
+  const bal = async tok => (await b.call('GET', '/me/wallet', undefined, tok || t.cust)).body.balance;
+  await b.call('POST', '/me/wallet/terms', {}, t.cust); const tu = await b.call('POST', '/me/wallet/topup', { amount: 10000 }, t.cust); await b.call('POST', '/payments/confirm', { reference: tu.body.reference }); assert.equal(await bal(), 10000);
+  const bag = { title: 'Evening jollof bag', kind: 'surprise', what: 'Rice, chicken and plantain', qty: 3, price: 1500, value: 4000, from: NOW + 60 * 60000, to: NOW + 3 * 3600000, made: 'cooked today from 12:00', allergens: ['Dairy'], allergensDone: true };
+  assert.equal((await b.call('POST', '/lastcall/bags', bag, t.cust)).status, 403, 'a customer cannot post'); assert.equal((await b.call('POST', '/lastcall/bags', { ...bag, price: 5000 }, rest)).status, 400, 'price must be lower than usual'); assert.equal((await b.call('POST', '/lastcall/bags', { ...bag, allergensDone: false }, rest)).status, 400, 'allergens must be confirmed'); assert.equal((await b.call('POST', '/lastcall/bags', { ...bag, qty: 99 }, rest)).status, 400);
+  const posted = await b.call('POST', '/lastcall/bags', bag, rest); assert.equal(posted.status, 200, JSON.stringify(posted.body)); const bagId = posted.body.bag.id;
+  assert.ok((await b.call('GET', '/lastcall', undefined, t.cust)).body.bags.some(x => x.id === bagId), 'customers see it');
+  assert.equal((await b.call('POST', `/lastcall/bags/${bagId}/reserve`, { qty: 1, allergens: ['Dairy'] }, t.cust)).status, 409, 'an allergy clash blocks it'); assert.equal((await b.call('POST', `/lastcall/bags/${bagId}/reserve`, { qty: 4 }, t.cust)).status, 400, 'at most 3 at a time');
+  const r1 = await b.call('POST', `/lastcall/bags/${bagId}/reserve`, { qty: 2, allergens: [] }, t.cust); assert.equal(r1.status, 200, JSON.stringify(r1.body)); assert.equal(r1.body.claim.total, 3000); assert.equal(await bal(), 7000, 'the wallet is charged at once'); assert.match(r1.body.claim.code, /^\d{4}$/);
+  assert.equal((await b.call('POST', `/lastcall/bags/${bagId}/reserve`, { qty: 2 }, t.cust)).status, 409, 'cannot hold more than the limit or more than are left');
+  const rv = (await b.call('GET', '/lastcall', undefined, rest)).body; assert.equal(rv.claims.length, 1); assert.equal(rv.claims[0].code, undefined, 'the restaurant is never shown the code'); assert.equal((await b.call('GET', '/lastcall', undefined, other)).body.claims.length, 0, 'another restaurant sees nothing');
+  assert.equal((await b.call('GET', '/lastcall', undefined, t.admin)).body.claims[0].code, undefined, 'admins do not see codes either');
+  assert.equal((await b.call('POST', '/lastcall/handover', { code: r1.body.claim.code }, other)).status, 404, 'another restaurant cannot collect it'); assert.equal((await b.call('POST', '/lastcall/handover', { code: r1.body.claim.code }, rest)).status, 409, 'pickup is not open yet');
+  const cancelled = await b.call('POST', `/lastcall/claims/${r1.body.claim.id}/cancel`, {}, t.cust); assert.equal(cancelled.status, 200, 'free cancelling before the cut-off'); assert.equal(await bal(), 10000, 'refunded in full'); assert.equal((await b.call('POST', `/lastcall/claims/${r1.body.claim.id}/cancel`, {}, t.cust)).status, 409, 'not twice');
+  const r2 = (await b.call('POST', `/lastcall/bags/${bagId}/reserve`, { qty: 1 }, t.cust)).body.claim; assert.equal(await bal(), 8500);
+  NOW += 90 * 60000; /* pickup is open, free cancelling has ended */
+  assert.equal((await b.call('POST', `/lastcall/claims/${r2.id}/cancel`, {}, t.cust)).status, 409, 'too late to cancel for free');
+  assert.equal((await b.call('POST', '/lastcall/handover', { code: '0000' }, rest)).status, 404, 'a wrong code does nothing');
+  assert.equal((await b.call('POST', '/lastcall/fee', { pct: 10, why: 'launch fee' }, t.cust)).status, 403); assert.equal((await b.call('POST', '/lastcall/fee', { pct: 10, why: 'short' }, t.admin)).status, 400, 'a reason is required'); assert.equal((await b.call('POST', '/lastcall/fee', { pct: 10, why: 'Launch fee for the pilot' }, t.admin)).status, 200);
+  const ho = await b.call('POST', '/lastcall/handover', { code: r2.code }, rest); assert.equal(ho.status, 200, JSON.stringify(ho.body)); assert.equal(ho.body.claim.fee, 150);
+  assert.equal((await b.call('POST', '/lastcall/handover', { code: r2.code }, rest)).status, 404, 'a code works once');
+  assert.equal((await b.call('GET', '/wallet', undefined, rest)).body.available, 1350, 'the restaurant earns the price less the fee, withdrawable');
+  const r3 = (await b.call('POST', `/lastcall/bags/${bagId}/reserve`, { qty: 1 }, t.cust)).body.claim; assert.equal(await bal(), 7000);
+  const cl = await b.call('POST', `/lastcall/bags/${bagId}/close`, {}, rest); assert.equal(cl.status, 200); assert.equal(cl.body.refunded, 1); assert.equal(await bal(), 8500, 'closing refunds who was holding');
+  const bag2 = (await b.call('POST', '/lastcall/bags', { ...bag, title: 'Second bag', from: NOW + 10 * 60000, to: NOW + 60 * 60000 }, rest)).body.bag; const r4 = (await b.call('POST', `/lastcall/bags/${bag2.id}/reserve`, { qty: 1 }, t.cust)).body.claim;
+  assert.equal((await b.call('POST', `/lastcall/claims/${r4.id}/refund`, { why: 'short' }, t.admin)).status, 400); const ar = await b.call('POST', `/lastcall/claims/${r4.id}/refund`, { why: 'Kitchen flooded, could not cook' }, t.admin); assert.equal(ar.status, 200); assert.equal(await bal(), 8500);
+  const r5 = (await b.call('POST', `/lastcall/bags/${bag2.id}/reserve`, { qty: 1 }, t.cust)).body.claim; assert.equal(await bal(), 7000);
+  NOW += 3 * 3600000; await b.call('GET', '/lastcall', undefined, t.cust); /* the window ended and nobody collected: the food was set aside, so the restaurant keeps the money */
+  const mine = (await b.call('GET', '/lastcall', undefined, t.cust)).body.claims; assert.equal(mine.find(c => c.id === r5.id).status, 'noshow'); assert.equal(await bal(), 7000);
+  assert.equal((await b.call('GET', '/wallet', undefined, rest)).body.available, 1350 + 1350, 'a missed pickup is paid to the restaurant too');
+  const ov = (await b.call('GET', '/admin/overview', undefined, t.admin)).body; assert.deepEqual(ov.problems, [], 'the ledger and wallets still balance: ' + JSON.stringify(ov.problems));
+});
+
+test('chargebacks on server contracts: admin only, money frozen while open, won lifts the freeze, lost returns the held money, big ones need a second admin, hidden from the parties', async () => {
+  const b = await boot(), t = await setup(b), id = await fullFlow(b, t);
+  const act = (tok, cid, action, payload) => b.call('POST', `/contracts/${cid}/actions`, { action, payload }, tok);
+  const get = async (tok, cid) => (await b.call('GET', `/contracts/${cid}`, undefined, tok)).body.contract;
+  assert.equal((await act(t.cust, id, 'chargebackOpen', { reason: 'Bank reversal' })).status, 403, 'a customer cannot open one'); assert.equal((await act(t.chef, id, 'chargebackOpen', { reason: 'x' })).status, 403);
+  assert.equal((await act(t.admin, id, 'chargebackOpen', { reason: '' })).status, 400, 'the bank reason is required');
+  const o = await act(t.admin, id, 'chargebackOpen', { reason: 'Customer disputed with their bank' }); assert.equal(o.status, 200, JSON.stringify(o.body)); const held0 = o.body.contract.escrow.held; assert.ok(held0 > 0); assert.equal(o.body.contract.escrow.frozen, true, 'held money is frozen'); assert.equal(o.body.contract.chargeback.state, 'open');
+  assert.equal((await act(t.admin, id, 'chargebackOpen', { reason: 'again' })).status, 409, 'one at a time'); assert.equal((await act(t.cust, id, 'confirm')).status, 409, 'nothing releases while frozen');
+  assert.equal((await get(t.cust, id)).chargeback, undefined, 'the customer is not shown it'); assert.equal((await get(t.chef, id)).chargeback, undefined, 'nor the chef'); assert.equal((await get(t.admin, id)).chargeback.state, 'open');
+  assert.equal((await act(t.admin, id, 'chargebackWon', { note: '' })).status, 400, 'a decision needs a note');
+  const w = await act(t.admin, id, 'chargebackWon', { note: 'Bank sided with us: delivery proof sent' }); assert.equal(w.status, 200); assert.equal(w.body.contract.escrow.frozen, false); assert.equal(w.body.contract.chargeback.state, 'won'); assert.equal(w.body.contract.escrow.held, held0, 'money is untouched when we win');
+  const o2 = await act(t.admin, id, 'chargebackOpen', { reason: 'Second attempt by the bank' }); assert.equal(o2.status, 200, 'a new one can be opened after the first closed');
+  const lost = await act(t.admin, id, 'chargebackLost', { note: 'Bank sided with the customer' }); assert.equal(lost.status, 200, JSON.stringify(lost.body)); const c2 = lost.body.contract;
+  assert.equal(c2.escrow.held, 0); assert.equal(c2.escrow.refunded, held0, 'the held money was returned'); assert.equal(c2.chargeback.state, 'lost'); assert.ok(['cancelled', 'completed'].includes(c2.status)); assert.equal((await act(t.admin, id, 'chargebackLost', { note: 'again' })).status, 409, 'cannot decide twice');
+  assert.deepEqual((await b.call('GET', '/admin/overview', undefined, t.admin)).body.problems, [], 'the ledger still balances');
+  /* a big loss waits for a second admin when there is one */
+  const id2 = await fullFlow(b, t, 'two'); await act(t.admin, id2, 'chargebackOpen', { reason: 'Large reversal from the bank' });
+  await b.app.db.tx(d => { d.policy = { ...(d.policy || {}), dualAbove: 1 }; });
+  const sec = await b.call('POST', '/admin/users', { role: 'admin', adminRole: 'super', name: 'Second', email: 'second2@x.ng', password: 'password123' }, t.admin); assert.equal(sec.status, 200, JSON.stringify(sec.body)); const s2 = (await b.call('POST', '/auth/login', { email: 'second2@x.ng', password: 'password123' })).body.token;
+  const pend = await act(t.admin, id2, 'chargebackLost', { note: 'Bank sided with the customer' }); assert.equal(pend.status, 200, JSON.stringify(pend.body)); assert.equal(pend.body.pending, true, 'waits for a different admin'); assert.equal((await get(t.admin, id2)).chargeback.state, 'open', 'nothing moved yet');
+  assert.ok(pend.body.approvalId, 'the request is waiting');
+  assert.equal((await b.call('POST', `/admin/approvals/${pend.body.approvalId}/decide`, { ok: true }, t.admin)).status, 403, 'the requester cannot approve their own'); assert.equal((await b.call('POST', `/admin/approvals/${pend.body.approvalId}/decide`, { ok: true }, s2)).status, 200);
+  assert.equal((await get(t.admin, id2)).chargeback.state, 'lost', 'the second admin approved, so it applied');
+});
+
+test('accounts: forgot / reset / change password, and partner applications with approval', async () => {
+  process.env.FV_APP_URL = 'https://app.example.test'; const sent = [];
+  const b = await boot({ notifier: { name: 'fake', async send(m) { sent.push(m); return { sent: true }; } } }); const t = await setup(b);
+  const linkTok = (m, k) => (m.text.match(new RegExp('[?]' + k + '=([A-Za-z0-9_-]+)')) || [])[1];
+  // forgot: same answer for a known and an unknown email; the link works once; the old password stops working
+  await b.call('POST', '/auth/register', { name: 'Ada Obi', email: 'ada@x.ng', password: 'oldpass123' });
+  const f1 = await b.call('POST', '/auth/forgot', { email: 'ada@x.ng' }), f2 = await b.call('POST', '/auth/forgot', { email: 'nobody@x.ng' });
+  assert.equal(f1.status, 200); assert.deepEqual(f1.body, f2.body, 'the reply does not reveal whether the email has an account'); assert.equal(sent.length, 1, 'only the real account gets mail');
+  assert.ok(!JSON.stringify(f1.body).includes(linkTok(sent[0], 'reset')), 'the token is never in the reply');
+  const tok = linkTok(sent[0], 'reset'); assert.ok(tok);
+  assert.equal((await b.call('POST', '/auth/reset', { token: tok, password: 'short' })).status, 400, 'short password refused');
+  assert.equal((await b.call('POST', '/auth/reset', { token: 'x'.repeat(30), password: 'newpass456' })).status, 400, 'a made-up token is refused');
+  const old = (await b.call('POST', '/auth/login', { email: 'ada@x.ng', password: 'oldpass123' })).body.token;
+  assert.equal((await b.call('POST', '/auth/reset', { token: tok, password: 'newpass456' })).status, 200);
+  assert.equal((await b.call('POST', '/auth/reset', { token: tok, password: 'another789' })).status, 400, 'the link works once');
+  assert.equal((await b.call('POST', '/auth/login', { email: 'ada@x.ng', password: 'oldpass123' })).status, 401); const nw = await b.call('POST', '/auth/login', { email: 'ada@x.ng', password: 'newpass456' }); assert.equal(nw.status, 200);
+  assert.equal((await b.call('GET', '/me/wallet', undefined, old)).status, 401, 'sessions from before the reset are ended');
+  // change password needs the current one
+  assert.equal((await b.call('POST', '/auth/change-password', { current: 'wrong-pass', password: 'brandnew111' }, nw.body.token)).status, 401);
+  assert.equal((await b.call('POST', '/auth/change-password', { password: 'brandnew111' }, undefined)).status, 401, 'needs a session');
+  const ch = await b.call('POST', '/auth/change-password', { current: 'newpass456', password: 'brandnew111' }, nw.body.token); assert.equal(ch.status, 200); assert.equal((await b.call('GET', '/me/wallet', undefined, ch.body.token)).status, 200, 'the new session works');
+  assert.equal((await b.call('POST', '/auth/login', { email: 'ada@x.ng', password: 'brandnew111' })).status, 200);
+  // applications
+  sent.length = 0; const ap = await b.call('POST', '/partners/applications', { role: 'courier', name: 'Kunle Bello', email: 'kunle@x.ng', phone: '0803', details: { area: 'Lekki', vehicle: 'bike' } }); assert.equal(ap.status, 200); assert.match(ap.body.ref, /^PA-[0-9A-F]{8}$/); assert.equal(sent.length, 1, 'a confirmation is emailed');
+  assert.equal((await b.call('POST', '/partners/applications', { role: 'courier', name: 'Kunle Bello', email: 'kunle@x.ng' })).status, 409, 'one open application per email');
+  assert.equal((await b.call('POST', '/partners/applications', { role: 'admin', name: 'Eve', email: 'eve@x.ng' })).status, 400, 'only partner roles can apply');
+  assert.equal((await b.call('POST', '/partners/applications', { role: 'chef', name: 'Ada Obi', email: 'ada@x.ng' })).status, 409, 'an existing account cannot apply');
+  assert.equal((await b.call('GET', `/partners/applications/${ap.body.ref}?email=kunle@x.ng`)).body.status, 'pending'); assert.equal((await b.call('GET', `/partners/applications/${ap.body.ref}?email=other@x.ng`)).status, 404, 'status needs the matching email');
+  assert.equal((await b.call('GET', '/admin/partners/applications', undefined, ch.body.token)).status, 403, 'customers cannot see the queue');
+  const q = (await b.call('GET', '/admin/partners/applications?status=pending', undefined, t.admin)).body.list; assert.equal(q.length, 1); assert.equal(q[0].details.area, 'Lekki');
+  assert.equal((await b.call('POST', `/admin/partners/applications/${ap.body.ref}/decide`, { decision: 'info' }, t.admin)).status, 400, 'a question needs text');
+  assert.equal((await b.call('POST', `/admin/partners/applications/${ap.body.ref}/decide`, { decision: 'info', note: 'Please send a clearer photo of your ID' }, t.admin)).status, 200); assert.equal((await b.call('GET', `/partners/applications/${ap.body.ref}?email=kunle@x.ng`)).body.status, 'info');
+  sent.length = 0; const dec = await b.call('POST', `/admin/partners/applications/${ap.body.ref}/decide`, { decision: 'approve' }, t.admin); assert.equal(dec.status, 200); assert.match(dec.body.providerId, /^c-/);
+  assert.equal((await b.call('POST', '/auth/login', { email: 'kunle@x.ng', password: 'anything12345' })).status, 401, 'no one can sign in before choosing a password');
+  const stok = linkTok(sent[0], 'setup'); assert.ok(stok, 'the approval email carries a setup link');
+  assert.equal((await b.call('POST', '/auth/reset', { token: stok, password: 'kunlepass99' })).status, 200); const lg = await b.call('POST', '/auth/login', { email: 'kunle@x.ng', password: 'kunlepass99' }); assert.equal(lg.status, 200); assert.equal(lg.body.user.role, 'courier'); assert.equal(lg.body.user.providerId, dec.body.providerId);
+  assert.equal((await b.call('POST', `/admin/partners/applications/${ap.body.ref}/decide`, { decision: 'approve' }, t.admin)).status, 409, 'cannot approve twice');
+  // a restaurant needs a provider id; a rejected applicant may apply again
+  const r1 = (await b.call('POST', '/partners/applications', { role: 'restaurant', name: 'Bola', business: 'Bola Kitchen', email: 'bola@x.ng' })).body.ref;
+  assert.equal((await b.call('POST', `/admin/partners/applications/${r1}/decide`, { decision: 'approve' }, t.admin)).status, 400, 'no provider id, no approval');
+  assert.equal((await b.call('POST', `/admin/partners/applications/${r1}/decide`, { decision: 'reject', note: 'Kitchen not registered' }, t.admin)).status, 200);
+  assert.equal((await b.call('POST', '/partners/applications', { role: 'restaurant', name: 'Bola', business: 'Bola Kitchen', email: 'bola@x.ng' })).status, 200, 'after a rejection the person may apply again');
+  assert.ok((await b.call('GET', '/admin/audit', undefined, t.admin)).body && true);
+  await b.close(); delete process.env.FV_APP_URL;
+});
+
+test('mail accounts in a row: one that fails rests, the next is used', async () => {
+  const { chainNotifier, notifierFromEnv } = await import('../dist/server.mjs'); let t = 1000; const seen = [];
+  const mk = (name, fail) => ({ name, async send(m) { seen.push(name); if (fail()) throw new Error('quota'); return { sent: true }; } });
+  let aFail = true; const n = chainNotifier([mk('resend', () => aFail), mk('resend2', () => false), mk('brevo', () => false)], { now: () => t });
+  assert.deepEqual(await n.send({ to: 'a@x.ng' }), { sent: true, via: 'resend2' }); assert.deepEqual(seen, ['resend', 'resend2']);
+  seen.length = 0; await n.send({ to: 'a@x.ng' }); assert.deepEqual(seen, ['resend2'], 'the failed account rests and is not tried again at once');
+  t += 3700e3; aFail = false; seen.length = 0; assert.equal((await n.send({ to: 'a@x.ng' })).via, 'resend', 'after the rest it is used again');
+  const none = chainNotifier([mk('x', () => true)], { now: () => t }); const r = await none.send({}); assert.equal(r.sent, false);
+  assert.equal(notifierFromEnv({}).name, 'none'); assert.equal(notifierFromEnv({ RESEND_API_KEY: 'k', FV_ALERT_FROM: 'a@b.ng' }).name, 'resend'); assert.match(notifierFromEnv({ RESEND_API_KEY: 'k', RESEND_API_KEY_2: 'k2', BREVO_API_KEY: 'b', FV_ALERT_FROM: 'a@b.ng' }).name, /^resend>resend>brevo$/);
+});
+
+test('admin mail check says what is missing and can send a test', async () => {
+  delete process.env.FV_APP_URL; const sent = []; const b = await boot({ notifier: { name: 'fake', async send(m) { sent.push(m); return { sent: true, via: 'fake' }; } } }); const t = await setup(b);
+  const m = await b.call('GET', '/admin/mail', undefined, t.admin); assert.equal(m.status, 200); assert.ok(m.body.missing.some(x => /FV_APP_URL/.test(x)), 'it names the missing setting');
+  assert.equal((await b.call('GET', '/admin/mail', undefined, t.cust)).status, 403); const x = await b.call('POST', '/admin/mail/test', { to: 'me@x.ng' }, t.admin); assert.equal(x.body.sent, true); assert.equal(sent[0].to, 'me@x.ng');
+  assert.equal((await b.call('POST', '/admin/mail/test', { to: 'nope' }, t.admin)).status, 400); await b.close();
+});
+
+test('applications: documents and selfie are kept on the server, the bank name is checked there, and approval needs every file looked at', async () => {
+  const b = await boot({ notifier: { name: 'fake', async send() { return { sent: true }; } } }); const t = await setup(b);
+  const png = 'data:image/png;base64,' + Buffer.concat([Buffer.from([0x89]), Buffer.from('PNG\r\n'), Buffer.alloc(40, 1)]).toString('base64'), bad = 'data:image/png;base64,' + Buffer.from('not a picture at all').toString('base64');
+  // bank lookup is done by the server; the mock is labelled simulated and a 0000 account shows a mismatch
+  assert.equal((await b.call('POST', '/bank/resolve', { bank: 'Nowhere', account: '0123456789', name: 'X Y' })).status, 400);
+  const r1 = (await b.call('POST', '/bank/resolve', { bank: 'GTBank', account: '0123456789', name: 'Tola Adeyemi' })).body; assert.equal(r1.match, 'match'); assert.equal(r1.simulated, true);
+  const r2 = (await b.call('POST', '/bank/resolve', { bank: 'GTBank', account: '0123450000', name: 'Tola Adeyemi' })).body; assert.equal(r2.match, 'mismatch');
+  const ch = (await b.call('GET', '/partners/challenge')).body; assert.match(ch.code, /^\d{4}$/);
+  const ap = await b.call('POST', '/partners/applications', { role: 'courier', name: 'Tola Adeyemi', email: 'tola@x.ng', phone: '08030000000', details: {}, bank: { bank: 'GTBank', account: '0123450000' }, challenge: { code: ch.code, proof: ch.proof } }); assert.equal(ap.status, 200); const ref = ap.body.ref;
+  const up = (key, url, email = 'tola@x.ng') => b.call('POST', `/partners/applications/${ref}/files`, { email, key, name: key + '.png', url });
+  assert.equal((await up('id', png, 'other@x.ng')).status, 404, 'a stranger cannot add files'); assert.equal((await up('id', bad)).status, 400, 'a file that is not a picture is refused'); assert.equal((await up('ID!', png)).status, 400);
+  assert.equal((await up('id', png)).status, 200); assert.equal((await up('selfie', png)).status, 200);
+  const list = (await b.call('GET', '/admin/partners/applications', undefined, t.admin)).body.list[0]; assert.equal(list.files.length, 2); assert.equal(list.bank.match, 'mismatch'); assert.equal(list.bank.simulated, true); assert.equal(list.challenge, ch.code); assert.ok(!JSON.stringify(list).includes('base64'), 'the list carries no file bytes');
+  assert.equal((await b.call('GET', `/admin/partners/applications/${ref}/files/id`, undefined, undefined)).status, 401);
+  assert.equal((await b.call('POST', `/admin/partners/applications/${ref}/decide`, { decision: 'approve' }, t.admin)).status, 409, 'cannot approve before opening each document');
+  const v = await b.call('GET', `/admin/partners/applications/${ref}/files/id`, undefined, t.admin); assert.equal(v.status, 200); assert.equal(v.body.url, png); await b.call('GET', `/admin/partners/applications/${ref}/files/selfie`, undefined, t.admin);
+  { const png2 = 'data:image/png;base64,' + Buffer.concat([Buffer.from(png.split(',')[1], 'base64'), Buffer.from('swap')]).toString('base64'); assert.equal((await up('id', png2)).status, 200); assert.equal((await b.call('POST', `/admin/partners/applications/${ref}/decide`, { decision: 'approve', override: 'Account is his wife\'s, confirmed by phone' }, t.admin)).status, 409, 'a document swapped after it was looked at must be opened again'); await b.call('GET', `/admin/partners/applications/${ref}/files/id`, undefined, t.admin); }
+  { const cnt = async () => (await b.call('GET', '/admin/files', undefined, t.admin)).body.count; const c0 = await cnt(); const T0 = NOW; NOW += 2 * 3600e3; assert.equal((await up('selfie', png)).status, 200); await new Promise(r => setTimeout(r, 150)); NOW = T0; assert.equal(await cnt(), c0 - 1, 'the picture that was replaced is removed an hour later'); assert.equal((await b.call('GET', `/admin/partners/applications/${ref}/files/id`, undefined, t.admin)).status, 200, 'the current one is still there'); }
+  assert.equal((await b.call('POST', `/admin/partners/applications/${ref}/decide`, { decision: 'approve' }, t.admin)).status, 400, 'a name mismatch needs a written reason');
+  assert.equal((await b.call('POST', `/admin/partners/applications/${ref}/decide`, { decision: 'approve', override: 'Account is his wife\'s, confirmed by phone' }, t.admin)).status, 200);
+  assert.equal((await up('cac', png)).status, 409, 'closed applications take no more files');
+  { let stopped = 0; for (let n = 0; n < 70; n++) { const r = await b.call('GET', `/admin/partners/applications/${ref}/files/id`, undefined, t.admin); if (r.status === 429) stopped++; } assert.ok(stopped >= 1, 'opening many documents in a few minutes is stopped'); assert.ok(JSON.stringify((await b.call('GET', '/admin/audit', undefined, t.admin)).body).includes('anomaly:bulk-read'), 'and flagged in the audit trail'); }
+});
+
+test('applications: selfie liveness and face match run on the server through a key chain; a declined face needs a written reason', async () => {
+  const { faceFromEnv } = await import('../dist/server.mjs'); const seen = []; let mode = 'ok'; const out = (path, st) => ({ ok: true, status: 200, json: async () => (/passive/.test(path) ? { liveness: { status: st, score: st === 'Approved' ? 91 : 12, warnings: st === 'Approved' ? [] : [{ risk: 'LOW_LIVENESS_SCORE' }] } } : { face_match: { status: st, score: st === 'Approved' ? 88 : 10, warnings: [] } }) });
+  const fx = async (url, o) => { seen.push({ url, key: o.headers['x-api-key'] }); if (o.headers['x-api-key'] === 'k1' && mode !== 'k1ok') return { ok: false, status: 403, json: async () => ({ error: "You don't have enough credits" }) }; return out(url, mode === 'bad' ? 'Declined' : 'Approved'); };
+  const face = faceFromEnv({ DIDIT_API_KEY: 'k1', DIDIT_API_KEY_2: 'k2' }, fx);
+  const b = await boot({ face, notifier: { name: 'fake', async send() { return { sent: true }; } } }); const t = await setup(b);
+  const png = 'data:image/png;base64,' + Buffer.concat([Buffer.from([0x89]), Buffer.from('PNG\r\n'), Buffer.alloc(40, 1)]).toString('base64');
+  const mkApp = async email => { const ap = await b.call('POST', '/partners/applications', { role: 'courier', name: 'Tola Adeyemi', email, phone: '08030000000', details: {} }); const ref = ap.body.ref; for (const k of ['id', 'selfie']) assert.equal((await b.call('POST', `/partners/applications/${ref}/files`, { email, key: k, name: k + '.png', url: png })).status, 200); return ref; };
+  const view = async ref => { for (const k of ['id', 'selfie']) await b.call('GET', `/admin/partners/applications/${ref}/files/${k}`, undefined, t.admin); };
+  const r1 = await mkApp('a1@x.ng'); let l = (await b.call('GET', '/admin/partners/applications', undefined, t.admin)).body.list.find(x => x.ref === r1); assert.equal(l.face.liveness, 'Approved'); assert.equal(l.face.match, 'Approved'); assert.ok(seen.some(x => x.key === 'k2'), 'the second account took over when the first was out of credit'); assert.equal(seen.filter(x => x.key === 'k1').length, 1, 'the empty account rested');
+  await view(r1); assert.equal((await b.call('POST', `/admin/partners/applications/${r1}/decide`, { decision: 'approve' }, t.admin)).status, 200);
+  mode = 'bad'; const r2 = await mkApp('a2@x.ng'); await view(r2); l = (await b.call('GET', '/admin/partners/applications', undefined, t.admin)).body.list.find(x => x.ref === r2); assert.equal(l.face.liveness, 'Declined');
+  assert.equal((await b.call('POST', `/admin/partners/applications/${r2}/decide`, { decision: 'approve' }, t.admin)).status, 400); assert.equal((await b.call('POST', `/admin/partners/applications/${r2}/decide`, { decision: 'approve', override: 'Seen in person at the office' }, t.admin)).status, 200);
+});
+
+test('phone codes by text message, BVN/NIN checks without storing the number, and native phone push', async () => {
+  const { smsFromEnv, idFromEnv, fcmFromEnv } = await import('../dist/server.mjs'); const crypto = await import('node:crypto');
+  const texts = []; let smsDown1 = true; const sfx = async (u, o) => { const j = JSON.parse(o.body); texts.push(j); if (j.api_key === 'T1' && smsDown1) return { ok: false, status: 403, json: async () => ({ message: 'no credit' }) }; return { ok: true, status: 200, json: async () => ({ code: 'ok', message_id: 'm1' }) }; };
+  const dojah = []; const dfx = async (u, o) => { dojah.push({ u: String(u), h: o.headers }); const q = new URL(u); if (q.pathname.endsWith('/kyc/bvn')) return { ok: true, status: 200, json: async () => ({ entity: { bvn: { status: true }, first_name: { status: q.searchParams.get('first_name') === 'TOLA', confidence_value: 100 }, last_name: { status: true, confidence_value: 100 } } }) }; return { ok: true, status: 200, json: async () => ({ entity: { first_name: 'Tola', last_name: 'Adeyemi' } }) }; };
+  const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }); const fcmCalls = []; const ffx = async (u, o) => { fcmCalls.push(String(u)); if (/oauth2/.test(u)) return { ok: true, status: 200, json: async () => ({ access_token: 'AT', expires_in: 3600 }) }; return { ok: true, status: 200, json: async () => ({}) }; };
+  const sms = smsFromEnv({ TERMII_API_KEY: 'T1', TERMII_API_KEY_2: 'T2', TERMII_SENDER: 'FoodVerse' }, sfx), idc = idFromEnv({ DOJAH_APP_ID: 'a', DOJAH_SECRET: 's' }, dfx), fcm = fcmFromEnv({ FCM_SERVICE_ACCOUNT: JSON.stringify({ project_id: 'p1', client_email: 'x@p1.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) }) }, ffx);
+  const b = await boot({ sms, idc, fcm, notifier: { name: 'fake', async send() { return { sent: true }; } } }); const t = await setup(b);
+  assert.equal((await b.call('POST', '/auth/phone/send', { phone: '12345' })).status, 400);
+  assert.equal((await b.call('POST', '/auth/phone/send', { phone: '0803 000 0001' })).status, 200); const code = /code is (\d{6})/.exec(texts[texts.length - 1].sms)[1]; assert.equal(texts.at(-1).to, '2348030000001'); assert.equal(texts.at(-1).channel, 'dnd'); assert.ok(texts.some(x => x.api_key === 'T2'), 'second account used when the first is refused');
+  assert.equal((await b.call('POST', '/auth/phone/verify', { phone: '08030000001', code: '000000' })).status, 400); const v = await b.call('POST', '/auth/phone/verify', { phone: '08030000001', code }); assert.equal(v.status, 200); assert.ok(v.body.proof);
+  assert.equal((await b.call('POST', '/auth/phone/verify', { phone: '08030000001', code })).status, 400, 'a code works once');
+  { assert.equal((await b.call('POST', '/auth/phone/send', { phone: '0803 000 0003' })).status, 200); const c3 = /code is (\d{6})/.exec(texts[texts.length - 1].sms)[1]; for (let n = 0; n < 5; n++) assert.equal((await b.call('POST', '/auth/phone/verify', { phone: '08030000003', code: '000000' })).status, 400); assert.equal((await b.call('POST', '/auth/phone/verify', { phone: '08030000003', code: c3 })).status, 400, 'five wrong tries lock the number even for the right code'); assert.equal((await b.call('POST', '/auth/phone/send', { phone: '0803 000 0003' })).status, 200); assert.equal((await b.call('POST', '/auth/phone/verify', { phone: '08030000003', code: c3 })).status, 400, 'asking for a new code does not clear the lock'); }
+  const ap = await b.call('POST', '/partners/applications', { role: 'courier', name: 'Tola Adeyemi', email: 'tola2@x.ng', phone: '08030000001', phoneProof: v.body.proof, details: {}, identity: { type: 'bvn', number: '22222222222' } }); assert.equal(ap.status, 200);
+  const ap2 = await b.call('POST', '/partners/applications', { role: 'courier', name: 'Tola Adeyemi', email: 'tola3@x.ng', phone: '08030000002', phoneProof: v.body.proof, details: {}, identity: { type: 'nin', number: '12345678901' } });
+  const list = (await b.call('GET', '/admin/partners/applications', undefined, t.admin)).body.list; const A1 = list.find(x => x.ref === ap.body.ref), A2 = list.find(x => x.ref === ap2.body.ref);
+  assert.equal(A1.phoneVerified, true); assert.equal(A2.phoneVerified, false, 'a proof for another number does not count'); assert.equal(A1.identity.result, 'match'); assert.equal(A1.identity.last4, '2222'); assert.equal(A2.identity.result, 'match'); assert.ok(!JSON.stringify(list).includes('22222222222') && !JSON.stringify(list).includes('12345678901'), 'the full number is never kept');
+  assert.equal(dojah[0].h.AppId, 'a');
+  // native push
+  const cu = (await b.call('POST', '/auth/register', { name: 'P Q', email: 'pq@x.ng', password: 'password123' })).status; assert.equal(cu, 200); const tok = (await b.call('POST', '/auth/login', { email: 'pq@x.ng', password: 'password123' })).body.token;
+  assert.equal((await b.call('POST', '/push/native', { token: 'short' }, tok)).status, 400); assert.equal((await b.call('POST', '/push/native', { token: 'fcm-device-token-1234567890-abcdef', platform: 'android' }, tok)).status, 200);
+  const me = (await b.call('GET', '/me', undefined, tok)).body; const uid_ = me.id || (me.user || {}).id; const pn = await b.call('POST', '/push/notify', { userId: uid_, title: 'Order ready', body: 'Your food is ready' }, t.admin); assert.equal(pn.status, 200); assert.equal(pn.body.sent, 1); assert.ok(fcmCalls.some(u => /projects\/p1\/messages:send/.test(u)));
+  const st = (await b.call('GET', '/admin/mail', undefined, t.admin)).body; assert.equal(st.sms.accounts.length, 2); assert.equal(st.identity.provider, 'dojah'); assert.equal(st.nativePush.devices, 1);
+});
+
+test('service accounts page: super admin only, paste and switch on or off, secrets never come back, groups can be turned off, server and site addresses take effect', async () => {
+  const b = await boot({ notifier: { name: 'fake', async send() { return { sent: true }; } } }); const t = await setup(b);
+  assert.equal((await b.call('GET', '/admin/accounts')).status, 401);
+  const cu = await b.call('POST', '/auth/register', { name: 'C D', email: 'cd@x.ng', password: 'password123' }); const ct = (await b.call('POST', '/auth/login', { email: 'cd@x.ng', password: 'password123' })).body.token; assert.equal((await b.call('GET', '/admin/accounts', undefined, ct)).status, 403);
+  const g = async () => (await b.call('GET', '/admin/accounts', undefined, t.admin)).body; const grp = (x, id) => x.groups.find(y => y.id === id);
+  assert.equal(grp(await g(), 'sms').live, 0);
+  assert.equal((await b.call('POST', '/admin/accounts', { service: 'termii', fields: { key: 'TLKEY1234567890', sender: '' } }, t.admin)).status, 400, 'every field is required');
+  const a1 = await b.call('POST', '/admin/accounts', { service: 'termii', label: 'Termii main', fields: { key: 'TLKEY1234567890', sender: 'FoodVerse' }, activate: false }, t.admin); assert.equal(a1.status, 200); assert.equal(a1.body.enabled, false); assert.equal(a1.body.masked, '••••7890');
+  assert.ok(!JSON.stringify(await g()).includes('TLKEY1234567890'), 'the key is never sent back'); assert.equal(grp(await g(), 'sms').live, 0, 'saved but off: not used');
+  assert.equal((await b.call('POST', '/admin/accounts', { service: 'termii', fields: { key: 'TLKEY1234567890', sender: 'FoodVerse' } }, t.admin)).status, 409, 'no duplicates');
+  assert.equal((await b.call('POST', `/admin/accounts/${a1.body.id}`, { enabled: true }, t.admin)).status, 200); assert.equal(grp(await g(), 'sms').live, 1, 'switched on by hand');
+  const a2 = await b.call('POST', '/admin/accounts', { service: 'termii', label: 'Termii backup', fields: { key: 'TLKEY-SECOND-ACCOUNT', sender: 'FoodVerse' }, activate: true }, t.admin); assert.equal(grp(await g(), 'sms').live, 2, 'activated on paste: a dynamic number of accounts');
+  await b.call('POST', '/admin/service-groups/sms', { on: false }, t.admin); assert.equal(grp(await g(), 'sms').live, 0); assert.equal(grp(await g(), 'sms').on, false); assert.equal((await b.call('POST', '/auth/phone/send', { phone: '08030000009' })).status, 503, 'turned off means no texts');
+  await b.call('POST', '/admin/service-groups/sms', { on: true }, t.admin); assert.equal(grp(await g(), 'sms').live, 2); await b.call('POST', `/admin/accounts/${a2.body.id}/delete`, {}, t.admin); assert.equal(grp(await g(), 'sms').live, 1);
+  assert.equal((await b.call('POST', '/admin/accounts', { service: 'fcm', fields: { json: '{"a":1}' } }, t.admin)).status, 400); assert.equal((await b.call('POST', '/admin/accounts', { service: 'resend', fields: { key: 'short', from: 'x@y.z' } }, t.admin)).status, 400);
+  const r1 = await b.call('POST', '/admin/accounts', { service: 'resend', fields: { key: 're_abcdefghijklmnop', from: 'FoodVerse <no-reply@x.ng>' }, activate: true }, t.admin); assert.equal(r1.status, 200); assert.equal(grp(await g(), 'mail').live, 1);
+  // server copies and websites
+  assert.deepEqual((await b.call('GET', '/public/servers')).body.servers, []); assert.equal((await b.call('POST', '/admin/accounts', { service: 'server', fields: { url: 'http://insecure.example.com' } }, t.admin)).status, 400, 'http is refused for a server address');
+  const s1 = await b.call('POST', '/admin/accounts', { service: 'server', fields: { url: 'https://api-2.onrender.com/' }, activate: true }, t.admin); assert.equal(s1.status, 200); assert.deepEqual((await b.call('GET', '/public/servers')).body.servers, ['https://api-2.onrender.com']);
+  await b.call('POST', '/admin/accounts', { service: 'site', fields: { url: 'https://shop.pages.dev' }, activate: true }, t.admin); const pre = await fetch(`http://127.0.0.1:${b.port}/auth/login`, { method: "OPTIONS", headers: { origin: 'https://shop.pages.dev', 'access-control-request-method': 'POST' } }); assert.equal(pre.headers.get('access-control-allow-origin'), 'https://shop.pages.dev');
+  await b.call('POST', '/admin/service-groups/servers', { on: false }, t.admin); assert.deepEqual((await b.call('GET', '/public/servers')).body.servers, []);
+  const aud = (await b.call('GET', '/admin/audit', undefined, t.admin)).body; assert.ok(JSON.stringify(aud).includes('service-account:add')); assert.ok(!JSON.stringify(aud).includes('TLKEY1234567890'));
+  assert.ok((await g()).infra.version);
+});
+
+
+test('admin sessions: idle sign-out, refused requests are audited, bulk document reading is stopped and flagged', async () => {
+  process.env.FV_ADMIN_IDLE_MIN = '30';
+  const b = await boot(), t = await setup(b); process.env.FV_ADMIN_IDLE_MIN = '0';
+  const T0 = NOW;
+  /* idle: a plain read does not keep the session alive, an action or the "I am here" call does */
+  assert.equal((await b.call('GET', '/me', undefined, t.admin)).status, 200);
+  NOW = T0 + 20 * 60e3; assert.equal((await b.call('GET', '/me', undefined, t.admin)).status, 200, 'within 30 minutes');
+  NOW = T0 + 29 * 60e3; assert.equal((await b.call('POST', '/me/active', {}, t.admin)).status, 200, 'the page says it is in use');
+  NOW = T0 + 55 * 60e3; assert.equal((await b.call('GET', '/me', undefined, t.admin)).status, 200, 'the last sign of use was 26 minutes ago');
+  NOW = T0 + 90 * 60e3; const gone = await b.call('GET', '/me', undefined, t.admin); assert.equal(gone.status, 401); assert.match(gone.body.error, /inactivity/);
+  assert.equal((await b.call('GET', '/me', undefined, t.admin)).status, 401, 'the old token stays dead');
+  const re = await b.call('POST', '/auth/login', { email: 'admin@x.ng', password: 'adminpass1' }); assert.equal(re.status, 200); assert.equal((await b.call('GET', '/me', undefined, re.body.token)).status, 200, 'signing in again works');
+  /* a token cannot be forged: a changed signature, or a changed role with the old signature, is refused */
+  { const [pl, sg] = t.cust.split('.'); const asAdmin = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(pl, 'base64url').toString()), role: 'admin' })).toString('base64url'); assert.equal((await b.call('GET', '/admin/overview', undefined, asAdmin + '.' + sg)).status, 401); assert.equal((await b.call('GET', '/me', undefined, pl + '.' + sg.slice(0, -2) + 'AA')).status, 401); }
+  /* customers are never timed out this way */
+  assert.equal((await b.call('GET', '/me', undefined, t.cust)).status, 200);
+  /* refused request is audited once a minute at most */
+  NOW = T0; const adm = re.body.token;
+  const before = (await b.call('GET', '/admin/audit', undefined, adm)).body; const n0 = JSON.stringify(before).split('auth:denied').length - 1;
+  assert.equal((await b.call('GET', '/admin/overview', undefined, t.cust)).status, 403);
+  assert.equal((await b.call('GET', '/admin/overview', undefined, t.cust)).status, 403);
+  const after = JSON.stringify((await b.call('GET', '/admin/audit', undefined, adm)).body); assert.equal(after.split('auth:denied').length - 1, n0 + 1, 'one line for the repeat within a minute'); assert.ok(after.includes('GET /admin/overview'));
 });

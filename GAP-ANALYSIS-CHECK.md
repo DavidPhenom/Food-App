@@ -824,3 +824,150 @@ More rows respect the same permissions as before (owner/manager-only rows stay h
 **Bug found and fixed (the intermittent test failure).** The live-update stream could write to a connection that had already closed, which on a real server can crash the process. It now checks first and drops closed connections. Server tests pass 6 runs in a row (they passed only most runs before).
 
 **Still cannot be proven from here:** real Neon, Render, Cloudflare, Paystack, push to a physical phone, Lagos wake-up time. Use the one-click check after deploying.
+
+## Round 135: portable database, backend-decides audit, hacker tests, automatic off-site copies
+
+**Database that survives a change of provider.** Only ordinary Postgres is used (plain tables, plain SQL), so any Postgres host works. `node server/dist/server.mjs copy-db <from> <to>` moves everything between any two Postgres addresses or the file store, reads it back from the new place, compares every collection and fails if anything differs; it refuses a non-empty target unless `--force`. Tested file→Postgres→file with quotes, emoji and large data.
+
+**Automatic copies in different places.** After every backup (scheduled or by button) the server encrypts it (AES-256-GCM, `FV_BACKUP_KEY`) and sends it to **GitHub** (private repo) and **Google Drive** (own folder, only the app's own files), keeps one on the **server disk** if set, and `tools/pull-backups.mjs` pulls the newest encrypted copy to **your computer** using a token that can fetch nothing else. One destination failing never stops the others; errors never contain tokens; nothing leaves unencrypted (no key = nothing sent). Admin → Backups and Outside services show each place and the last result. `restore-backup <file.fvb> <database>` restores from any copy, checked. Tested with stand-ins for GitHub and Google (upload, pruning, failure isolation, no secrets in errors, tampered file refused). **Not checked against real GitHub or Google** (this machine cannot reach them): token permissions, the Google consent steps and file-size behaviour. Google can expire a key after 7 days if the consent app is left in "testing"; the guide says to publish it.
+
+**Is everything decided by the server?** Yes for all money and state: the server recomputes totals from its own menu, checks balances inside a guarded write, verifies payments with the provider, and the app's numbers are only claims. The app is local-first: it may show an order or balance for a moment before the server answers, and corrects itself (an order the server refuses is marked "not sent"). That is display only; no money moves from the app. If you want money screens to show nothing until the server confirms, say so (small UX change).
+
+**Hacker tests (13 new, `server/test/security.test.mjs`).** Self-made admin on sign-up; forged/expired/other-key/half-finished/revoked tokens; wrong, huge and odd top-up amounts; fake, repeated and parallel payment confirmations; Paystack webhooks (unsigned, wrongly signed, not-yet-paid, repeated); four simultaneous orders against one balance; tampered prices, quantities, fees, discounts, tips; reading or doing other people's things; withdrawals (too much, negative, parallel); oversized and malformed bodies, `__proto__` tricks, wrong methods, path tricks; sign-in guessing; request limits behind a proxy with forged headers; push-address abuse; security headers and cross-site access; start-up refusal of fake payments.
+
+**Holes found and closed this round.**
+1. Without a Paystack key the server silently used fake payments that top up wallets for free. It now refuses to start unless `FV_ALLOW_MOCK_PAYMENTS=1`, warns loudly, and the check page labels it.
+2. Push addresses accepted any https address (could aim the server at internal services). Now only real push services.
+3. Behind a host's proxy every visitor looked like one address, so limits would punish everyone together. Now counts the real visitor (`FV_TRUST_PROXY`) and ignores forged headers; added a general per-visitor limit.
+4. A request body of `null`, `[]` or a number caused a server error instead of a refusal.
+5. A payment notice that arrived before the provider confirmed was remembered as handled, so the retry was ignored. Now remembered only after success.
+6. Tokens kept working after a password change; now revoked. Added HSTS, no-framing, no-referrer, request timeouts, `__proto__` stripping.
+7. The live-update stream could write to a closed connection (earlier round).
+
+**Not checked / needs outside help.** Real Neon, Render, Cloudflare, Paystack, GitHub, Google; push to a real phone; Lagos wake-up time. These are developer-written tests, not an independent penetration test: get one before real customers (see `docs/SECURITY.md`). The one-time test failure seen once in `run sheet reaches rostered helpers` did not repeat in more than ten later runs; cause not found.
+
+**Still needed from you:** logo, domain, store app id; decide whether money screens should wait for the server before showing anything; for production, your choice of paid always-on host.
+
+**Added the same round: settings and database keep-warm.**
+* The Theme/Font card is gone from the top of every Settings screen (customer, restaurant, courier, chef, caterer, crew, partner). Theme, Font and Text size are only in the **Appearance** row (tabs inside).
+* **Database keep-warm.** One tiny demo query every 4 minutes on its own connection into its own table `fv_keepalive`; demo rows delete themselves after 15 minutes; never touches real tables (tested: the real data version and size did not change across pings, real writes still work); never started by tests; a failed ping is ignored and reported. It runs only while people used the app in the last hour and at most 10 warm hours a day, because Neon Free has 100 compute-hours a month and a 24-hour ping would exhaust them in about 17 days and then suspend the database (checked in Neon's published limits). Health-check pings do not count as use. Admin → Outside services shows the count. Not checked against real Neon (its sleep and wake behaviour).
+
+## Round 136: money screens wait for the server (decision made)
+
+**Decision: money is confirmed by the server before it is shown; everything else stays instant.** This is how professional payment apps work: browsing, typing and moving around feel instant, but a balance, "paid", "order placed" and a payout only appear once the server has said so. A slow moment is better than showing money that did not move.
+
+**What changed (live server only; the offline demo is unchanged).**
+* An order starts as **"Confirming your order…"** with a note that nothing is charged and the kitchen sees nothing yet. It becomes "Order placed" only when the server accepts it.
+* Paying from the wallet **no longer deducts locally**. The balance changes only when the server answers, then the app reloads the server's balance. A refused order shows "Not charged" and the wallet stays as it was, with a plain message.
+* Restaurant withdrawals already waited for the server. **Courier, chef and caterer withdrawals were still recorded only on the device**, so on a live server they would have shown a payout that never happened. They are now refused with a plain message ("paid out by the FoodVerse team while the app is in live testing") instead of faking it.
+
+**Tested** (`t_confirm_live.mjs`, against a real local server): in-between state is "confirming, not paid" and the balance has not moved; after the answer the balance equals the server's; a refused order shows not sent, not charged, wallet unchanged on both sides; courier payout refused. The server also correctly refused my first test order because a local-only discount did not match the server's offers, which shows the server, not the app, decides.
+
+**Not finished (open item, needs your decision).** Courier, chef and caterer payouts are not wired to the server yet. Wiring them needs each role's earnings to be read from the server and paid out through Paystack transfers, with the same approvals as restaurants. Until then they are paid manually by your team in the test stage. Say if you want that built next.
+
+## Round 137: chef, caterer and courier payouts go through the server
+
+**Chefs.** On a live server the chef's balance is now read from the server (released escrow less withdrawals) and shown as the server's number, not a local tally. Withdrawing posts to `/wallet/withdraw` with the saved bank (10-digit account, bank code from the list), waits for the server's answer, then re-reads the balance and the payout history. Over-withdrawing, a bad account, and payout holds are refused with a plain message and nothing changes on screen. The server's `GET /wallet` now also returns the last 30 withdrawals for every provider role.
+
+**Caterers.** Their screen was already wired to the server; the old refusal wrapper no longer touches them in practice.
+
+**Couriers: wired now (correcting my earlier note).** I had said couriers had no provider id on the server. Checking the code: accounts made by an admin or a fleet already get one, and the server already credits delivery pay, tips and bonuses to it when the courier enters the customer's code. What was really missing was the courier app reading and withdrawing from that wallet. Now: the courier's balance and payout history are read from the server, and a withdrawal posts to `/wallet/withdraw` and waits for the answer, exactly like the chef. The server also now works out the wallet id itself (`walletPid`): an account with no provider id uses the same `c-<account id>` the pay is credited to, so a courier can never be locked out of money that was credited to them. **A rider who belongs to a fleet company is paid by that fleet** (the server credits the fleet's wallet), so they get a plain message: "Your fleet company pays you. Ask them for your payout."
+
+**Known limits.** The server takes whole naira and a ₦1,000 minimum, so a balance of ₦740 cannot be withdrawn until it grows (this holds for every role). A payout above the dual-approval limit waits for an admin, as before.
+
+**Tested.** `t_confirm_live.mjs` (real local server): courier and chef balances equal the server's (0), not the local 77,777 / 99,999; chef balance equals the server's (0) not the local 99,999; over-withdraw refused; bad account refused before sending; a withdrawal posts the right amount, account and bank code and the balance is re-read; same checks for the courier. Server suite 136/136 (adds chef history, and a courier wallet test: delivery pay lands in the wallet, another courier sees none, below-minimum refused, over-withdraw refused, withdrawal accepted, history shown).
+
+## Round 138: caterer home upgrades, and a money audit of "what still runs only on the device"
+
+**Caterer home.** Added three small things under "Needs you now" and "Next": two money tiles (Ready to withdraw, Helper pay still to settle; both open the wallet), a "Coming up" list with the next three events after the first (with how ready each is), and quick buttons for Helper slots, My team and Wallet.
+
+**Audit method.** Server: 261 routes already cover auth, orders, wallets, withdrawals, groups, loyalty, bookings, chef and catering contracts, crew, shifts, HR, disputes, backups and admin. On the app side every action that moves money or settles a contract was checked to see whether, while linked to a live server, it goes to the server or is refused.
+
+**Result.**
+- All chef and catering contract actions go to the server except three; those three are now refused on a server contract: `settleNoDeal` (the server's own timer settles it), `catFast`, and HR "recover from wallet" (it deducted from a balance the server holds, so it only changed the screen). The local clock (`tick`) already skips server items.
+- **Live-money tripwire (new).** While linked to a server, any change to a wallet or earnings balance on the device that is not a read-back from the server is recorded (`window.__fvMoneyLocal` and a console line `FV-MONEY-LOCAL`). All 20 live-server browser suites and the live store test ran with it on: no unexpected local balance change was found. The only entries in the store test are the test's own deliberate seeding.
+- `t_confirm_live.mjs` now also proves HR recovery is refused while live.
+
+**Still on the device only (none of these move money):** order and booking chats, case evidence files, courier health readings on a second phone, Last Call reservations (refused while live), chargebacks on server contracts (refused while live: "not built yet"). These stay listed as next backend steps. A tripwire catching nothing means the paths exercised are clean, not that every path was exercised.
+
+## Round 139: the five "device only" items from Round 138, done
+
+**A correction first.** I listed order and booking chats as device-only. That was wrong: chats were already on the server (`/chat/:thread`). Nothing to build there.
+
+**Case evidence files (server).** Admin-only routes `POST/GET /admin/files`. Type allow-list, 8 MB per file, a total cap (`FV_FILES_MAX_MB`), sha256 computed by the server, a second upload with the same id but different bytes is refused (409), every add is audited. Stored as blobs (Postgres `fv_blob`, or `blobs/` in file mode). Copy-db and restore carry them with a read-back hash check. Off-site backups embed files only up to `FV_BACKUP_FILES_MAX_MB` (default 20); the backup log says how many were included and how many were left out, so a big evidence set is never silently missing from a backup. The device uploads, then drops its own copy and fetches from the server when someone opens it.
+
+**Last Call (server).** Post, close, reserve, cancel, hand-over with the 4-digit code, no-show sweep, admin close/refund, fee setting. The reserve debits the wallet into escrow; hand-over pays the restaurant less the Last Call fee; cancel and close refund through the ledger. The rules (limits, windows) are shared code, so the app and the server cannot disagree. Restaurant and admin never see the code. The "refused while live" wrapper is gone.
+
+**Chargebacks on server contracts (server).** Open, won, lost are contract actions. Open freezes what is held; while open, confirm / release / cancel / refund / resolve are refused (no double payout). Lost returns held money to the customer and records the unrecovered part as a loss. Admin only, needs the `resolve` permission, and a loss at or above the dual-approval limit goes to a second admin (or emergency access if there is no other approver). Customers and providers never see the chargeback record. The "not built yet" wrapper is gone; the admin screen sends to the server and mirrors its answer.
+
+**Courier shift watching (server).** Readings, speed and distance, "why not counted as active" and the fixed messages now run on the server's clock. The phone only sends readings (or "location off"). Admin board and settings read from the server, so a second phone and the admin console see the same record. A courier only sees their own live shift. The "second device will not see the readings" note is obsolete.
+
+**Tests.** Server: 114 pass (new: evidence files, Last Call, chargebacks incl. second-admin approval, shift watching). Store test: chef/courier payouts, Last Call, evidence, chargebacks, shift watching all go to the server and change no balance locally.
+
+**Naming.** The name was written in about 440 places, not one. `scripts/rename-brand.sh "NewName"` changes the display name everywhere (dry run first, then `--apply`). It leaves lower-case technical names (storage keys, `@foodverse.app` demo accounts, file names) alone so saved data keeps working; change those once the real domain is known.
+
+**Still not verifiable from here:** real Neon / Render / Cloudflare / Paystack / GitHub / Google, real phone push, wake-up timing in Lagos, and an independent penetration test (my own tests are not one). Payout success paths were checked against stand-in replies, not a real Paystack transfer.
+
+**Found by the regression and fixed:** the per-visitor request limit (600 a minute) was reached by one browser holding several linked roles with the live stream off (a refresh is about 11 small requests every 4 s per person, so about 165 a minute each; the browser tests ran up to 1,450 a minute). Real phones also often share one address on a mobile network, so the default is now 1500 a minute (`FV_RATE_LIMIT`); the test run sets it much higher. Login attempts are still limited to 8 a minute per address and account, unchanged. A stale test server left running on port 8813 also caused one false failure; it was killed.
+
+## Round 140: accounts made on the server (from the deployment review)
+
+Checked the review against the code. Confirmed and fixed: sign-up was device-only; the main login only tried the server for helpers; "forgot password" and "choose password" were device-only with no server route; partner applications and approvals never reached the server; the Live server box asked people for a server address.
+
+**Server:** `POST /auth/forgot`, `/auth/reset`, `/auth/change-password` (one-time tokens, only the hash is stored, 30 minutes for reset, 3 days for first password; the reply never reveals whether an email has an account; a reset or change ends older sessions). `POST /partners/applications` (public, rate-limited, one open application per email), `GET /partners/applications/:ref?email=` (applicant status), admin list and `decide` (approve creates the login with an unusable password plus a one-time "choose your password" email; reject and ask-for-more send the note by email). A placeholder `FV_SECRET` is refused at start-up.
+
+**App:** with `api` set in `config.js`, sign-up creates the account on the server first; login asks the server who the person is and opens the right area (admins still use the admin console); forgot / reset use the emailed link (`?reset=` / `?setup=`); change password goes to the server; partner apply goes to the server and the admin queue reads it from there; the Settings "Live server" box becomes a plain account status line. With `production: true`: demo accounts, sample Google/Apple buttons and the sample phone-code step are hidden; the helper-server box starts collapsed.
+
+**Already fine or covered:** proxy addresses (`FV_TRUST_PROXY=1`, now in the setup docs and `.env.example`); short safe message for a bad `DATABASE_URL`.
+
+**Not done (be clear about it):**
+- No email is sent until you add a mail key and `FV_APP_URL`; links in emails are untested against a real inbox.
+- Bank-name match, selfie/liveness and phone/email codes are still simulated in preview; in production the sample phone-code step is skipped, but real verification needs providers.
+- Customer profile (allergies, goals, addresses) is not yet saved at sign-up on the server beyond what already syncs.
+- Issue 10 partly fixed: the server no longer writes to Neon when nothing changed (so it can idle). The one-minute sweep timing is unchanged. Issue 12 (free-plan sleep) needs paid hosting before real money is held.
+
+## Round 141: more than one hosting account, one database, no clash
+
+**Built.** Several copies of the server can share one PostgreSQL database. A lease row in the database (decided by the database's own clock) lets exactly one copy answer; the others reply "standing by" and write nothing. The first request to a standby takes over when the holder stops or its lease runs out, after reloading what the old holder saved (a counter tells it when the holder changed, so it never serves stale data). A stopped copy hands over at once. The lease is renewed only by real requests, so an idle server does not keep Neon awake. Every save is still version-checked as a second guard. `/health` answers on all copies and shows `active`. The app accepts several addresses in `config.js`, skips a copy that is standing by or down, remembers the working one, and never repeats a money action that might already have reached a copy.
+
+**Tests.** Two real copies on one Postgres: only one answers; the standby writes nothing; clean hand-over keeps all data; a returning old copy stands by; a copy that dies without saying goodbye is replaced after the lease runs out with all data intact. App test: skips a standing-by copy, switches, and does not resend a POST that may have gone through.
+
+**Not possible, and what to do instead.** Separate Neon accounts are separate databases; running two live would split balances, so there is no automatic Neon failover. The docs give a planned switch (restore the latest backup into the second Neon account, change `DATABASE_URL`). Not tested against real Render accounts (only local copies on one Postgres). Free Render copies still sleep; the client wakes the one it asks, and the first request after a sleep is slow. Failover after a crash takes up to `FV_LEASE_SEC` (120 s).
+
+
+## Round 142: mail accounts, database mirror, documents on the server, real bank-name lookup, staff sign-in, complete backups
+
+**Built and tested.**
+- **Mail:** several Resend/Brevo accounts in a chain; a failing one rests an hour. Admin mail check sends a test.
+- **Two Neon accounts:** `DATABASE_URL_2` is mirrored in the background (only changed parts); on an outage-type error the server writes everything it holds to the second database, switches, and a restarted or standby copy picks the newer database, never the stale one. Test: a real database is made unreachable, the next write lands on the second, nothing lost.
+- **Applicant documents and selfie:** uploaded to the server (type and content checked, 5 MB each, stored once, fingerprinted), shown to admins in the application drawer, included in backups. Approval is refused until the approving admin has opened every file (recorded in the audit). The selfie carries a signed one-time code the applicant writes on paper, so an old photo is useless.
+- **Bank name:** the server asks Paystack who owns the account and compares names itself; the app's own answer is never used. A mismatch needs a written reason from the admin, recorded.
+- **Staff sign-in:** one page at `/admin` (password then authenticator code, server-checked). In production the demo shell, demo accounts and the "Open as" bar are gone.
+- **Backups with nothing left out:** every evidence/application file is its own encrypted off-site object, sent once; the main backup holds a manifest (id, size, fingerprint); restore refuses if any file is missing or damaged; failures are shown and retried; the old size cap is gone.
+- Also: gzip for large replies, `version` in `/health`, CI workflow, optional keep-alive workflow, `UPDATING.md`, `render.yaml` entries.
+
+**Not done / cannot be proven here (be clear).**
+- **Selfie liveness and selfie-to-ID face match** run on the server through Didit when `DIDIT_API_KEY` is set (several keys tried in turn; tested only against a stand-in, and the real service's accuracy on Nigerian IDs is unproven; sandbox keys always say Approved). Without a key a person compares by eye. A declined result needs a written reason to approve. **BVN/NIN** lookups are not built. Check Didit's terms before relying on several free accounts. Bank-name lookup is real only with a Paystack key; in test mode it is labelled simulated.
+- Real Neon, Render, Cloudflare, Paystack, GitHub, Drive and email delivery were tested only against local stand-ins. First live run should use Admin → Outside services → Check now.
+- Mirror limit: changes made in the last minutes before a hard crash of the whole server process (when the primary was already down) can be lost; backups cover the rest.
+- Neon Free hours (about 100 CU-hours) cannot keep one database awake 24 hours; the mirror gives a second account's hours, and the server lets the database sleep when idle.
+- Backend areas still not built: BVN/NIN lookup, real phone/SMS code sending, live push to phones, store-app (Android/iOS) builds, an independent penetration test, paid-tier hosting for customer money, customer profile details (allergies, goals, addresses) beyond what already syncs at sign-up.
+
+## Round 143: the "not built" list, worked through
+
+**Built and tested here (against stand-ins):**
+- **Text-message codes** (Termii, several accounts, DND route): 6-digit code kept only as a hash, 10 minutes, 5 tries, rate limits, signed proof carried by the application; admin sees whether the phone was proved.
+- **BVN / NIN** (Dojah, several accounts): checked by the server; the number is never stored (last 4 digits and result only); a non-match needs a written reason. The client no longer claims "face check passed" or "name matched" in live mode.
+- **Native phone push** (Firebase HTTP v1 with a service account, no libraries): token registration, send, dead-token cleanup; the app registers itself inside the Capacitor shell. Several `FV_CORS` addresses supported (website plus the store app).
+- **Store builds:** `android.yml` (debug APK, signed AAB with a keystore), `ios.yml` (Mac runner), `docs/STORE-APPS.md`.
+- **Security:** `scripts/selfscan.mjs` (20 outsider checks, passes on the local server), weekly ZAP scan workflow, `docs/SECURITY.md` unchanged. `scripts/live-check.mjs` reports every outside service from the real server and sends a test email.
+- **Paid hosting:** `render.paid.yaml`, upgrade checklist in the setup guide.
+
+**Cannot be fixed from here, by nature (stays with you):**
+- An **independent penetration test** is by definition done by someone else. The self-scan and ZAP are cheap, regular checks, not a substitute.
+- **Paid hosting** is a purchase and a switch you make; the files are ready.
+- **Didit accuracy on Nigerian IDs, real email delivery, real SMS delivery, BVN/NIN answers, Firebase delivery, store review** can only be proven with your real keys and phones; `live-check.mjs` and the 50-applicant calibration steps are how to prove them.
+- Store accounts (Google US$25, Apple US$99/year) and a Firebase project are yours to open.
+
+## Round 144: Service accounts page
+Super-admin-only admin page (Platform → Service accounts): paste keys for email, SMS, BVN/NIN, face check, phone push, extra server copies and websites; switch on right away or save only; per-account and whole-service switches; up to 10 accounts per service; keys encrypted at rest and never returned; audit-logged; chains rebuild live. Tested (permissions, no secret leakage, duplicates, on/off effect, CORS and server-list effect). Limit: Neon, Render and Cloudflare accounts themselves cannot be created or re-pointed from inside the app (a second Neon URL stays in `DATABASE_URL_2`; the page shows status and the mirror switch).

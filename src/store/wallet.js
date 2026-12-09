@@ -1,5 +1,5 @@
 import { r2, addM, subM, ltM } from '../data/money.js';
-import { S, set } from './core';
+import { S, set, setSrv } from './core';
 import { A } from './actions';
 import { pushN, cartTotals } from './selectors';
 import * as DN from '../data/dine.js';
@@ -14,7 +14,8 @@ const W = s => s.wallet || { balance: 0, tx: [] };
 const n0 = v => '₦' + Number(v).toLocaleString('en-NG');
 export const pickupCreditOf = s => (s.admin && s.admin.cfg && s.admin.cfg.pickupCredit != null ? Number(s.admin.cfg.pickupCredit) : DEFAULT_PICKUP_CREDIT);
 const add = (s, kind, amount, ref, why) => { const w = W(s), balance = addM(w.balance, amount); return { ...s, wallet: { ...w, balance, tx: [{ id: 'WT-' + (w.tx.length + 1), ts: Date.now(), kind, amount, balance, ref: ref || null, why }, ...w.tx].slice(0, 200) } }; };
-const pull = async role => { if (role !== 'customer' || !live()) return; const r = await req('GET', '/me/wallet', null, 'customer'); if (r && typeof r.balance === 'number') set(s => ({ ...s, wallet: { ...(s.wallet || {}), balance: r.balance, tx: r.tx || [], server: true, termsAt: r.termsAccepted ? ((s.wallet && s.wallet.termsAt) || Date.now()) : null, frozen: !!r.frozen, limits: r.limits || {} }, walletCredit: r.pickupCredit })); };
+A.walletRefresh = () => pull('customer').catch(() => {});
+const pull = async role => { if (role !== 'customer' || !live()) return; const r = await req('GET', '/me/wallet', null, 'customer'); if (r && typeof r.balance === 'number') setSrv(s => ({ ...s, wallet: { ...(s.wallet || {}), balance: r.balance, tx: r.tx || [], server: true, termsAt: r.termsAccepted ? ((s.wallet && s.wallet.termsAt) || Date.now()) : null, frozen: !!r.frozen, limits: r.limits || {} }, walletCredit: r.pickupCredit })); };
 export const limitsOf = s => (s.wallet && s.wallet.server ? s.wallet.limits : null) || { maxBalance: (s.admin.cfg || {}).walletMaxBalance || null, maxTopup: (s.admin.cfg || {}).walletMaxTopup || null, dailyTopup: (s.admin.cfg || {}).walletDailyTopup || null };
 export { add, pull as pullWallet };
 export function install_wallet() {
@@ -51,7 +52,7 @@ export function install_wallet() {
     if (a && a.payId === 'wallet') {
       const pickup = a.mode === 'pickup' || a.mode === 'dinein', t = cartTotals(S, a.addressId, pickup), need = t.total + (pickup ? 0 : (a.tip || 0));
       if (W(S).balance < need) return { error: 'Your wallet has ₦' + W(S).balance.toLocaleString('en-NG') + ' and this needs ₦' + need.toLocaleString('en-NG') + '. Add money first.' };
-      set(s => ({ ...s, ui: { ...s.ui, walletPaying: true } })); let r; try { r = po({ ...a, payId: (S.user.payments[0] || {}).id }); } finally { set(s => ({ ...s, ui: { ...s.ui, walletPaying: false } })); } if (r && r.ok) set(s => { let n = add(s, 'spend', -need, r.id, 'Paid for ' + r.id); return { ...n, orders: n.orders.map(o => (o.id === r.id ? { ...o, payWallet: true, pay: 'Paid from wallet' } : o)) }; }); return r;
+      set(s => ({ ...s, ui: { ...s.ui, walletPaying: true } })); let r; try { r = po({ ...a, payId: (S.user.payments[0] || {}).id }); } finally { set(s => ({ ...s, ui: { ...s.ui, walletPaying: false } })); } if (r && r.ok && live()) set(s => ({ ...s, orders: s.orders.map(o => (o.id === r.id ? { ...o, payWallet: true, pay: 'Confirming with the server' } : o)) })); /* live: the balance only changes when the server says so */ else if (r && r.ok) set(s => { let n = add(s, 'spend', -need, r.id, 'Paid for ' + r.id); return { ...n, orders: n.orders.map(o => (o.id === r.id ? { ...o, payWallet: true, pay: 'Paid from wallet' } : o)) }; }); return r;
     }
     return po(a); }; }
   const back = (id, why) => { const o = S.orders.find(x => x.id === id); if (o && o.payWallet && o.mine && !o.walletRefunded && (o.status === 'cancelled' || o.status === 'declined')) set(s => ({ ...add(s, 'refund', o.total, id, 'Refund: ' + why), orders: s.orders.map(x => (x.id === id ? { ...x, walletRefunded: true } : x)) })); };

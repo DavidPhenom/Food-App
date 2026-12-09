@@ -5,6 +5,14 @@ import * as AD from '../../data/autodispatch';
 import { useAdmin, Badge, Btn, Card, Kpi, Table, Field, Switch } from './ui';
 
 const STATE = { offering: ['blue', 'Offered'], pool: ['amber', 'Open to all riders'], escalated: ['red', 'Needs a person'], taken: ['green', 'Taken'] };
+function VehLimits({ edit }) {
+  const cur = A.autoOffer.vehLimits(), [l, setL] = useState(null), c = l || cur;
+  const save = () => { const r = A.autoOffer.setVehLimits(l); if (r && r.error) return toast(r.error, 'error'); setL(null); toast('Vehicle limits saved'); };
+  const F = (k, label) => <Field label={label} hint="Whole number, 1 to 200"><input className="av-input" type="number" data-testid={'vl-' + k} value={c[k]} disabled={!edit} onChange={e => setL({ ...c, [k]: e.target.value })} /></Field>;
+  return (<div><div className="av-grid2">{F('Any', 'Bicycle can carry up to')}{F('Motorbike', 'Motorbike can carry up to')}{F('Tricycle', 'Tricycle can carry up to')}</div>
+    <div className="xs muted" style={{ margin: '6px 0' }}>Anything above the tricycle limit needs a car.</div>
+    {edit && l && <Btn kind="pri" onClick={save}>Save limits</Btn>}</div>);
+}
 export default function AutoOffer() {
   const { s, can } = useAdmin(), saved = AD.cfgOf(s.admin && s.admin.dispatch), [f, setF] = useState(null), c = f || saved, edit = can('*') || can('orders'), now = Date.now();
   const board = A.autoOffer.board(), resp = A.autoOffer.responses(), names = Object.keys(resp);
@@ -35,6 +43,9 @@ export default function AutoOffer() {
       <b className="sm">How much each factor counts</b><div className="xs muted" style={{ marginBottom: 6 }}>Any numbers work: they are shared out as percentages.</div>
       <div className="av-grid2">{AD.WEIGHTS.map(([k, label]) => <Field key={k} label={label + ' (' + Math.round((Number(c.weights[k]) || 0) / tot * 100) + '%)'}><input className="av-input" type="number" value={c.weights[k]} disabled={!edit} onChange={e => upW(k, e.target.value)} /></Field>)}</div>
       <div className="av-note" style={{ marginTop: 10 }}>Distance uses the rider's last shared position when the kitchen has a location. Otherwise it uses the place grouping from Dispatch places. A rider who refuses or lets the timer run out is not asked again for that order.</div>
+    </Card>
+    <Card title="Which vehicle carries how much" sub="How many items a size usually carries. Orders above a limit are only shown to riders on the next size up. A kitchen can still choose differently.">
+      <VehLimits edit={edit} />
     </Card>
     <Card title="How riders answer offers" sub="Offers made, taken, declined and not answered. A figure needs 3 offers." pad={false}><Table rows={names.map(n => ({ id: n, ...resp[n] }))} empty="No offers have been answered yet." cols={[{ k: 'n', h: 'Rider', r: r => <b>{r.id}</b> }, { k: 'o', h: 'Offered', r: r => r.offered }, { k: 't', h: 'Taken', r: r => r.taken }, { k: 'd', h: 'Declined', r: r => r.declined }, { k: 'x', h: 'No answer', r: r => r.timeout }, { k: 'p', h: 'Answer rate', r: r => r.pct == null ? '—' : r.pct + '%' }]} /></Card>
   </div>);

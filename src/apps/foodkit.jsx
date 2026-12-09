@@ -18,13 +18,19 @@ export function MatchPill({ d, user }) {
 }
 
 /* One dish row, used on home, search, restaurant and favourites. */
+export const sayNaira = n => `${Number(n || 0).toLocaleString('en-NG')} naira`;
+export const dishSay = (d, s) => { const r = restOf(d.rest), cf = conflictsOf(d, s.user), lvl = (s.ui.access || {}).detail || 'normal', warn = cf.length ? ` Contains ${cf.join(' and ')}, which you avoid.` : '';
+  if (lvl === 'brief') return `${d.name}, ${sayNaira(d.price)}.${d.on ? '' : ' Not available.'}${warn}`;
+  const more = lvl === 'detailed' ? `${d.desc || d.blurb ? ' ' + (d.desc || d.blurb) + '.' : ''}${(d.al || []).length ? ' Allergens: ' + d.al.join(', ') + '.' : ' No listed allergens.'}` : '';
+  return `${d.name}, from ${r ? r.short : 'the restaurant'}, ${sayNaira(d.price)}.${d.on ? '' : ' Not available now.'}${warn}${more} Double tap to open.`; };
+export const restSay = (r, s) => `${r.name}, ${r.cuisine}, ${r.area}. ${restOpen(s, r.id) ? 'Open now' : 'Closed now'}. Rated ${r.rating}, about ${r.time} minutes. Double tap to open.`;
 export function DishRow({ d, s, onOpen }) {
   const nav = useNav(), r = restOf(d.rest), fav = s.user.favourites.includes(d.id), cf = conflictsOf(d, s.user);
   const open = () => { A.ui({ dish: d.id }); onOpen ? onOpen(d) : nav.go('detail', { id: d.id }); };
   return (
     <div className="card row" style={{ padding: 10, gap: 12, opacity: d.on ? 1 : .6 }}>
-      <button type="button" className="row grow" style={{ gap: 12, textAlign: 'left', minWidth: 0 }} onClick={open} aria-label={`Open ${d.name}`}>
-        <div style={{ width: 76, height: 76, borderRadius: 16, overflow: 'hidden', flex: 'none', position: 'relative' }}><Art k={d.art} photo={d.photo} h={76} />{!d.on && <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.45)', color: '#fff', fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center' }}>Sold out</div>}</div>
+      <button type="button" className="row grow" style={{ gap: 12, textAlign: 'left', minWidth: 0 }} onClick={open} aria-label={`Open ${d.name}`} aria-description={dishSay(d, s)}>
+        <div aria-hidden="true" style={{ width: 76, height: 76, borderRadius: 16, overflow: 'hidden', flex: 'none', position: 'relative' }}><Art k={d.art} photo={d.photo} h={76} />{!d.on && <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.45)', color: '#fff', fontSize: 11, fontWeight: 700, display: 'grid', placeItems: 'center' }}>Sold out</div>}</div>
         <div style={{ minWidth: 0 }}>
           <b style={{ fontSize: 15, lineHeight: 1.2, display: 'block' }}>{d.name}</b>
           <div className="xs muted" style={{ margin: '2px 0 6px' }}>{r.short} · <span className="num">{naira(d.price)}</span></div>

@@ -1,3 +1,4 @@
+import * as VH from './vehicle.js';
 /* Automatic pick-up offers. The system ranks the riders who are online and free by merit, offers the job to ONE rider at a time with a short timer,
    and passes it to the next rider if they refuse or let the timer run out. When nobody is left it either opens the job to every online rider
    ("pool") or tells a dispatch supervisor ("supervisor"), so a job is never stuck without a person knowing. Pure functions: the server and the
@@ -21,7 +22,7 @@ const clamp = v => Math.max(0, Math.min(100, v));
 /* riders: [{ id, name, online, km (to the kitchen, or null), near (0..1 from shared place, or null), busy (jobs now), kpi (courierkpi.kpis), rating (1..5 or null), resp (0..100 or null), vehicle, suspended }] */
 export function rankAuto(order, riders, cfg, { now = Date.now(), kmh = 22, skip = [] } = {}) {
   const c = cfgOf(cfg), readyIn = Math.max(0, ((order.readyAt || 0) - now) / 60000), W = c.weights, tot = Object.values(W).reduce((t, v) => t + v, 0) || 1;
-  return riders.filter(r => r.online !== false && !r.suspended && !skip.includes(r.id) && (c.allowBusy || !r.busy) && !(c.maxKm > 0 && r.km != null && r.km > c.maxKm) && !(c.minRating > 0 && r.rating != null && r.rating < c.minRating)).map(r => {
+  return riders.filter(r => r.online !== false && !r.suspended && VH.canCarry(r.vehicle, VH.needOf(order)) && !skip.includes(r.id) && (c.allowBusy || !r.busy) && !(c.maxKm > 0 && r.km != null && r.km > c.maxKm) && !(c.minRating > 0 && r.rating != null && r.rating < c.minRating)).map(r => {
     const eta = r.km == null ? null : r.km / kmh * 60, k = r.kpi || {};
     const p = { eta: eta == null ? (r.near != null ? Math.round(r.near * 100) : 50) : clamp(100 - Math.abs(eta - readyIn) * 4), load: r.busy ? clamp(100 - r.busy * 60) : 100,
       success: k.failPct != null ? clamp(100 - k.failPct) : 60, rating: r.rating == null ? 60 : clamp((r.rating - 1) / 4 * 100), onTime: k.onTimePct != null ? k.onTimePct : 60,

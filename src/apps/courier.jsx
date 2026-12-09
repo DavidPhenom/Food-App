@@ -4,10 +4,12 @@ import EmergencyCard from './emergency';
 import { ShiftBanner, ShiftsScreen } from './courshifts';
 import { StorageCard } from '../core/storage';
 import StandingCard from './standing';
-import { AppearanceRow, ThemeStrip } from '../core/themes';
+import { AppearanceRow } from '../core/themes';
+import * as VH from '../data/vehicle';
+import * as RC from '../data/ratecard';
 import { useNow } from '../core/now';
 import { MyWork, MyWorkRow } from './mywork';
-import { LiveConnect } from './account';
+import { LiveConnect, PushSwitch } from './account';
 import React, { useEffect, useRef, useState } from 'react';
 import * as FLD from '../data/fleets';
 import * as CP from '../data/courierpay';
@@ -136,8 +138,9 @@ function Jobs() {
         {jobs.map(o => <div key={o.id} className="card col" style={{ padding: 14, gap: 8 }}>
           <div className="row between"><b>{where(o)}</b><b className="num">{naira(o.courierFee)}</b></div>
           <div className="sm muted">to {o.dropArea} · {(o.dist || 0).toFixed(1)} km · {o.items.reduce((t, i) => t + i.q, 0)} items</div>
-          <div className="row" style={{ gap: 6 }}>{o.allergy && <Pill kind="warn" icon="alert">Allergy order</Pill>}<Pill>{o.status === 'ready' ? 'Ready now' : 'Preparing'}</Pill></div>
+          <div className="row" style={{ gap: 6 }}>{o.allergy && <Pill kind="warn" icon="alert">Allergy order</Pill>}<Pill>{o.status === 'ready' ? 'Ready now' : 'Preparing'}</Pill>{VH.needOf(o) !== 'Any' && <Pill icon="bike">{VH.needOf(o) === 'Car' ? 'Car needed' : VH.needOf(o) + ' or bigger'}</Pill>}</div>
           <RateLines o={o} />
+          {(() => { const vl = o.kind === 'chef' ? null : RC.vehicleLine(A.rateCard.now(), o.dist, (s.courier.vehicle || {}).type); return vl ? <div className="xs muted" data-testid="vehicle-pay">On your {vl.vehicle.toLowerCase()}: {vl.amt > 0 ? '+' : '−'}{naira(Math.abs(vl.amt))} ({vl.amt > 0 ? 'added by FoodVerse' : 'taken off the delivery pay'})</div> : null; })()}
           <button type="button" className="btn sm" style={{ width: '100%' }} disabled={busy || !s.courier.online} onClick={() => { A.acceptJob(o.id); toast('Job accepted'); nav.replace('kactive', { order: o.id }); }}>Accept job</button>
         </div>)}
       </div>
@@ -345,7 +348,6 @@ function Profile() {
   return (
     <Page title="Profile">
       <div className="pad col" style={{ gap: 14 }}>
-        <ThemeStrip />
         <div className="card row" style={{ padding: 16, gap: 14 }}><Avatar init="CA" hue={210} s={58} /><div className="grow"><b style={{ fontSize: 17 }}>{c.name}</b><div className="xs muted">{c.vehicle.type} · {c.vehicle.plate}</div></div><Pill kind={c.online ? 'ok' : ''}>{c.online ? 'Online' : 'Offline'}</Pill></div>
         <EmergencyCard />
         <List>
@@ -355,7 +357,7 @@ function Profile() {
         </List>
         <List><AppearanceRow /><ListRow icon="bell" title="Notifications" onClick={() => nav.go('knotifs')} /><ListRow icon="help" title="Help and support" onClick={() => nav.go('khelp')} /></List>
         <StorageCard />
-        <div className="card col" style={{ padding: 16, gap: 8 }}><b>Live server</b><LiveConnect email={s.session.email || ''} name={c.name} /></div>
+        <div className="card col" style={{ padding: 16, gap: 8 }}><b>Phone notifications</b><PushSwitch /><LiveConnect email={s.session.email || ''} /></div>
         <List><ListRow icon="out" title="Sign out" danger chevron={false} onClick={() => setOut(true)} /></List>
       </div>
       {out && <Confirm title="Sign out?" text="You will go offline." confirm="Sign out" onConfirm={() => { A.setOnline(false); A.logout(); }} onClose={() => setOut(false)} />}

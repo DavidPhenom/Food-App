@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { A } from '../../store';
 import { toast } from '../../core/ui';
 import { ACCEPT, MAX_COUNT, MAX_EACH, humanSize, readFiles, kindOf, openFile } from '../../core/attach';
@@ -18,12 +18,16 @@ export function FilePick({ value = [], onChange, label = 'Attach files' }) {
   return (<div data-testid="filepick"><input ref={ref} type="file" multiple accept={ACCEPT} onChange={add} aria-label={label} style={{ display: 'none' }} data-testid="file-input" /><Btn sm icon="plus" onClick={() => ref.current && ref.current.click()} disabled={busy || value.length >= MAX_COUNT}>{busy ? 'Reading…' : label}</Btn> <span className="av-hint">Pictures, PDFs, recordings, videos or documents. Up to {MAX_COUNT} files, {humanSize(MAX_EACH)} each.</span>{err && <div role="alert" style={{ color: 'var(--danger)', fontSize: 13, marginTop: 6 }}>{err}</div>}{value.length > 0 && <ul className="av-plain" style={{ marginTop: 8 }}>{value.map((f, i) => <li key={i} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><span className="grow" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{f.name} <span className="av-hint">· {humanSize(f.size)}</span></span><Btn sm aria-label={'Remove ' + f.name} onClick={() => onChange(value.filter((_, j) => j !== i))}>Remove</Btn></li>)}</ul>}</div>);
 }
 /* shows the evidence files of any record: pictures inline, players for audio and video, a button for PDFs and documents */
+function useRemoteFile(fid, have) { const [u, setU] = useState(null); useEffect(() => { if (have || !A.srv || !A.srv.fetchFile) return; let live = true; A.srv.fetchFile(fid).then(x => { if (live && x) setU(x); }); return () => { live = false; }; }, [fid, have]); return have || u; }
 export function EvFiles({ files }) {
   const { s } = useAdmin(), store = (s.admin || {}).caseFiles || {};
-  return (<div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>{files.map(f => { const url = store[f.fid], k = kindOf(f.type), meta = <span className="sub">{f.name} · {humanSize(f.size)}</span>;
-    if (!url) return <div key={f.fid} className="sub">{f.name} · {humanSize(f.size)} (the file is on another device)</div>;
-    const file = { ...f, url };
-    return (<div key={f.fid}>{k === 'image' && <img src={url} alt={f.name} style={{ maxWidth: 200, maxHeight: 140, borderRadius: 8, display: 'block' }} />}{k === 'audio' && <audio controls src={url} style={{ maxWidth: '100%' }} />}{k === 'video' && <video controls src={url} style={{ maxWidth: 260, maxHeight: 160, borderRadius: 8 }} />}<div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>{meta}<button type="button" className="av-btn sm" data-testid="open-file" onClick={() => { if (!openFile(file)) toast('Could not open the file', 'error'); }}>{k === 'pdf' ? 'Open PDF' : 'Open or save'}</button></div></div>); })}</div>);
+  return (<div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>{files.map(f => <EvFile key={f.fid} f={f} have={store[f.fid]} />)}</div>);
+}
+function EvFile({ f, have }) {
+  const url = useRemoteFile(f.fid, have), k = kindOf(f.type), meta = <span className="sub">{f.name} · {humanSize(f.size)}</span>;
+  if (!url) return <div className="sub">{f.name} · {humanSize(f.size)} (the file is on another device)</div>;
+  const file = { ...f, url };
+  return (<div>{k === 'image' && <img src={url} alt={f.name} style={{ maxWidth: 200, maxHeight: 140, borderRadius: 8, display: 'block' }} />}{k === 'audio' && <audio controls src={url} style={{ maxWidth: '100%' }} />}{k === 'video' && <video controls src={url} style={{ maxWidth: 260, maxHeight: 160, borderRadius: 8 }} />}<div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>{meta}<button type="button" className="av-btn sm" data-testid="open-file" onClick={() => { if (!openFile(file)) toast('Could not open the file', 'error'); }}>{k === 'pdf' ? 'Open PDF' : 'Open or save'}</button></div></div>);
 }
 export function FormAsk({ title, text, fields, onYes, onNo, label = 'Save', init = {}, children }) {
   const [v, setV] = useState(init);

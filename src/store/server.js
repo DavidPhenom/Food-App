@@ -1,7 +1,8 @@
 import { chefOf } from './selectors';
 import * as PL from '../engine/plan';
 import { DISHES, RESTAURANTS, CHEFS, EXTRAS } from '../data/seed';
-import { S, hooks, set, sub } from './core';
+import { S, hooks, set, setSrv, sub } from './core';
+import { configuredApis, adoptApi } from '../core/config';
 import { SEED_IDS, admLog, by, cateringOf, enterRest, patchOrder, pushN, restId, restOf } from './selectors';
 import { hrSync } from './hr';
 import * as ED from '../data/events';
@@ -10,6 +11,7 @@ import { A } from './actions';
 import { hours } from './seed';
 import { DENY, allow } from './gov';
 import { dayDrop } from './dayaddr';
+import { BANK_CODE } from '../core/format';
 
 
 
@@ -19,8 +21,23 @@ import { dayDrop } from './dayaddr';
    and the screen refreshes from the server's answer. Food orders, couriers and wallets stay in the browser demo. */
 const srvHooks = { error: () => {}, info: () => {} };
 /* A restaurant signed in to the server shows the server's balance (orders, deposits, kitchen and catering income, less withdrawals and payroll) instead of its own tally. */
-async function restBalPull() { if (!SV || !tokenOf('restaurant')) return; try { const r = await req('GET', '/wallet', undefined, 'restaurant'); if (r && typeof r.available === 'number') set(s => ({ ...s, rest: { ...s.rest, balance: r.available, balanceServer: true, ...(Array.isArray(r.history) ? { payouts: r.history.map(h => ({ id: h.id, ts: h.ts, amount: h.amount, status: h.status === 'paid' ? 'Paid' : ['failed', 'rejected', 'reversed'].includes(h.status) ? 'Failed' : 'Processing', ...(['failed', 'rejected', 'reversed'].includes(h.status) ? { returned: true } : null) })) } : {}) } })); } catch (e) { /* the next refresh tries again */ } }
-const extraSync = [role => (role === 'restaurant' ? restBalPull() : undefined)];   // other areas (fleets) add their own refresh here
+async function restBalPull() { if (!SV || !tokenOf('restaurant')) return; try { const r = await req('GET', '/wallet', undefined, 'restaurant'); if (r && typeof r.available === 'number') setSrv(s => ({ ...s, rest: { ...s.rest, balance: r.available, balanceServer: true, ...(Array.isArray(r.history) ? { payouts: r.history.map(h => ({ id: h.id, ts: h.ts, amount: h.amount, status: h.status === 'paid' ? 'Paid' : ['failed', 'rejected', 'reversed'].includes(h.status) ? 'Failed' : 'Processing', ...(['failed', 'rejected', 'reversed'].includes(h.status) ? { returned: true } : null) })) } : {}) } })); } catch (e) { /* the next refresh tries again */ } }
+/* A chef or courier signed in to the server shows the server's balance (pay released less withdrawals) instead of a local tally. */
+const payStatus = h => (h.status === 'paid' ? 'Paid' : ['failed', 'rejected', 'reversed'].includes(h.status) ? 'Failed' : 'Processing');
+const acctPull = (role, key) => async function () { if (!SV || !tokenOf(role)) return; try { const r = await req('GET', '/wallet', undefined, role); if (r && typeof r.available === 'number') setSrv(s => ({ ...s, [key]: { ...s[key], balance: r.available, balanceServer: true, ...(Array.isArray(r.history) ? { payouts: r.history.map(h => ({ id: h.id, ts: h.ts, amount: h.amount, status: payStatus(h) })) } : {}) } })); } catch (e) { /* the next refresh tries again (a fleet rider has no wallet: the fleet pays them) */ } };
+const chefBalPull = acctPull('chef', 'chefAcct'), courierBalPull = acctPull('courier', 'courier');
+/* Evidence files: each one picked on this device is sent to the server (which re-checks it and keeps it in its own table); once the server has it, this device drops its copy. A failed send stays queued and is retried on the next sync. */
+let filesBusy = false;
+async function filesSync() { if (filesBusy || !srvOn() || !tokenOf('admin')) return; const a0 = S.admin || {}, ids = Object.keys(a0.caseFiles || {}); if (!ids.length) return; filesBusy = true;
+  try { for (const fid of ids) { const url = (S.admin.caseFiles || {})[fid], m = (S.admin.caseFileMeta || {})[fid] || {}; if (!url) continue;
+    try { await req('POST', '/admin/files', { fid, name: m.name || 'file', type: m.type || (/^data:([^;,]*)/.exec(url) || [])[1] || 'application/octet-stream', url }, 'admin'); } catch (e) { if (e && /kind of file|8 MB|empty|could not be read|different file/i.test(String(e.message))) { /* the server will never take this one: keep it here, say so once */ } continue; }
+    setSrv(s => { const c = { ...(s.admin.caseFiles || {}) }, cm = { ...(s.admin.caseFileMeta || {}) }; if (c[fid] === url) { delete c[fid]; delete cm[fid]; } return { ...s, admin: { ...s.admin, caseFiles: c, caseFileMeta: cm } }; }); } } finally { filesBusy = false; } }
+const fileCache = new Map();
+/* opens a file by id: this device's copy first, else the server's */
+function fetchFile(fid) { const loc = (S.admin.caseFiles || {})[fid]; if (loc) return Promise.resolve(loc); if (fileCache.has(fid)) return Promise.resolve(fileCache.get(fid)); if (!srvOn() || !tokenOf('admin')) return Promise.resolve(null); return req('GET', '/admin/files/' + encodeURIComponent(fid), undefined, 'admin').then(r => { if (fileCache.size > 12) fileCache.delete(fileCache.keys().next().value); fileCache.set(fid, r.url); return r.url; }).catch(() => null); }
+/* Last Call: the server's bags and reservations (the customer's own with their code), kept on this device only to draw the screens. */
+async function lcPull() { if (!srvOn()) return; const role = S.session && S.session.role; if (!['customer', 'restaurant', 'admin'].includes(role) || !tokenOf(role)) return; try { const r = await req('GET', '/lastcall', undefined, role); set(s => ({ ...s, lastcall: { ...(s.lastcall || { bags: [], claims: [], log: [] }), bags: r.bags || [], claims: r.claims || [], feePct: r.feePct || 0 } })); } catch (e) { /* the next sync tries again */ } }
+const extraSync = [role => ((role === 'customer' || role === 'restaurant' || role === 'admin') ? lcPull() : undefined), role => (role === 'admin' ? filesSync() : undefined), role => (role === 'restaurant' ? restBalPull() : role === 'chef' ? chefBalPull() : role === 'courier' ? courierBalPull() : undefined)];   // other areas (fleets) add their own refresh here
 const SVK = 'fv.srv';
 const svSave = v => { try { v ? sessionStorage.setItem(SVK, JSON.stringify(v)) : sessionStorage.removeItem(SVK); } catch (e) { /* private window */ } };
 let SV = (() => { try { return JSON.parse(sessionStorage.getItem(SVK) || 'null'); } catch (e) { return null; } })(); const setSV = v => { SV = v; };
@@ -45,11 +62,29 @@ async function ensureAwake(base) {
   })().finally(() => { w.p = null; });
   await w.p;
 }
+/* If the copy of the server we are talking to is standing by or unreachable, try the other copies named in config.js. They share one database, and a sign-in token works on all of them.
+   Only a standing-by answer (never processed) or a read is repeated elsewhere; a money action that may have reached a copy is not sent twice. */
 async function rawReq(base, method, path, body, token) {
+  const b0 = base.replace(/\/$/, '');
+  try { return await rawReq1(base, method, path, body, token); }
+  catch (e) {
+    const gone = e && e.message === 'Cannot reach the server.', standby = e && e.standby; if (!gone && !standby) throw e;
+    const alts = configuredApis().filter(a => a !== b0); if (!alts.length) throw e;
+    for (const alt of alts) {
+      if (method !== 'GET' && !standby) { try { const h = await fetch(alt + '/health').then(r => r.json()); if (h && h.ok && h.active !== false) { adopt(alt); } } catch (x) { /* try the next */ } continue; }
+      try { const j = await rawReq1(alt, method, path, body, token); adopt(alt); return j; } catch (e2) { if (!(e2 && (e2.standby || e2.message === 'Cannot reach the server.'))) throw e2; }
+    }
+    throw e;
+  }
+}
+function adopt(url) { adoptApi(url); if (SV && SV.url !== url) { SV = { ...SV, url }; svSave(SV); } }
+/* The server asks for a fingerprint or face on a payment: the phone approves this exact request, then it is sent again once. */
+const NEED_BIO = /fingerprint or face/i;
+async function rawReq1(base, method, path, body, token, passkey) {
   await ensureAwake(base.replace(/\/$/, ''));
-  let r; try { r = await fetch(base.replace(/\/$/, '') + path, { method, headers: { 'Content-Type': 'application/json', 'x-fv-device': deviceId(), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(/^\/(orders|groups\/[^/]+\/fund|me\/wallet\/topup|wallet\/withdraw|bookings)/.test(path) && payMem.get() ? { 'x-pay-pw': payMem.get() } : {}) }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) }); }
+  let r; try { r = await fetch(base.replace(/\/$/, '') + path, { method, headers: { 'Content-Type': 'application/json', 'x-fv-device': deviceId(), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(passkey ? { 'x-pay-passkey': passkey } : {}), ...(/^\/(orders|groups\/[^/]+\/fund|me\/wallet\/topup|wallet\/withdraw|bookings)/.test(path) && payMem.get() ? { 'x-pay-pw': payMem.get() } : {}) }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) }); }
   catch (e) { throw new Error('Cannot reach the server.'); }
-  const j = await r.json().catch(() => ({})); try { const b = base.replace(/\/$/, ''); if (wake[b]) wake[b].ok = Date.now(); } catch (e) { /* */ } if (!r.ok) throw new Error(j.error || 'Request failed (' + r.status + ')'); return j;
+  const j = await r.json().catch(() => ({})); try { const b = base.replace(/\/$/, ''); if (wake[b]) wake[b].ok = Date.now(); } catch (e) { /* */ } if (!r.ok) { const er = new Error(j.error || 'Request failed (' + r.status + ')'); if (r.status === 503 && j.standby) er.standby = true; if (r.status === 403 && !passkey && NEED_BIO.test(er.message) && token && typeof srvHooks.bio === 'function') { let pk; try { pk = await srvHooks.bio(method, path, body, (p, b) => rawReq1(base, 'POST', p, b, token)); } catch (e2) { throw e2; } if (pk) return rawReq1(base, method, path, body, token, pk); } throw er; } return j;
 }
 /* A random id this phone or browser makes for itself so the server can notice many accounts on one device. Not secret, not a fingerprint. */
 const deviceId = () => { try { let d = localStorage.getItem('fv.device'); if (!d) { d = 'd' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('fv.device', d); } return d; } catch (e) { return 'unknown-device'; } };
@@ -60,8 +95,12 @@ const mergeServer = (s, list, role) => {
   return { ...s, bookings: [...chefs, ...s.bookings.filter(b => !b.server || b.srvPending)], caterings: [...cats, ...(s.caterings || []).filter(b => !b.server || b.srvPending)] };
 };
 let syncing = false;
+/* Admin sessions end after a period with no activity (the server decides). The page tells the server it is in use, at most once a minute, and only when the person touched the screen; the automatic refresh does not count. */
+let lastInput = 0, lastBeat = 0;
+if (typeof window !== 'undefined' && window.addEventListener) ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(ev => window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
+const adminBeat = role => { if (role !== 'admin' || !lastInput || lastInput <= lastBeat || Date.now() - lastBeat < 60000) return; lastBeat = Date.now(); req('POST', '/me/active', {}, 'admin').catch(() => { /* an older server has no such call; a signed-out session is handled by the next request */ }); };
 async function srvSync() {
-  if (!srvOn() || syncing) return; const role = S.session.role; if (!tokenOf(role)) return; syncing = true;
+  if (!srvOn() || syncing) return; const role = S.session.role; if (!tokenOf(role)) return; adminBeat(role); syncing = true;
   try {
     try { await hrSync(role); } catch (e) { /* not every role has an HR record */ }
     for (const f of extraSync) { try { await f(role); } catch (e) { /* offline */ } }
@@ -106,7 +145,7 @@ async function deskSync() {
 }
 async function srvAct(id, action, payload, role) {
   try {
-    if (action === 'dispatch') { const b = S.bookings.find(x => x.id === id), ch = b && (S.chefs || []).find(c => c.id === b.chefId); payload = { ...payload, where: ch && ch.kitchen ? ch.kitchen.where : '', name: ch ? ch.name + "'s kitchen" : '', ...(ch && ch.kitchen && Number.isFinite(Number(ch.kitchen.lat)) && Number.isFinite(Number(ch.kitchen.lng)) ? { lat: Number(ch.kitchen.lat), lng: Number(ch.kitchen.lng) } : {}) }; }
+    if (action === 'dispatch') { const b = S.bookings.find(x => x.id === id), ch = b && (S.chefs || []).find(c => c.id === b.chefId); payload = { ...payload, ...((S.ui.vehNeed || {})[id] ? { vehicle: S.ui.vehNeed[id] } : {}), where: ch && ch.kitchen ? ch.kitchen.where : '', name: ch ? ch.name + "'s kitchen" : '', ...(ch && ch.kitchen && Number.isFinite(Number(ch.kitchen.lat)) && Number.isFinite(Number(ch.kitchen.lng)) ? { lat: Number(ch.kitchen.lat), lng: Number(ch.kitchen.lng) } : {}) }; }
     const r = await req('POST', `/contracts/${id}/actions`, { action, payload }, role);
     if (r.pending) srvHooks.info('Sent to a second admin on the server for approval.');
     if (r.intent) { try { const c = await req('POST', '/payments/confirm', { reference: r.intent.reference }, role); if (c.status !== 'paid') srvHooks.info('Complete the extra payment to continue.'); } catch (e) { srvHooks.error(e.message); } }
@@ -222,11 +261,22 @@ async function ordersSync(role) { try { let r = await req('GET', '/orders', null
     if (r.orders.length) mergeOrders(r.orders, role); } catch (e) { /* offline */ } }
 const srvOrd = (role, id, action, body) => req('POST', `/orders/${id}/${action}`, body || {}, role).then(r => mergeOrders([r.order], role)).catch(e => { srvHooks.error(e.message); ordersSync(role); });
 const sendOrder = id => { const o = S.orders.find(x => x.id === id); if (!o || !srvOn() || !tokenOf('customer')) return false;
-    {  set(s => patchOrder(s, id, x => ({ ...x, server: true, cpin: undefined })));
+    {  set(s => patchOrder(s, id, x => ({ ...x, server: true, confirming: true, cpin: undefined })));
       const body = { id, rest: o.rest, items: o.items.map(i => ({ id: i.id, name: i.name, q: i.q, price: i.price, note: i.note, extras: (i.extras || []).map(e => (typeof e === 'string' ? e : e && e.name) || '') })), sub: o.sub, ...(o.group && o.group.server ? { groupCode: o.group.code } : {}), fee: o.fee, pack: o.pack || 0, peak: o.peak || 0, tip: o.tip || 0, disc: o.restDisc || 0, payWith: o.group && o.group.server && o.group.pot ? 'group' : o.payWallet || (S.ui && S.ui.walletPaying) ? 'wallet' : undefined, promoDisc: (o.disc || 0) - (o.restDisc || 0), courierFee: o.courierFee, cust: o.cust, allergy: o.allergy, drop: o.drop, dropArea: o.dropArea, dropNote: o.dropNote, dist: o.dist, promo: o.promo, when: o.when, mode: o.mode || 'delivery', ...((o.branch || (S.ui && S.ui.pendingBranch)) ? { branch: o.branch || S.ui.pendingBranch } : {}), ...(o.party ? { party: o.party, at: o.at } : {}), ...(o.sched ? { sched: o.sched } : {}) };
-      req('POST', '/orders', { ...body, callbackUrl: typeof location !== 'undefined' ? location.href.split('#')[0] : undefined }, 'customer').then(x => { const so = x.order; if (so.pay && so.pay.url) { try { window.open(so.pay.url, '_blank', 'noopener'); } catch (e) { /* popup blocked */ } srvHooks.info('Complete the payment in the new tab. Your order goes to the kitchen once it clears.'); } set(s => { let n = patchOrder(s, id, y => ({ ...y, pin: so.pin, id: so.id, payPending: so.status === 'unpaid', payUrl: so.pay && so.pay.url })); if (so.id !== id) n = { ...n, ui: { ...n.ui, order: so.id } }; return n; }); })
-        .catch(e => { set(s => patchOrder(s, id, y => ({ ...y, server: false, notSent: true }))); srvHooks.error('The restaurant has not received this order: ' + e.message + ' Open the order and tap Try again.'); }); } return true; };
+      req('POST', '/orders', { ...body, callbackUrl: typeof location !== 'undefined' ? location.href.split('#')[0] : undefined }, 'customer').then(x => { const so = x.order; if (so.pay && so.pay.url) { try { window.open(so.pay.url, '_blank', 'noopener'); } catch (e) { /* popup blocked */ } srvHooks.info('Complete the payment in the new tab. Your order goes to the kitchen once it clears.'); } set(s => { let n = patchOrder(s, id, y => ({ ...y, confirming: false, ...(y.payWallet ? { pay: so.status === 'unpaid' ? 'Waiting for the wallet' : 'Paid from wallet' } : {}), pin: so.pin, id: so.id, payPending: so.status === 'unpaid', payUrl: so.pay && so.pay.url })); if (so.id !== id) n = { ...n, ui: { ...n.ui, order: so.id } }; return n; }); })
+        
+        .then(() => { if (A.walletRefresh) A.walletRefresh(); })
+        .catch(e => { set(s => patchOrder(s, id, y => ({ ...y, server: false, notSent: true, confirming: false, ...(y.payWallet ? { payWallet: false, pay: 'Not charged' } : {}) }))); srvHooks.error('The restaurant has not received this order and you were not charged: ' + e.message + ' Open the order and tap Try again.'); }); } return true; };
 export function install_server_0() {
+/* Courier, chef and caterer payouts are still recorded on this device only. On a live server that would show a payout that never happened, so it is switched off there until it is wired to the server. */
+/* Chef and courier payouts go through the server like the restaurant's: it checks the balance, holds the money and queues the bank transfer. */
+const wireWithdraw = (name, role, key, bankOf, hold, pull) => { const f = A[name]; if (!f) return; A[name] = amount => { if (!(srvOn() && tokenOf(role))) return f(amount); if (S.admin.payoutHold[hold]) return { error: 'Payouts are on hold while we review your account. Contact support.' }; const b = bankOf(S[key] || {}) || {}, code = BANK_CODE[b.bank], acct = String(b.acct || ''); if (!(amount >= 1000)) return { error: 'Enter an amount of at least ₦1,000.' }; if (!/^\d{10}$/.test(acct) || !code) return { error: 'Add a 10-digit payout account from the list of banks first.' }; return req('POST', '/wallet/withdraw', { amount: Math.round(amount * 100) / 100, accountNumber: acct, bankCode: code, accountName: b.name }, role).then(() => pull().then(() => ({ ok: true }))).catch(e => ({ error: e.message })); }; };
+wireWithdraw('withdrawChef', 'chef', 'chefAcct', c => c.bank, 'payout:chef', chefBalPull);
+wireWithdraw('withdrawCourier', 'courier', 'courier', c => c.payout, 'payout:courier', courierBalPull);
+for (const [name, role] of [['withdrawCaterer', 'caterer']]) { const f = A[name]; if (!f) continue; A[name] = (...a) => (srvOn() && tokenOf(role) ? { error: 'Withdrawals are paid out by the FoodVerse team while the app is in live testing. Nothing is recorded here, so no pretend payout appears.' } : f(...a)); }
+/* Things that would move money or settle a contract only on this device. On a server contract the server does them (its own timers settle a no-deal and release payments); on a live server a deduction cannot be taken from a balance the server holds. */
+{ const f = A.settleNoDeal; if (f) A.settleNoDeal = (id, ...r) => (isSrv(id) ? { error: 'The server settles this by itself when the time is up.' } : f(id, ...r)); }
+{ const f = A.catFast; if (f) A.catFast = (id, ...r) => (isSrv(id) ? { error: 'Not available on a server contract.' } : f(id, ...r)); }
 Object.entries(MAP).forEach(([name, [action, pf, role]]) => {
   const orig = A[name];
   A[name] = (id, ...rest) => {
@@ -243,7 +293,17 @@ A.adm.resolve = (kind, id, opts) => {
   if (!srvOn() || !tokenOf('admin')) return { error: 'Reconnect to the server first.' };
   srvAct(id, 'resolve', { outcome: opts.outcome, amount: Math.round(opts.amount || 0), note: opts.note }, 'admin'); set(s => admLog(s, 'Dispute decision sent to server', id, opts.outcome)); return { ok: true };
 };
-{ const co = A.gov.chargeback.open; A.gov.chargeback.open = x => (isSrv(x.ref) ? { error: 'Chargebacks on server contracts are not built yet.' } : co(x)); }
+/* Chargebacks on server contracts: the server freezes, refunds and records the loss; this screen only asks and mirrors the answer. */
+{
+  const co = A.gov.chargeback.open, cd = A.gov.chargeback.decide;
+  const mirror = (kind, ref) => { const c = kind === 'chef' ? S.bookings.find(x => x.id === ref) : cateringOf(S, ref); const cb = c && c.chargeback; if (!cb) return;
+    set(s => ({ ...s, admin: { ...s.admin, chargebacks: [{ id: cb.id, kind, ref, amount: cb.amount, reason: cb.reason, ts: cb.ts, state: cb.state, by: cb.by, frozen: cb.frozen, ts2: cb.at, by2: cb.by2, note: cb.note || '', loss: cb.loss, recovered: cb.recovered }, ...s.admin.chargebacks.filter(x => x.ref !== ref || x.id !== cb.id)] } })); };
+  const call = async (ref, kind, action, payload) => { try { const r = await req('POST', `/contracts/${ref}/actions`, { action, payload }, 'admin'); await srvSync(); mirror(kind, ref); return r.pending ? { ok: true, pending: true, note: 'Sent to a second admin for approval.' } : { ok: true }; } catch (e) { return { error: e.message }; } };
+  A.gov.chargeback.open = x => { if (!isSrv(x.ref)) return co(x); if (!String(x.reason || '').trim()) return { error: 'Record the reason the bank gave.' }; return call(x.ref, x.kind, 'chargebackOpen', { reason: x.reason }); };
+  A.gov.chargeback.decide = (id, outcome, note) => { const cb = S.admin.chargebacks.find(x => x.id === id); if (!cb || !isSrv(cb.ref)) return cd(id, outcome, note);
+    if (!['won', 'lost'].includes(outcome) || !String(note || '').trim()) return { error: 'A decision needs an outcome and a note.' };
+    return call(cb.ref, cb.kind, outcome === 'won' ? 'chargebackWon' : 'chargebackLost', { note }); };
+}
 { const orig = A.submitPlan;
   A.submitPlan = () => {
     if (!srvOn() || S.session.role !== 'customer' || !tokenOf('customer')) return orig();
@@ -308,8 +368,9 @@ A.adm.resolve = (kind, id, opts) => {
   }; }
 wrapSubmit('submitHire', 'chef', () => { const h = S.ui.hire, addr = S.user.addresses.find(a => a.id === h.addressId) || S.user.addresses[0]; return { providerId: h.chefId, draft: { ...h, area: addr.line.split(',')[1]?.trim() || 'Lagos', dropLine: addr.line, dropKm: h.dropKm, dropGeo: h.dropGeo || (addr && addr.lat !== '' && addr.lat != null && Number.isFinite(Number(addr.lat)) && Number.isFinite(Number(addr.lng)) ? { lat: Number(addr.lat), lng: Number(addr.lng) } : undefined) } }; });
 wrapSubmit('submitCater', 'catering', () => { const e = S.ui.cater, addr = S.user.addresses.find(a => a.id === e.addressId); return { providerId: e.catererId, draft: { ...e, venueLabel: addr ? addr.line : e.venue, area: addr ? (addr.line.split(',')[1] || '').trim() || 'Lagos' : e.venue } }; });
-hooks.srv = () => { if (srvOn()) { startSync(); if (S.session.role === 'admin' && dRev >= 0 && !dBusy && JSON.stringify(deskSnap(S)) !== dHash) { clearTimeout(deskT); deskT = setTimeout(deskSync, 700); } if (S.session.role === 'admin' && sRev >= 0 && !sBusy && JSON.stringify(shSnap(S)) !== sHash) { clearTimeout(sT); sT = setTimeout(sharedSync, 700); } if (S.session.role !== lastRole) { lastRole = S.session.role; srvSync(); } } };
+hooks.live = srvOn; hooks.files = filesSync; hooks.srv = () => { if (srvOn()) { startSync(); if (S.session.role === 'admin' && dRev >= 0 && !dBusy && JSON.stringify(deskSnap(S)) !== dHash) { clearTimeout(deskT); deskT = setTimeout(deskSync, 700); } if (S.session.role === 'admin' && sRev >= 0 && !sBusy && JSON.stringify(shSnap(S)) !== sHash) { clearTimeout(sT); sT = setTimeout(sharedSync, 700); } if (S.session.role !== lastRole) { lastRole = S.session.role; srvSync(); } } };
 A.srv = {
+  fetchFile,
   on: srvOn,
   url: () => (SV && SV.url) || '',
   /* Create (or reuse) a demo customer, chef and restaurant on the server, then switch server mode on. */
@@ -330,7 +391,7 @@ if (srvOn()) hooks.srv();
 export function install_server_1() {
 { const po = A.placeOrder; A.placeOrder = a => { const rest = S.cart.rest, r = po(a); if (r && r.ok && srvOn() && tokenOf('customer') && ((S.srv || {}).rests || ['royal']).includes(rest)) sendOrder(r.id); return r; }; }
 A.resendOrder = id => { const o = S.orders.find(x => x.id === id && x.mine); if (!o || !o.notSent) return { error: 'This order was already sent.' }; if (!srvOn() || !tokenOf('customer')) return { error: 'Not connected to the server. Check your connection and try again.' }; set(s => patchOrder(s, id, y => ({ ...y, notSent: false }))); return { ok: sendOrder(id) }; };
-[['acceptOrder', 'restaurant', 'accept', (id, mins) => ({ mins })], ['declineOrder', 'restaurant', 'decline', (id, reason) => ({ reason })], ['markReady', 'restaurant', 'ready'], ['cancelOrder', 'customer', 'cancel'], ['acceptJob', 'courier', 'claim'], ['courierStep', 'courier', 'step']].forEach(([name, role, action, bodyFn]) => {
+[['acceptOrder', 'restaurant', 'accept', (id, mins) => ({ mins })], ['declineOrder', 'restaurant', 'decline', (id, reason) => ({ reason })], ['markReady', 'restaurant', 'ready'], ['cancelOrder', 'customer', 'cancel'], ['acceptJob', 'courier', 'claim'], ['setOrderVehicle', 'restaurant', 'vehicle', (id, need) => ({ need })], ['setChefOrderVehicle', 'chef', 'vehicle', (id, need) => ({ need })], ['courierStep', 'courier', 'step']].forEach(([name, role, action, bodyFn]) => {
   const f = A[name]; A[name] = (...a) => { const o = S.orders.find(x => x.id === a[0]); const r = f(...a); if (o && o.server && !(r && r.error) && srvOn() && tokenOf(role)) { const go = b => srvOrd(role, a[0], action, b || (bodyFn ? bodyFn(...a) : {}));
       /* a rider taking a chef's meal shares where they are, so the trip to the kitchen is paid too */
       if (action === 'claim' && o.kind === 'chef' && typeof navigator !== 'undefined' && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => go({ here: { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) } }), () => go(), { timeout: 4000, maximumAge: 60000 }); else go(); } return r; }; });
@@ -368,7 +429,7 @@ A.srv.connect = async (url, email, password) => {
   } catch (e) { return { error: e.message }; } };
 }
 
-export { restBalPull, extraSync, srvHooks, SVK, svSave, SV, setSV, srvOn, tokenOf, isSrv, rawReq, req, mergeServer, syncing, srvSync, srvTM, mergeTm, myTicketsSync, deskSnap, dRev, dHash, dBusy, deskAdopt, deskSync, srvAct, MAP, origResolve, wrapSubmit, lastRole, tm, deskT, startSync, GOVK, govOf, shSnap, sRev, sHash, sBusy, sT, shAdopt, sharedSync, SRV_NOTE, stOf, menuSnap, rRev, rHash, rBusy, restSnap, restAdopt, restStateSync, menuHash, menuSync, pricingSnap, pHash, pricingSync, localOf, mergeOrders, otherHash, otherRestSync, restListSync, mergeServerRests, mergeHash, ordersSync, srvOrd, sendOrder };
+export { lcPull, filesSync, fetchFile, restBalPull, chefBalPull, courierBalPull, extraSync, srvHooks, SVK, svSave, SV, setSV, srvOn, tokenOf, isSrv, rawReq, req, mergeServer, syncing, srvSync, srvTM, mergeTm, myTicketsSync, deskSnap, dRev, dHash, dBusy, deskAdopt, deskSync, srvAct, MAP, origResolve, wrapSubmit, lastRole, tm, deskT, startSync, GOVK, govOf, shSnap, sRev, sHash, sBusy, sT, shAdopt, sharedSync, SRV_NOTE, stOf, menuSnap, rRev, rHash, rBusy, restSnap, restAdopt, restStateSync, menuHash, menuSync, pricingSnap, pHash, pricingSync, localOf, mergeOrders, otherHash, otherRestSync, restListSync, mergeServerRests, mergeHash, ordersSync, srvOrd, sendOrder };
 
 /* Assign a waiting order to a named rider: a person's decision, recorded on the order. On the server the order records who assigned it. */
 A.adm.assignRider = (id, name) => {
@@ -396,6 +457,7 @@ export function install_server_2() {
 
 /* Chat on orders and bookings. A message is kept on this device first, then sent to the server so the other side reads it on their own phone. Nothing is lost if the server is off: the message stays here and goes out with the next one. */
 export function install_server_3() {
+  { const h = A.hr, f = h && h.recoverFromWallet; if (f) h.recoverFromWallet = (...a) => (srvOn() ? { error: 'Balances are held by the server, so a deduction cannot be taken here. Take it from the next pay run instead.' } : f(...a)); }
   const kinds = /^(order|booking|catering):/, last = {}, queue = {};
   const live = () => { const role = S.session && S.session.role; return srvOn() && role && role !== 'admin' && !!tokenOf(role) ? role : null; };
   const send = async (thread, m, role) => { try { await req('POST', '/chat/' + thread, { id: m.id, text: m.voice ? '' : m.text, ...(m.voice ? { voice: m.voice } : {}), ...(m.reply ? { reply: m.reply.id } : {}) }, role); set(s => ({ ...s, msgs: { ...s.msgs, [thread]: (s.msgs[thread] || []).map(x => x.id === m.id ? { ...x, sent: true } : x) } })); return true; } catch (e) { return /not found|unknown|closed/i.test(e.message || '') ? 'skip' : false; } };

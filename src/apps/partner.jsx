@@ -5,7 +5,7 @@ import * as G from '../data/grades';
 import { useNow } from '../core/now';
 import { useStore, A, myPartner, partnerMoney, restOf } from '../store';
 import { Page, Pill, Box, Section, Empty, ListRow, List, Banner, Sheet, TextInput, Field, Ic, useNav, toast, naira, NotificationsScreen, HelpScreen } from '../core/ui';
-import { AppearanceRow, ThemeStrip } from '../core/themes';
+import { AppearanceRow } from '../core/themes';
 import { ago } from '../core/format';
 import { fileToDataUrl } from '../core/img';
 
@@ -90,7 +90,6 @@ function Account() {
   return (
     <Page title="Account">
       <div className="pad col" style={{ gap: 14 }}>
-        <ThemeStrip />
         <List><ListRow icon="user" title={p.name} sub={p.email} chevron={false} /><ListRow icon={p.type === 'creator' ? 'spark' : 'user'} title={p.type === 'creator' ? 'Channel and audience' : 'Contact person'} sub={p.contact || 'Not set'} chevron={false} /></List>
         <Box title="Documents" hint="Kept encrypted and used only to verify you." flush>
         <List>{p.docs.map(d => <div key={d.id} className="listrow"><div className="ico-tile"><Ic n={d.status === 'verified' ? 'check' : d.status === 'rejected' ? 'alert' : 'clock'} s={19} /></div><div className="grow"><b className="sm">{d.name}</b><div className="xs muted">{d.status === 'rejected' ? 'Rejected: ' + (d.reason || '') : d.status === 'verified' ? 'Verified' : d.file ? 'Uploaded, being checked' : 'Being checked'}{d.file ? ' · ' + d.file.name : ''}</div></div>

@@ -19,11 +19,40 @@ services:
         generateValue: true
       - key: DATABASE_URL        # Neon connection string
         sync: false
+      - key: DATABASE_URL_2      # optional second Neon account: automatic mirror and switch-over
+        sync: false
+      - key: FV_APP_URL          # the app address, used in email links
+        sync: false
+      - key: RESEND_API_KEY      # mail (or BREVO_API_KEY); also set FV_ALERT_FROM
+        sync: false
+      - key: FV_ALERT_FROM
+        sync: false
+      - key: AI_API_KEY          # optional: switches the AI helper on (see docs/AUTH-ARCHITECTURE.md)
+        sync: false
       - key: FV_ADMIN_EMAIL
         sync: false
       - key: FV_ADMIN_PASSWORD
         sync: false
       - key: FV_CORS             # your Cloudflare Pages address, e.g. https://foodverse.pages.dev
         sync: false
-      - key: PAYSTACK_SECRET_KEY # sk_test_… (leave blank = built-in mock payments)
+      - key: PAYSTACK_SECRET_KEY # sk_test_… (free test key; recommended from the start)
+        sync: false
+      - key: FV_ALLOW_MOCK_PAYMENTS # type 1 ONLY if you have no Paystack test key yet (fake instant payments, demo only). Otherwise leave empty.
+        sync: false
+      - key: FV_TRUST_PROXY      # how many proxies sit in front of the server, so each visitor is counted separately
+        value: 1
+      # ---- Automatic encrypted copies of the database (see docs/SETUP-FREE-TESTING.md, Step 8) ----
+      - key: FV_BACKUP_KEY        # the password that locks every copy. Render makes one; SAVE IT in your password manager. Without it the copies cannot be opened.
+        generateValue: true
+      - key: FV_BACKUP_PULL_TOKEN # lets a script on your computer download the newest encrypted copy (and nothing else)
+        generateValue: true
+      - key: GITHUB_BACKUP_REPO   # owner/private-repo, e.g. ada/foodverse-backups (optional)
+        sync: false
+      - key: GITHUB_BACKUP_TOKEN
+        sync: false
+      - key: GDRIVE_CLIENT_ID     # Google Drive copies (optional)
+        sync: false
+      - key: GDRIVE_CLIENT_SECRET
+        sync: false
+      - key: GDRIVE_REFRESH_TOKEN
         sync: false

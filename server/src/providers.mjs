@@ -15,6 +15,8 @@ export function mockProvider() {
     name: 'mock',
     async initialize({ reference, amount }) { charges.set(reference, amount); return { reference, url: null, paid: true }; },
     async verify(reference) { return { paid: charges.has(reference), amount: charges.get(reference) || 0 }; },
+    /* Test mode only: no bank is asked. An account ending 0000 gets a different name so the mismatch path can be tried. Labelled simulated everywhere it shows. */
+    async resolveAccount({ accountNumber, expectName }) { return { accountName: /0000$/.test(accountNumber) ? 'UNKNOWN ACCOUNT HOLDER' : String(expectName || 'TEST ACCOUNT').toUpperCase(), simulated: true }; },
     async payout({ reference }) { return { status: 'success', ref: reference }; },
     async refund({ reference }) { return { status: 'success', ref: reference }; },
     verifyWebhook() { return false; },
@@ -41,6 +43,8 @@ export function paystackProvider({ secret, fetchImpl = fetch, base = 'https://ap
       const d = await call('POST', '/transaction/initialize', { email, amount: kobo(amount), reference, currency: 'NGN', callback_url: callbackUrl });
       return { reference, url: d.authorization_url, paid: false };
     },
+    /* Asks the bank, through Paystack, whose account this is. */
+    async resolveAccount({ accountNumber, bankCode }) { const d = await call('GET', '/bank/resolve?account_number=' + encodeURIComponent(accountNumber) + '&bank_code=' + encodeURIComponent(bankCode)); return { accountName: String(d.account_name || ''), simulated: false }; },
     async verify(reference) { const d = await call('GET', '/transaction/verify/' + encodeURIComponent(reference)); return { paid: d.status === 'success', amount: d.amount / 100 }; },
     async payout({ reference, amount, to }) {
       if (!to || !to.accountNumber || !to.bankCode) throw new HttpError(422, 'The provider has no payout bank details yet.');

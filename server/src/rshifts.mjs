@@ -1,6 +1,7 @@
 /* Reserved courier shifts on the server. The rules are the same pure ones the demo app uses (src/data/shifts.js); this file keeps the data,
    enforces the lock when a courier claims a job or goes offline, runs reminders and the pause before the start, and pays the guaranteed top-up. */
 import * as SH from '../../src/data/shifts.js';
+import * as TK from '../../src/data/shifttrack.js';
 import * as DZ from '../../src/data/dispatchzones.js';
 import * as WL from './wallet.mjs';
 import { uid, bad, forbid, conflict, notFound } from './util.mjs';
@@ -60,6 +61,49 @@ export function tick(d, now) {
       b.status = 'done'; b.earned = earned; b.topUp = top; b.doneAt = now; if (top > 0) WL.credit(d, b.rider, 'shift_topup', top, b.id, 'Guaranteed pay top-up for your ' + sl.area + ' shift', now);
       lg(h, b.name + ' finished ' + sl.area + ': earned ' + earned + ', top-up ' + top, now); tells.push({ user: b.rider, title: 'Shift finished', body: 'You earned ' + earned + (top > 0 ? ' and FoodVerse added ' + top + ' to reach your guaranteed ' + sl.pay + '.' : ', which is above your guarantee.') });
     }
+  }
+  return tells;
+}
+
+/* ---- Watching a courier during a shift: readings, why they are not counted as active, and the fixed messages. The rules are the same pure ones the app uses (src/data/shifttrack.js). ---- */
+const trk = d => { const h = st(d); return (h.trk = h.trk || { cfg: TK.defTrack(), by: {}, log: [] }); };
+const tnote = (h, text, now) => { h.log = [{ ts: now, text }, ...(h.log || [])].slice(0, 300); };
+const liveOf = (d, riderId, now) => { const h = st(d); for (const b of h.book) { if (b.rider !== riderId || !['booked', 'travel', 'active'].includes(b.status)) continue; const sl = h.slots.find(x => x.id === b.slot); if (!sl) continue; const ph = SH.phase(sl, now, h.cfg); if (['travel', 'on'].includes(ph)) return { b, sl, ph }; } return null; };
+const busyRider = (d, id) => (d.orders || []).some(o => o.courier && o.courier.id === id && o.status === 'pickedup');
+export const trackCfg = d => TK.cfgOf(trk(d).cfg);
+export function setTrackCfg(d, c, by, now) { const r = TK.checkCfg(c); if (r.error) throw bad(r.error); const h = trk(d); h.cfg = r.cfg; tnote(h, 'Settings changed: check every ' + r.cfg.pingSec + ' s', now); return r.cfg; }
+export function point(d, u, p, now) {
+  const h = trk(d); if (!TK.cfgOf(h.cfg).on) throw conflict('Watching is switched off.'); if (!TK.validPt(p)) throw bad('That location does not look right.');
+  const l = liveOf(d, u.id, now); if (!l) throw conflict('No shift is running, so nothing is recorded.');
+  h.by[l.b.id] = TK.addPoint(h.by[l.b.id], { lat: +p.lat, lng: +p.lng, acc: p.acc, ts: now }, now); return { ok: true };
+}
+export function denied(d, u, why, now) {
+  const l = liveOf(d, u.id, now); if (!l) throw conflict('No shift is running.'); const h = trk(d), w = ['off', 'blocked', 'unsupported', 'unavailable'].includes(why) ? why : 'off';
+  h.by[l.b.id] = { ...TK.emptyTrack(), ...(h.by[l.b.id] || {}), perm: w }; return { ok: true };
+}
+export const trackOf = (d, bid) => trk(d).by[bid] || TK.emptyTrack();
+export function trackBoard(d, now) { const h = st(d), t = trk(d), c = TK.cfgOf(t.cfg), rows = [];
+  for (const b of h.book) { const sl = h.slots.find(x => x.id === b.slot); if (!sl || !['booked', 'travel', 'active'].includes(b.status)) continue; const ph = SH.phase(sl, now, h.cfg); if (!['travel', 'on'].includes(ph)) continue; const tr = t.by[b.id] || TK.emptyTrack(); rows.push({ b, sl, ph, t: tr, code: TK.assess(tr, b, ph, c, now, busyRider(d, b.rider)), avg: TK.avgKmh(tr) }); }
+  return { cfg: c, rows, log: (t.log || []).slice(0, 12) }; }
+/* the courier's own view: only their live shift */
+export function trackMine(d, u, now) { const l = liveOf(d, u.id, now); if (!l) return null; const t = trk(d), c = TK.cfgOf(t.cfg), tr = t.by[l.b.id] || TK.emptyTrack(); return { cfg: c, bid: l.b.id, t: tr, code: TK.assess(tr, l.b, l.ph, c, now, busyRider(d, u.id)) }; }
+export function remind(d, bid, by, now) {
+  const h = st(d), b = h.book.find(x => x.id === bid); if (!b) throw notFound('Shift not found.'); const t = trk(d), c = TK.cfgOf(t.cfg), sl = h.slots.find(x => x.id === b.slot); const ph = sl ? SH.phase(sl, now, h.cfg) : 'over';
+  if (!['travel', 'on'].includes(ph) || !['booked', 'travel', 'active'].includes(b.status)) throw conflict('That shift is not running now.');
+  const code = TK.assess(t.by[bid], b, ph, c, now, busyRider(d, b.rider)); if (code === 'ok') throw conflict('Nothing is wrong with this shift.');
+  const m = TK.MESSAGES[code]; tnote(t, 'Message sent to ' + b.name + ': ' + m.title, now); return { tell: { user: b.rider, title: m.title, body: m.body }, title: m.title };
+}
+/* every few seconds, from the server's own clock: look at each live shift; on a problem, send the fixed message once per gap and write it down */
+export function trackTick(d, now) {
+  const h = st(d), t = trk(d), c = TK.cfgOf(t.cfg), tells = []; if (!c.on) return tells;
+  for (const b of h.book) {
+    const sl = h.slots.find(x => x.id === b.slot); if (!sl || !['booked', 'travel', 'active'].includes(b.status)) continue; const ph = SH.phase(sl, now, h.cfg); if (!['travel', 'on'].includes(ph)) continue;
+    const cur = t.by[b.id], code = TK.assess(cur, b, ph, c, now, busyRider(d, b.rider));
+    if (code === 'ok') { if (cur && cur.code && cur.code !== 'ok') cur.code = 'ok'; continue; }
+    if (ph === 'travel' && code === 'not-in-area') continue;
+    const m0 = t.by[b.id] = t.by[b.id] || TK.emptyTrack(), first = m0.code !== code, last = (m0.sent || {})[code] || 0;
+    m0.code = code; if (first) { m0.alerts = [{ ts: now, code }, ...(m0.alerts || [])].slice(0, 60); tnote(t, b.name + ': ' + TK.REASONS[code].label + ' (' + sl.area + ')', now); }
+    if (now - last >= c.msgGapMin * 60000) { const m = TK.MESSAGES[code]; m0.sent = { ...(m0.sent || {}), [code]: now }; tells.push({ user: b.rider, title: m.title, body: m.body }); tnote(t, 'Message sent to ' + b.name + ': ' + m.title, now); }
   }
   return tells;
 }

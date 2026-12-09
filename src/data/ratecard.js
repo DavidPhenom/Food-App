@@ -56,6 +56,19 @@ export function withVehicle(card, q, vehicle) {
   const pct = num(((card && card.vehicles) || defCard().vehicles)[vehicle], 0), dist = q && q.parts.find(p => p.k === 'dist'); if (!pct || !dist || q.parts.some(p => p.k === 'vehicle')) return q;
   const amt = rnd(dist.amt * pct / 100, card.round); if (!amt) return q; return { ...q, parts: [...q.parts, { k: 'vehicle', label: `${vehicle} (${pct > 0 ? '+' : ''}${pct}% of distance pay)`, amt }], total: Math.max(0, Math.round(q.total + amt)) };
 }
+/* Food deliveries are paid the delivery fee the customer paid. The rider's vehicle then changes the pay by the card's percent of the distance pay:
+   a plus (a car costs more to run) is a FoodVerse top-up, never more than the card's top-up limit; a minus (a bicycle) is kept by FoodVerse. The customer is not charged either way.
+   Returns { vehicle, label, amt } or null when the vehicle changes nothing. km is the road distance of the delivery, or null for the card's estimate. */
+export function vehicleLine(card, km, vehicle) {
+  if (!VEHICLES.includes(vehicle)) return null; const q = quote(card, Number.isFinite(Number(km)) ? Number(km) : null), w = withVehicle(card, q, vehicle), ln = w.parts.find(p => p.k === 'vehicle'); if (!ln) return null;
+  const amt = ln.amt > 0 ? Math.min(ln.amt, Math.max(0, num(card.subsidyCap, 0))) : ln.amt; return amt ? { vehicle, label: ln.label, amt } : null;
+}
+/* an earning record with the vehicle line applied. cut is what FoodVerse keeps back from the delivery pay (bicycle), to add to the platform's share. */
+export function earnWithVehicle(earn, vp) {
+  if (!earn || !vp || !vp.amt) return { earn, cut: 0 };
+  if (vp.amt > 0) return { earn: { ...earn, parts: [...(earn.parts || []), { k: 'vehicle', label: vp.label, amt: vp.amt }], bonus: (earn.bonus || 0) + vp.amt, total: (earn.total || 0) + vp.amt }, cut: 0 };
+  const cut = Math.min(-vp.amt, earn.pay || 0); return { earn: { ...earn, pay: earn.pay - cut, total: earn.total - cut, vehicleCut: cut, vehicleLabel: vp.label }, cut };
+}
 /* which weekly-target tiers a rider has reached with n deliveries in the current window */
 export const incentiveTiers = (card, n) => { const w = ((card && card.incentives) || {}).weekly; return w && w.on ? (w.tiers || []).filter(t => n >= t.deliveries && t.bonus > 0) : []; };
 export const windowOf = (card, now) => { const w = ((card && card.incentives) || {}).weekly, ms = Math.max(1, num(w && w.days, 7)) * 864e5, k = Math.floor(now / ms); return { k, from: k * ms, to: (k + 1) * ms }; };
