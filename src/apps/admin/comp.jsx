@@ -1,0 +1,28 @@
+import React, { useState } from 'react';
+import { A } from '../../store';
+import { toast } from '../../core/ui';
+import * as CP from '../../data/comp';
+import * as CS from '../../data/cases';
+import { useAdmin, Badge, Btn, Card, Kpi, Table, Seg } from './ui';
+import { FormAsk } from './docs';
+import { dt } from './data';
+
+const run = (r, ok) => { if (r && r.error) { toast(r.error, 'error'); return false; } toast(ok); return true; };
+export default function Comp() {
+  const { s } = useAdmin(), [tab, setTab] = useState('offers'), [ask, setAsk] = useState(null), C = CP.compOf(s), br = CP.breaches(s), me = s.session.email;
+  return (<>
+    <div className="av-kpis"><Kpi icon="wallet" label="Offers given" value={C.offers.length} /><Kpi icon="clock" label="Cases past target" value={br.length} tone={br.length ? 'amber' : ''} /><Kpi icon="key" label="You gave today" value={CP.givenToday(C, me)} sub={'of ' + C.cfg.dailyCap} /></div>
+    <div className="av-note">Goodwill offers come from a fixed list with limits, so staff don’t invent amounts. Credit above an offer’s limit goes through Refunds, which needs approval. Amounts and hours here are starting values set by the Super admin. Credit is recorded and the customer is told; no real money moves.</div>
+    <div className="row" style={{ gap: 8, margin: '8px 0', flexWrap: 'wrap' }}><Seg value={tab} onChange={setTab} items={[['offers', 'Offers given', C.offers.length], ['cat', 'Catalogue'], ['sla', 'Service targets', br.length]]} /><div className="grow" /><Btn kind="pri" icon="wallet" onClick={() => setAsk({ t: 'offer' })}>Give an offer</Btn></div>
+    {tab === 'offers' && <Card pad={false}><Table rows={C.offers} empty="No offers yet." cols={[{ k: 'i', h: 'Offer', r: o => <><b className="mono">{o.id}</b><div className="sub">{dt(o.at)}</div></> }, { k: 'l', h: 'What', r: o => <>{o.label}{o.amount ? ' · ' + o.amount : ''}</> }, { k: 'f', h: 'For', r: o => (o.caseId || '') + ' ' + (o.order || '') }, { k: 'w', h: 'Why', r: o => <>{o.note}<div className="sub">{o.by}</div></> }]} /></Card>}
+    {tab === 'cat' && <Card pad={false} title="Catalogue" right={<Btn sm onClick={() => setAsk({ t: 'add' })}>Add offer</Btn>}><Table rows={C.items} cols={[{ k: 'l', h: 'Offer', r: i => <b>{i.label}</b> }, { k: 't', h: 'Type', r: i => CP.TYPES[i.type] }, { k: 'm', h: 'Limit', r: i => i.type === 'credit' ? i.max : '–' }, { k: 'o', h: 'In use', r: i => <Badge kind={i.on ? 'ok' : 'grey'}>{i.on ? 'Yes' : 'Off'}</Badge> }, { k: 'x', h: '', r: i => <div className="row" style={{ gap: 6 }}><Btn onClick={() => setAsk({ t: 'edit', i })}>Change limit</Btn><Btn onClick={() => run(A.comp.setItem(i.id, { on: !i.on }), 'Saved.')}>{i.on ? 'Turn off' : 'Turn on'}</Btn></div> }]} />
+      <div className="row" style={{ gap: 8, padding: 12 }}><span className="sub">Most credit one admin may give per day</span><b>{C.cfg.dailyCap}</b><Btn onClick={() => setAsk({ t: 'cap' })}>Change</Btn></div></Card>}
+    {tab === 'sla' && <><Card title="Hours to close a case" sub="Starting values. Super admin only. 0 turns a target off." pad={false}><Table rows={Object.keys(CS.KINDS).map(k => ({ id: k, k }))} cols={[{ k: 'k', h: 'Kind of case', r: r => CS.KINDS[r.k] }, { k: 'h', h: 'Hours', r: r => C.sla[r.k] }, { k: 'x', h: '', r: r => <Btn onClick={() => setAsk({ t: 'sla', k: r.k })}>Change</Btn> }]} /></Card>
+      <Card title="Open cases past their target" pad={false}><Table rows={br} empty="None." cols={[{ k: 'i', h: 'Case', r: c => <b className="mono">{c.id}</b> }, { k: 'k', h: 'Kind', r: c => CS.KINDS[c.kind] }, { k: 'a', h: 'Open for', r: c => CS.ageH(c) + ' h (target ' + C.sla[c.kind] + ')' }, { k: 's', h: 'Summary', r: c => c.summary }]} /></Card></>}
+    {ask && ask.t === 'offer' && <FormAsk title="Give an offer" label="Give offer" onNo={() => setAsk(null)} init={{ item: C.items.find(x => x.on).id }} onYes={v => { if (run(A.comp.offer(v), 'Offer given.')) setAsk(null); }} fields={[{ k: 'item', label: 'Offer', type: 'select', options: C.items.filter(x => x.on).map(x => [x.id, x.label + (x.type === 'credit' ? ' (up to ' + x.max + ')' : '')]) }, { k: 'amount', label: 'Amount (credit only)', type: 'number' }, { k: 'caseId', label: 'Case (e.g. CASE-0001)' }, { k: 'order', label: 'Order reference' }, { k: 'note', label: 'Why', type: 'area', required: true }]} />}
+    {ask && ask.t === 'add' && <FormAsk title="Add an offer" label="Add" onNo={() => setAsk(null)} init={{ type: 'credit' }} onYes={v => { if (run(A.comp.addItem(v), 'Added.')) setAsk(null); }} fields={[{ k: 'label', label: 'Name', required: true }, { k: 'type', label: 'Type', type: 'select', options: Object.entries(CP.TYPES) }, { k: 'max', label: 'Limit (credit only)', type: 'number' }]} />}
+    {ask && ask.t === 'edit' && <FormAsk title={'Limit for ' + ask.i.label} label="Save" onNo={() => setAsk(null)} init={{ max: String(ask.i.max) }} onYes={v => { if (run(A.comp.setItem(ask.i.id, { max: v.max }), 'Saved.')) setAsk(null); }} fields={[{ k: 'max', label: 'Limit', type: 'number', required: true }]} />}
+    {ask && ask.t === 'cap' && <FormAsk title="Daily limit per admin" label="Save" onNo={() => setAsk(null)} init={{ n: String(C.cfg.dailyCap) }} onYes={v => { if (run(A.comp.setCap(v.n), 'Saved.')) setAsk(null); }} fields={[{ k: 'n', label: 'Amount', type: 'number', required: true }]} />}
+    {ask && ask.t === 'sla' && <FormAsk title={'Target for ' + CS.KINDS[ask.k]} label="Save" onNo={() => setAsk(null)} init={{ h: String(C.sla[ask.k]) }} onYes={v => { if (run(A.comp.setSla(ask.k, v.h), 'Saved.')) setAsk(null); }} fields={[{ k: 'h', label: 'Hours', type: 'number', required: true }]} />}
+  </>);
+}
